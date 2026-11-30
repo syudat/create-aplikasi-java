@@ -107,6 +107,12 @@
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
+            android:name="com.androlua.AnalisisAiActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:label="Analisis dengan AI"
+            android:theme="@style/app_theme"
+            android:exported="false" />
+        <activity
             android:name="com.androlua.EditorActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:label="Editor"

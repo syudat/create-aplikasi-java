@@ -39,8 +39,8 @@ public class PengaturanAiActivity extends Activity {
     private String kodeBahasa;
     private RadioGroup rgProvider;
     private TextView tvProviderSaatIni;
-    private TextView tvModelUtama;
-    private TextView tvModelCadangan;
+    /** Katalog model per provider (judul kelompok + satu baris per model). */
+    private LinearLayout katalogModel;
     private CheckBox cbBeralih;
 
     /** Provider terpilih; bawaan PenyediaAi.KODE_BAWAAN ("gemini"). */
@@ -113,6 +113,9 @@ public class PengaturanAiActivity extends Activity {
         label(r, t("Penyedia AI untuk pembuatan aplikasi (online menyusul; saat ini masih AI lokal)"), false);
 
         // ---- Pilih provider (RadioGroup; nama + model utama) ----
+        // Tiap baris boleh membungkus ke baris kedua (setSingleLine
+        // false + lebar penuh) supaya nama model yang panjang tidak
+        // terpotong aneh.
         rgProvider = new RadioGroup(this);
         rgProvider.setOrientation(RadioGroup.VERTICAL);
         final String providerAwal = providerTerpilih(this);
@@ -122,11 +125,16 @@ public class PengaturanAiActivity extends Activity {
             rb.setText(semua[i].nama + " — " + semua[i].modelUtama());
             rb.setTag(semua[i].kode);
             rb.setTextSize(15);
+            rb.setSingleLine(false);
             rb.setPadding(0, dp(4), 0, dp(4));
             rb.setChecked(semua[i].kode.equals(providerAwal));
-            rgProvider.addView(rb);
+            rgProvider.addView(rb, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT));
         }
-        r.addView(rgProvider);
+        r.addView(rgProvider, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
         rgProvider.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(RadioGroup group, int checkedId) {
@@ -144,8 +152,16 @@ public class PengaturanAiActivity extends Activity {
         });
 
         tvProviderSaatIni = label(r, "", false);
-        tvModelUtama = label(r, "", false);
-        tvModelCadangan = label(r, "", false);
+        // Katalog model dikelompokkan per provider (judul kelompok yang
+        // jelas + satu baris per model, supaya nama panjang membungkus
+        // ke baris kedua, bukan terpotong). Dibangun ulang di
+        // perbaruiInfoModel tiap kali provider berubah.
+        heading(r, t("Daftar model per provider"), 16);
+        katalogModel = new LinearLayout(this);
+        katalogModel.setOrientation(LinearLayout.VERTICAL);
+        r.addView(katalogModel, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
         perbaruiInfoModel(providerAwal);
 
         // ---- Kotak centang beralih model saat provider error ----
@@ -186,20 +202,60 @@ public class PengaturanAiActivity extends Activity {
         label(r, t("Kunci API hanya tersimpan di HP ini"), true);
     }
 
-    /** Perbarui label provider/model sesudah pilihan berubah. */
+    /**
+     * Perbarui label provider dan katalog model sesudah pilihan berubah.
+     *
+     * Katalog menampilkan SEMUA provider, tiap provider sebagai satu
+     * kelompok berjudul nama provider, dengan satu baris per model:
+     * model utama provider yang dipilih ditandai "✓ ... model utama,
+     * sedang dipilih" (teks tebal), model gratis ditandai "— Gratis"
+     * (termasuk lima model gratis OpenRouter), model cadangan
+     * provider aktif ditandai "cadangan". Tiap baris adalah TextView
+     * lebar penuh yang membungkus otomatis, jadi nama model panjang
+     * tidak terpotong. Isi baris berupa teks biasa, sehingga screen
+     * reader (mis. TalkBack/Jieshuo) membacanya apa adanya, termasuk
+     * kata "sedang dipilih" dan "Gratis".
+     */
     private void perbaruiInfoModel(String kode) {
         PenyediaAi.Provider p = PenyediaAi.dariKode(kode);
         if (p == null) return;
         tvProviderSaatIni.setText(t("Provider saat ini:") + " " + p.nama);
-        tvModelUtama.setText(t("Model utama: ") + p.modelUtama());
-        String[] rantai = PenyediaAi.rantaiModel(kode);
-        StringBuilder cadangan = new StringBuilder();
-        for (int i = 1; i < rantai.length; i++) {
-            if (i > 1) cadangan.append(", ");
-            cadangan.append(rantai[i]);
+        if (katalogModel == null) return;
+        katalogModel.removeAllViews();
+        PenyediaAi.Provider[] semua = PenyediaAi.SEMUA;
+        for (int i = 0; i < semua.length; i++) {
+            PenyediaAi.Provider pr = semua[i];
+            TextView judul = new TextView(this);
+            judul.setText(pr.nama);
+            judul.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            judul.setTextSize(15);
+            judul.setPadding(0, dp(8), 0, dp(2));
+            katalogModel.addView(judul);
+            boolean aktif = pr.kode.equals(kode);
+            for (int m = 0; m < pr.model.length; m++) {
+                String model = pr.model[m];
+                boolean utama = aktif && m == 0;
+                StringBuilder baris = new StringBuilder();
+                baris.append(utama ? "✓ " : "• ");
+                baris.append(model);
+                if (PenyediaAi.gratis(pr.kode, model)) {
+                    baris.append(" — Gratis");
+                }
+                if (utama) {
+                    baris.append(", ").append(t("model utama, sedang dipilih"));
+                } else if (aktif) {
+                    baris.append(", ").append(t("cadangan"));
+                }
+                TextView tv = new TextView(this);
+                tv.setText(baris.toString());
+                GayaStudio.label(tv, 14);
+                if (utama) {
+                    tv.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+                }
+                tv.setPadding(dp(12), dp(2), 0, dp(2));
+                katalogModel.addView(tv);
+            }
         }
-        tvModelCadangan.setText(t("Model cadangan: ")
-                + (cadangan.length() == 0 ? "-" : cadangan.toString()));
     }
 
     /** Penyimpanan kunci (SharedPreferences privat "kunci_api"). */

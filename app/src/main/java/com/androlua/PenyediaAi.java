@@ -29,6 +29,15 @@ package com.androlua;
  *   live https://openrouter.ai/api/v1/models 2026-11-24:
  *   google/gemini-2.5-flash, google/gemini-2.5-flash-lite,
  *   openai/gpt-4o-mini.
+ *   Lima model gratis di bawah (MODEL_GRATIS_OPENROUTER) DITEMUKAN
+ *   LANGSUNG di daftar live /v1/models 2026-11-30: total 474 model,
+ *   hanya 13 berharga nol, dan hanya 5 teks yang benar-benar gratis
+ *   (harga prompt dan completion nol). Model-model itu ditambahkan
+ *   di AKHIR rantai OpenRouter supaya model utama (google/
+ *   gemini-2.5-flash) tidak berubah — fitur lama yang memakai
+ *   rantai ini tidak berubah perilakunya. Fitur Analisis dengan AI
+ *   memakai kelima model gratis ini sebagai cadangan sesudah
+ *   Gemini (lihat AnalisisZipAi), lewat rantaiKhusus.
  * - Mistral: base https://api.mistral.ai/v1, kunci dari
  *   console.mistral.ai. mistral-large-latest (Large 4, rilis
  *   2026-11-05), mistral-small-latest (Small 4), codestral-latest —
@@ -65,6 +74,37 @@ public class PenyediaAi {
         }
     }
 
+    /**
+     * Lima model teks OpenRouter yang benar-benar gratis (harga nol),
+     * diverifikasi langsung dari daftar live /v1/models 2026-11-30.
+     * Dipakai fitur Analisis dengan AI sebagai cadangan sesudah
+     * Gemini; dipakai juga PengaturanAiActivity untuk label "Gratis".
+     * ID persis seperti di OpenRouter (termasuk akhiran ":free").
+     */
+    public static final String[] MODEL_GRATIS_OPENROUTER = {
+        "baidu/ernie-5.5-flash-preview:free",
+        "nvidia/nemotron-3.5-lightning:free",
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "liquid/lfm-3-1.7b:free",
+        "recursive/flint-v1.0:free"};
+
+    /**
+     * Apakah model ini gratis dipakai? Gemini: semua model di
+     * rantainya adalah model Lite tingkat gratis Google AI Studio.
+     * OpenRouter: hanya kelima model di MODEL_GRATIS_OPENROUTER.
+     * Provider lain (Grok, DeepSeek, Mistral) berbayar.
+     */
+    public static boolean gratis(String kodeProvider, String model) {
+        if (kodeProvider == null || model == null) return false;
+        if ("gemini".equals(kodeProvider)) return true;
+        if ("openrouter".equals(kodeProvider)) {
+            for (int i = 0; i < MODEL_GRATIS_OPENROUTER.length; i++) {
+                if (MODEL_GRATIS_OPENROUTER[i].equals(model)) return true;
+            }
+        }
+        return false;
+    }
+
     public static final Provider[] SEMUA = {
         new Provider("gemini", "Gemini",
                 "https://generativelanguage.googleapis.com/v1beta",
@@ -94,9 +134,16 @@ public class PenyediaAi {
                 new String[]{
                     "google/gemini-2.5-flash",
                     "google/gemini-2.5-flash-lite",
-                    "openai/gpt-4o-mini"},
-                "Ketiga model ditemukan langsung di daftar live "
-                        + "/v1/models 2026-11-24."),
+                    "openai/gpt-4o-mini",
+                    "baidu/ernie-5.5-flash-preview:free",
+                    "nvidia/nemotron-3.5-lightning:free",
+                    "nvidia/nemotron-3-ultra-550b-a55b:free",
+                    "liquid/lfm-3-1.7b:free",
+                    "recursive/flint-v1.0:free"},
+                "Ketiga model pertama ditemukan langsung di daftar live "
+                        + "/v1/models 2026-11-24. Lima model gratis "
+                        + "di akhir rantai diverifikasi dari daftar live "
+                        + "/v1/models 2026-11-30 (harga nol)."),
         new Provider("mistral", "Mistral",
                 "https://api.mistral.ai/v1",
                 "Mistral Console (console.mistral.ai)",

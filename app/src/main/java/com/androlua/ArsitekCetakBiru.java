@@ -529,6 +529,22 @@ public class ArsitekCetakBiru {
     public static JawabanAi tanyaDenganCadangan(KunciApi.Penyimpanan simpan,
             String kodeProvider, boolean beralihModel, String perintah,
             PabrikPemanggil pabrik) {
+        return tanyaDenganCadangan(simpan, kodeProvider, beralihModel,
+                perintah, pabrik, null);
+    }
+
+    /**
+     * Sama seperti tanyaDenganCadangan di atas, tetapi memakai
+     * rantaiKhusus sebagai urutan model, bukan rantai provider di
+     * PenyediaAi. Dipakai fitur Analisis dengan AI: rantaiKhusus
+     * berisi lima model gratis OpenRouter (PenyediaAi.
+     * MODEL_GRATIS_OPENROUTER), supaya cadangan OpenRouter mencoba
+     * model gratis dulu sebelum model berbayar di rantai biasa.
+     * Bila rantaiKhusus null/kosong, dipakai rantai provider.
+     */
+    public static JawabanAi tanyaDenganCadangan(KunciApi.Penyimpanan simpan,
+            String kodeProvider, boolean beralihModel, String perintah,
+            PabrikPemanggil pabrik, String[] rantaiKhusus) {
         JawabanAi hasil = new JawabanAi();
         PenyediaAi.Provider p = PenyediaAi.dariKode(kodeProvider);
         if (p == null) {
@@ -554,7 +570,8 @@ public class ArsitekCetakBiru {
             hasil.galat = "Tidak ada kunci API untuk " + p.nama + " di Pengaturan AI";
             return hasil;
         }
-        String[] rantai = PenyediaAi.rantaiModel(kodeProvider);
+        String[] rantai = (rantaiKhusus != null && rantaiKhusus.length > 0)
+                ? rantaiKhusus : PenyediaAi.rantaiModel(kodeProvider);
         if (rantai.length == 0) rantai = new String[]{p.modelUtama()};
         String galatTerakhir = "";
         for (int k = 0; k < namaKunci.size(); k++) {

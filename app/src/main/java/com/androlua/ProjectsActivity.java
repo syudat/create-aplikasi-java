@@ -36,7 +36,9 @@ import java.util.List;
  * "packagename  ·  v<appver>  ·  <Tipe>". Ketuk proyek -> EditorActivity
  * (Java murni, Tahap 2C). Tahan lama -> menu proyek (Buka / Jalankan /
  * Bangun proyek / Ekspor ZIP / Ganti Ikon (Tahap 3A) / Cadangkan /
- * Bagikan / Pratinjau ke HP Teman (Tahap 3D) / Uji Otomatis (Tahap 3E) / Hapus), sama seperti showProjectMenu() di main.lua.
+ * Bagikan / Pratinjau ke HP Teman (Tahap 3D) / Uji Otomatis (Tahap 3E) / Hapus
+ * / Bangun di Terminal / Ubah Arsitektur / Analisis dengan AI), sama seperti
+ * showProjectMenu() di main.lua.
  *
  * Daftar proyek dibaca lewat jembatan global daftarProyek() di main.lua
  * (runFunc, seperti buatProyek di Tahap 2B) karena readInfo() memakai
@@ -77,7 +79,7 @@ public class ProjectsActivity extends Activity {
     private static final String[] MENU_PROYEK = {
         "Buka", "Jalankan", "Bangun proyek", "Ekspor ZIP", "Ganti Ikon",
         "Cadangkan", "Bagikan", "Pratinjau ke HP Teman", "Uji Otomatis", "Hapus",
-        "Bangun di Terminal", "Ubah Arsitektur"
+        "Bangun di Terminal", "Ubah Arsitektur", "Analisis dengan AI"
     };
     private static final String[] FILTER_LABELS = {
         "Semua", "HTML", "Situs Web", "Java", "Kotlin", "Compose", "Python"
@@ -188,7 +190,7 @@ public class ProjectsActivity extends Activity {
         });
         root.addView(lv, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-        label(root, TeksUI.t("Ketuk project untuk membuka. Tahan lama untuk Jalankan, Bangun, Ekspor ZIP, Ganti Ikon, Cadangkan, Bagikan, Pratinjau ke HP Teman, Uji Otomatis, atau Hapus."), true);
+        label(root, TeksUI.t("Ketuk project untuk membuka. Tahan lama untuk Jalankan, Bangun, Ekspor ZIP, Ganti Ikon, Cadangkan, Bagikan, Pratinjau ke HP Teman, Uji Otomatis, Hapus, atau Analisis dengan AI."), true);
 
         button(root, TeksUI.t("Kembali ke menu sebelumnya"), new View.OnClickListener() {
             @Override
@@ -472,7 +474,7 @@ public class ProjectsActivity extends Activity {
 
     private void tampilkanMenuProyek(final String name) {
         announce(TeksUI.t("Menu proyek ") + name
-                + TeksUI.t(". Pilihan: Buka, Jalankan, Bangun proyek, Ekspor ZIP, Ganti Ikon, Cadangkan, Bagikan, Pratinjau ke HP Teman, Uji Otomatis, Hapus, Bangun di Terminal, Ubah Arsitektur."));
+                + TeksUI.t(". Pilihan: Buka, Jalankan, Bangun proyek, Ekspor ZIP, Ganti Ikon, Cadangkan, Bagikan, Pratinjau ke HP Teman, Uji Otomatis, Hapus, Bangun di Terminal, Ubah Arsitektur, Analisis dengan AI."));
         new AlertDialog.Builder(this)
                 .setTitle(name)
                 .setItems(menuProyekTampil(), new DialogInterface.OnClickListener() {
@@ -507,6 +509,8 @@ public class ProjectsActivity extends Activity {
                             bangunDiTerminal(dir);
                         } else if (which == 11) {
                             ubahArsitektur(name);
+                        } else if (which == 12) {
+                            analisisDenganAi(dir, name);
                         }
                     }
                 })
@@ -602,6 +606,30 @@ public class ProjectsActivity extends Activity {
                 "ekspor", new File(dir).getName(), "");
         // Dialog hasil tampil di Activity ini — jangan tampilkanMain,
         // jangan finish (dialog harus tetap hidup).
+    }
+
+    // Analisis dengan AI: ekspor ZIP proyek (sama seperti Bagikan),
+    // lalu buka AnalisisAiActivity yang membaca ZIP, meminta analisis
+    // ke AI, dan menampilkan laporan + berkas perbaikan. ZIP asli
+    // tidak diubah; ZIP perbaikan dibuat terpisah oleh layar itu.
+    private void analisisDenganAi(String dir, String name) {
+        String jalurZip = EksporProyek.ekspor(dir);
+        if (jalurZip == null || jalurZip.isEmpty()) {
+            toast("Gagal membuat ZIP proyek. Periksa izin penyimpanan.");
+            return;
+        }
+        try {
+            Intent it = new Intent(this, AnalisisAiActivity.class);
+            it.putExtra(AnalisisAiActivity.EXTRA_NAMA, name);
+            it.putExtra(AnalisisAiActivity.EXTRA_ZIP, jalurZip);
+            startActivity(it);
+        } catch (Throwable t) {
+            toast("Gagal membuka Analisis AI: " + t.getMessage());
+            return;
+        }
+        // Tahap 3F (Perekam Aksi): catat analisis proyek (untuk putar ulang).
+        PerekamAksi.catat(new File(getFilesDir(), PerekamAksi.NAMA_BERKAS),
+                "analisis-ai", name, "");
     }
 
     // Tahap 3D (Pratinjau ke HP Teman): paket pratinjau kecil (berkas utama

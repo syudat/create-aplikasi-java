@@ -2,11 +2,11 @@ package com.androlua;
 
 /**
  * Data terjemahan TeksUI untuk bahasa "pl"
- * (3411 kunci, urutan sama dengan
+ * (3447 kunci, urutan sama dengan
  * TeksUI.KUNCI). DIBANGKITKAN oleh gen_teksui.py —
  * JANGAN sunting dengan tangan. Kelas terpisah per
  * bahasa karena satu kelas tidak muat menampung
- * 50 bahasa x 3411 string (batas constant
+ * 50 bahasa x 3447 string (batas constant
  * pool dan <clinit> JVM).
  */
 class TeksBahasa_pl {
@@ -3423,5 +3423,41 @@ class TeksBahasa_pl {
             "Pakiet w manifeście pakietu różni się od zawartości APK.",
             "Wszystkie części pakietu muszą pochodzić z tego samego pakietu.",
             "Nie można odczytać pliku.",
+            "Analizuj z AI",
+            "Zapisz poprawiony ZIP",
+            "Przygotowywanie analizy...",
+            "Czytanie ZIP i proszenie AI o analizę...",
+            "Zapisywanie poprawionego ZIP...",
+            "Brak jeszcze klucza API dla Gemini lub OpenRouter. ",
+            "Dodaj bezpłatny klucz w Ustawieniach AI, w menu Zarządzaj kluczami API, a następnie wróć tutaj. ",
+            "Bezpłatny klucz Gemini można uzyskać w Google AI Studio (aistudio.google.com); bezpłatny klucz OpenRouter — na openrouter.ai.",
+            "Brak jeszcze klucza API. Otwórz Ustawienia AI, aby dodać klucz.",
+            "Nie znaleziono pliku ZIP projektu.",
+            "W tym ZIP nie ma pliku tekstowego do analizy. ",
+            "ZIP zawiera tylko pliki binarne lub foldery wyjściowe kompilacji.",
+            "AI czyta całą zawartość ZIP projektu, daje raport, a jeśli coś wymaga naprawy, zwraca kompletne poprawione pliki. Oryginalny ZIP nie jest zmieniany.",
+            "Przeanalizowane przez",
+            "Przeczytane pliki tekstowe: ",
+            ", łącznie ",
+            " znaków",
+            " (podzielono na ",
+            " części, ponieważ przekracza limit wysyłania, żaden kod nie został odrzucony)",
+            "Pominięto: ",
+            " wpisów (pliki binarne lub foldery wyjściowe kompilacji).",
+            "Brak poprawionych plików od AI.",
+            "Poprawione pliki: ",
+            "Bloki plików odrzucone, ponieważ ich ścieżka jest niebezpieczna: ",
+            "Naciśnij „Zapisz poprawiony ZIP”, aby utworzyć nowy ZIP z tymi poprawkami. Oryginalny ZIP nie jest zmieniany.",
+            "Część ",
+            " nie mogła zostać przeanalizowana: ",
+            "Sprawdź połączenie internetowe i klucz API w Ustawieniach AI.",
+            "Brak poprawionych plików do zapisania.",
+            "Poprawiony ZIP zapisany: ",
+            "Lista modeli według dostawcy",
+            "model główny, wybrany",
+            "zapasowy",
+            "Bezpłatnie",
+            "Dotknij projekt, aby go otworzyć. Przytrzymaj, aby Uruchomić, Zbudować, Wyeksportować ZIP, Zmienić ikonę, Utworzyć kopię zapasową, Udostępnić, Wyświetlić podgląd na telefonie znajomego, Test automatyczny, Usunąć lub Analizować z AI.",
+            ". Opcje: Otwórz, Uruchom, Zbuduj projekt, Wyeksportuj ZIP, Zmień ikonę, Utwórz kopię zapasową, Udostępnij, Wyświetlić podgląd na telefonie znajomego, Test automatyczny, Usuń, Zbuduj w Terminalu, Zmień architekturę, Analizuj z AI.",
     };
 }

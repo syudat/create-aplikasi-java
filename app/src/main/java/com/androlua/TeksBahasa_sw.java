@@ -2,11 +2,11 @@ package com.androlua;
 
 /**
  * Data terjemahan TeksUI untuk bahasa "sw"
- * (3411 kunci, urutan sama dengan
+ * (3447 kunci, urutan sama dengan
  * TeksUI.KUNCI). DIBANGKITKAN oleh gen_teksui.py —
  * JANGAN sunting dengan tangan. Kelas terpisah per
  * bahasa karena satu kelas tidak muat menampung
- * 50 bahasa x 3411 string (batas constant
+ * 50 bahasa x 3447 string (batas constant
  * pool dan <clinit> JVM).
  */
 class TeksBahasa_sw {
@@ -3423,5 +3423,41 @@ class TeksBahasa_sw {
             "Kifurushi kilicho kwenye manifest ya kifurushi kinatofautiana na yaliyomo kwenye APK.",
             "Sehemu zote za kifurushi lazima zitoke kwenye kifurushi kimoja.",
             "Haiwezi kusoma faili.",
+            "Chambua kwa AI",
+            "Hifadhi ZIP Iliyorekebishwa",
+            "Inaandaa uchambuzi...",
+            "Inasoma ZIP na kuomba uchambuzi kutoka kwa AI...",
+            "Inahifadhi ZIP Iliyorekebishwa...",
+            "Bado hakuna ufunguo wa API wa Gemini au OpenRouter. ",
+            "Ongeza ufunguo wa bure katika Mipangilio ya AI, menyu ya Dhibiti Funguo za API, kisha rudi hapa. ",
+            "Ufunguo wa bure wa Gemini unapatikana kutoka Google AI Studio (aistudio.google.com); ufunguo wa bure wa OpenRouter kutoka openrouter.ai.",
+            "Bado hakuna ufunguo wa API. Fungua Mipangilio ya AI ili kuongeza ufunguo.",
+            "Faili la ZIP la mradi halikupatikana.",
+            "Hakuna faili la maandishi la kuchambua katika ZIP hii. ",
+            "ZIP ina faili za binary au folda za matokeo ya ujenzi pekee.",
+            "AI inasoma yaliyomo yote ya ZIP ya mradi, inatoa ripoti, na ikiwa kuna jambo la kurekebisha, inarudisha faili kamili zilizorekebishwa. ZIP asili haibadilishwi.",
+            "Imefanyiwa uchambuzi na",
+            "Faili za maandishi zilizosomwa: ",
+            ", jumla ",
+            " herufi",
+            " (imegawanywa katika ",
+            " sehemu kwa sababu inazidi kikomo cha kutuma, hakuna msimbo uliotupwa)",
+            "Imekwenda: ",
+            " ingizo (faili za binary au folda za matokeo ya ujenzi).",
+            "Hakuna faili zilizorekebishwa kutoka kwa AI.",
+            "Faili zilizorekebishwa: ",
+            "Vizibiti vya faili vimekataliwa kwa sababu njia yao si salama: ",
+            "Bonyeza \"Hifadhi ZIP Iliyorekebishwa\" ili kuunda ZIP mpya yenye marekebisho haya. ZIP asili haibadilishwi.",
+            "Sehemu ",
+            " haikuchambuliwa: ",
+            "Angalia muunganisho wa intaneti na ufunguo wa API katika Mipangilio ya AI.",
+            "Hakuna faili zilizorekebishwa za kuhifadhi.",
+            "ZIP Iliyorekebishwa imehifadhiwa: ",
+            "Orodha ya miundo kwa mtoa huduma",
+            "muundo mkuu, umechaguliwa sasa",
+            "nakala",
+            "Bure",
+            "Gusa mradi ili kuufungua. Bonyeza kwa muda mrefu kwa Endesha, Jenga, Hamisha ZIP, Badilisha Aikoni, Hifadhi Nakala, Shiriki, Hakiki kwenye Simu ya Rafiki, Jaribio la Kiotomatiki, Futa au Chambua kwa AI.",
+            ". Chaguo: Fungua, Endesha, Jenga mradi, Hamisha ZIP, Badilisha Aikoni, Hifadhi Nakala, Shiriki, Hakiki kwenye Simu ya Rafiki, Jaribio la Kiotomatiki, Futa, Jenga kwenye Terminal, Badilisha Usanifu, Chambua kwa AI.",
     };
 }

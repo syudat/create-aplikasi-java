@@ -2,11 +2,11 @@ package com.androlua;
 
 /**
  * Data terjemahan TeksUI untuk bahasa "en"
- * (3411 kunci, urutan sama dengan
+ * (3447 kunci, urutan sama dengan
  * TeksUI.KUNCI). DIBANGKITKAN oleh gen_teksui.py —
  * JANGAN sunting dengan tangan. Kelas terpisah per
  * bahasa karena satu kelas tidak muat menampung
- * 50 bahasa x 3411 string (batas constant
+ * 50 bahasa x 3447 string (batas constant
  * pool dan <clinit> JVM).
  */
 class TeksBahasa_en {
@@ -3423,5 +3423,41 @@ class TeksBahasa_en {
             "The package in the bundle manifest differs from the APK contents.",
             "All bundle parts must be from the same package.",
             "Cannot read the file.",
+            "Analyze with AI",
+            "Save Fixed ZIP",
+            "Preparing analysis...",
+            "Reading ZIP and asking the AI for analysis...",
+            "Saving fixed ZIP...",
+            "No API key for Gemini or OpenRouter yet. ",
+            "Add a free key in AI Settings, menu Manage API Keys, then come back here. ",
+            "A free Gemini key is available from Google AI Studio (aistudio.google.com); a free OpenRouter key from openrouter.ai.",
+            "No API key yet. Open AI Settings to add a key.",
+            "Project ZIP file not found.",
+            "There is no text file to analyze in this ZIP. ",
+            "The ZIP only contains binary files or build output folders.",
+            "The AI reads the entire project ZIP, gives a report, and if anything needs fixing, returns the complete fixed files. The original ZIP is not changed.",
+            "Analyzed by",
+            "Text files read: ",
+            ", total ",
+            " characters",
+            " (split into ",
+            " parts because it exceeds the send limit, no code was discarded)",
+            "Skipped: ",
+            " entries (binary files or build output folders).",
+            "No fixed files from the AI.",
+            "Fixed files: ",
+            "File blocks rejected because their path is unsafe: ",
+            "Press \"Save Fixed ZIP\" to create a new ZIP containing these fixes. The original ZIP is not changed.",
+            "Part ",
+            " failed to be analyzed: ",
+            "Check your internet connection and the API key in AI Settings.",
+            "No fixed files to save.",
+            "Fixed ZIP saved: ",
+            "Model list by provider",
+            "main model, currently selected",
+            "backup",
+            "Free",
+            "Tap a project to open it. Long-press for Run, Build, Export ZIP, Change Icon, Back Up, Share, Preview to Friend's Phone, Auto Test, Delete, or Analyze with AI.",
+            ". Options: Open, Run, Build project, Export ZIP, Change Icon, Back Up, Share, Preview to Friend's Phone, Auto Test, Delete, Build in Terminal, Change Architecture, Analyze with AI.",
     };
 }

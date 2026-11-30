@@ -2,11 +2,11 @@ package com.androlua;
 
 /**
  * Data terjemahan TeksUI untuk bahasa "ms"
- * (3411 kunci, urutan sama dengan
+ * (3447 kunci, urutan sama dengan
  * TeksUI.KUNCI). DIBANGKITKAN oleh gen_teksui.py —
  * JANGAN sunting dengan tangan. Kelas terpisah per
  * bahasa karena satu kelas tidak muat menampung
- * 50 bahasa x 3411 string (batas constant
+ * 50 bahasa x 3447 string (batas constant
  * pool dan <clinit> JVM).
  */
 class TeksBahasa_ms {
@@ -3423,5 +3423,41 @@ class TeksBahasa_ms {
             "Pakej dalam manifes bundle berbeza daripada kandungan APK.",
             "Semua bahagian bundle mestilah daripada pakej yang sama.",
             "Tidak dapat membaca fail.",
+            "Analisis dengan AI",
+            "Simpan ZIP yang Diperbaiki",
+            "Menyediakan analisis...",
+            "Membaca ZIP dan meminta analisis daripada AI...",
+            "Menyimpan ZIP yang diperbaiki...",
+            "Belum ada kunci API untuk Gemini atau OpenRouter. ",
+            "Tambah kunci percuma dalam Tetapan AI, menu Urus Kunci API, kemudian kembali ke sini. ",
+            "Kunci Gemini percuma didapati dari Google AI Studio (aistudio.google.com); kunci OpenRouter percuma dari openrouter.ai.",
+            "Belum ada kunci API. Buka Tetapan AI untuk menambah kunci.",
+            "Fail ZIP projek tidak dijumpai.",
+            "Tiada fail teks untuk dianalisis dalam ZIP ini. ",
+            "ZIP hanya mengandungi fail binari atau folder output binaan.",
+            "AI membaca seluruh isi ZIP projek, memberikan laporan, dan jika ada yang perlu diperbaiki, mengembalikan fail yang diperbaiki dengan lengkap. ZIP asal tidak diubah.",
+            "Dianalisis oleh",
+            "Fail teks dibaca: ",
+            ", jumlah ",
+            " aksara",
+            " (dibahagikan kepada ",
+            " bahagian kerana melebihi had penghantaran, tiada kod yang dibuang)",
+            "Dilangkau: ",
+            " entri (fail binari atau folder output binaan).",
+            "Tiada fail yang diperbaiki daripada AI.",
+            "Fail yang diperbaiki: ",
+            "Blok fail ditolak kerana laluannya tidak selamat: ",
+            "Tekan \"Simpan ZIP yang Diperbaiki\" untuk membuat ZIP baharu yang mengandungi pembaikan ini. ZIP asal tidak diubah.",
+            "Bahagian ",
+            " gagal dianalisis: ",
+            "Periksa sambungan internet dan kunci API dalam Tetapan AI.",
+            "Tiada fail yang diperbaiki untuk disimpan.",
+            "ZIP yang diperbaiki disimpan: ",
+            "Senarai model mengikut pembekal",
+            "model utama, sedang dipilih",
+            "sandaran",
+            "Percuma",
+            "Ketuk projek untuk membukanya. Tekan lama untuk Jalankan, Bina, Eksport ZIP, Tukar Ikon, Sandarkan, Kongsi, Pratonton ke Telefon Rakan, Uji Automatik, Padam atau Analisis dengan AI.",
+            ". Pilihan: Buka, Jalankan, Bina projek, Eksport ZIP, Tukar Ikon, Sandarkan, Kongsi, Pratonton ke Telefon Rakan, Uji Automatik, Padam, Bina dalam Terminal, Ubah Seni Bina, Analisis dengan AI.",
     };
 }

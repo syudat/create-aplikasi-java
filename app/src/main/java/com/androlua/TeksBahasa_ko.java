@@ -2,11 +2,11 @@ package com.androlua;
 
 /**
  * Data terjemahan TeksUI untuk bahasa "ko"
- * (3411 kunci, urutan sama dengan
+ * (3447 kunci, urutan sama dengan
  * TeksUI.KUNCI). DIBANGKITKAN oleh gen_teksui.py —
  * JANGAN sunting dengan tangan. Kelas terpisah per
  * bahasa karena satu kelas tidak muat menampung
- * 50 bahasa x 3411 string (batas constant
+ * 50 bahasa x 3447 string (batas constant
  * pool dan <clinit> JVM).
  */
 class TeksBahasa_ko {
@@ -3423,5 +3423,41 @@ class TeksBahasa_ko {
             "번들 매니페스트의 패키지가 APK 내용과 다릅니다.",
             "번들의 모든 부분은 동일한 패키지에서 가져온 것이어야 합니다.",
             "파일을 읽을 수 없습니다.",
+            "AI로 분석",
+            "수정된 ZIP 저장",
+            "분석 준비 중...",
+            "ZIP을 읽고 AI에 분석 요청 중...",
+            "수정된 ZIP 저장 중...",
+            "Gemini 또는 OpenRouter용 API 키가 아직 없습니다. ",
+            "AI 설정의 API 키 관리 메뉴에서 무료 키를 추가한 후 여기로 돌아오세요. ",
+            "무료 Gemini 키는 Google AI Studio(aistudio.google.com)에서, 무료 OpenRouter 키는 openrouter.ai에서 얻을 수 있습니다.",
+            "API 키가 아직 없습니다. 키를 추가하려면 AI 설정을 여세요.",
+            "프로젝트 ZIP 파일을 찾을 수 없습니다.",
+            "이 ZIP에는 분석할 텍스트 파일이 없습니다. ",
+            "이 ZIP에는 이진 파일 또는 빌드 출력 폴더만 포함되어 있습니다.",
+            "AI는 프로젝트 ZIP의 전체 내용을 읽고 보고서를 제공하며, 수정할 사항이 있으면 수정된 파일을 완전히 반환합니다. 원본 ZIP은 변경되지 않습니다.",
+            "분석자",
+            "읽은 텍스트 파일: ",
+            ", 총 ",
+            " 자",
+            " ( ",
+            " 개 부분으로 나누어졌습니다. 전송 한도를 초과했기 때문입니다. 코드는 삭제되지 않았습니다)",
+            "건너뜀: ",
+            " 개 항목(이진 파일 또는 빌드 출력 폴더).",
+            "AI에서 받은 수정 파일이 없습니다.",
+            "수정된 파일: ",
+            "경로가 안전하지 않아 거부된 파일 블록: ",
+            "\"수정된 ZIP 저장\"을 눌러 이러한 수정 사항이 포함된 새 ZIP을 만드세요. 원본 ZIP은 변경되지 않습니다.",
+            "부분 ",
+            " 분석에 실패했습니다: ",
+            "인터넷 연결과 AI 설정의 API 키를 확인하세요.",
+            "저장할 수정 파일이 없습니다.",
+            "수정된 ZIP이 저장되었습니다: ",
+            "제공업체별 모델 목록",
+            "주 모델, 현재 선택됨",
+            "백업",
+            "무료",
+            "프로젝트를 탭하면 열립니다. 길게 누르면 실행, 빌드, ZIP 내보내기, 아이콘 변경, 백업, 공유, 친구 휴대폰에서 미리 보기, 자동 테스트, 삭제 또는 AI로 분석할 수 있습니다.",
+            ". 옵션: 열기, 실행, 프로젝트 빌드, ZIP 내보내기, 아이콘 변경, 백업, 공유, 친구 휴대폰에서 미리 보기, 자동 테스트, 삭제, 터미널에서 빌드, 아키텍처 변경, AI로 분석.",
     };
 }

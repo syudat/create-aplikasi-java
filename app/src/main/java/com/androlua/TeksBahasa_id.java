@@ -2,11 +2,11 @@ package com.androlua;
 
 /**
  * Data terjemahan TeksUI untuk bahasa "id"
- * (3411 kunci, urutan sama dengan
+ * (3447 kunci, urutan sama dengan
  * TeksUI.KUNCI). DIBANGKITKAN oleh gen_teksui.py —
  * JANGAN sunting dengan tangan. Kelas terpisah per
  * bahasa karena satu kelas tidak muat menampung
- * 50 bahasa x 3411 string (batas constant
+ * 50 bahasa x 3447 string (batas constant
  * pool dan <clinit> JVM).
  */
 class TeksBahasa_id {
@@ -3423,5 +3423,41 @@ class TeksBahasa_id {
             "Paket di manifest bundel berbeda dengan isi APK.",
             "Semua bagian bundel harus dari paket yang sama.",
             "Tidak bisa membaca berkas.",
+            "Analisis dengan AI",
+            "Simpan ZIP Perbaikan",
+            "Menyiapkan analisis...",
+            "Membaca ZIP dan meminta analisis ke AI...",
+            "Menyimpan ZIP perbaikan...",
+            "Belum ada kunci API untuk Gemini atau OpenRouter. ",
+            "Tambahkan kunci gratis di Pengaturan AI, menu Kelola Kunci API, lalu kembali ke sini. ",
+            "Kunci Gemini gratis didapat dari Google AI Studio (aistudio.google.com); kunci OpenRouter gratis dari openrouter.ai.",
+            "Belum ada kunci API. Buka Pengaturan AI untuk menambahkan kunci.",
+            "Berkas ZIP proyek tidak ditemukan.",
+            "Tidak ada berkas teks yang bisa dianalisis di ZIP ini. ",
+            "ZIP hanya berisi berkas biner atau folder hasil build.",
+            "AI membaca seluruh isi ZIP proyek, memberi laporan, dan bila ada yang perlu diperbaiki, mengembalikan berkas perbaikan lengkap. ZIP asli tidak diubah.",
+            "Dianalisis oleh",
+            "Berkas teks dibaca: ",
+            ", total ",
+            " huruf",
+            " (dibagi ",
+            " bagian karena melebihi batas kirim, tidak ada kode yang dibuang)",
+            "Dilewati: ",
+            " entri (berkas biner atau folder hasil build).",
+            "Tidak ada berkas perbaikan dari AI.",
+            "Berkas perbaikan: ",
+            "Blok berkas yang ditolak karena jalurnya tidak aman: ",
+            "Tekan \"Simpan ZIP Perbaikan\" untuk membuat ZIP baru yang berisi perbaikan ini. ZIP asli tidak diubah.",
+            "Bagian ",
+            " gagal dianalisis: ",
+            "Periksa internet dan kunci API di Pengaturan AI.",
+            "Tidak ada berkas perbaikan untuk disimpan.",
+            "ZIP perbaikan tersimpan: ",
+            "Daftar model per provider",
+            "model utama, sedang dipilih",
+            "cadangan",
+            "Gratis",
+            "Ketuk project untuk membuka. Tahan lama untuk Jalankan, Bangun, Ekspor ZIP, Ganti Ikon, Cadangkan, Bagikan, Pratinjau ke HP Teman, Uji Otomatis, Hapus, atau Analisis dengan AI.",
+            ". Pilihan: Buka, Jalankan, Bangun proyek, Ekspor ZIP, Ganti Ikon, Cadangkan, Bagikan, Pratinjau ke HP Teman, Uji Otomatis, Hapus, Bangun di Terminal, Ubah Arsitektur, Analisis dengan AI.",
     };
 }

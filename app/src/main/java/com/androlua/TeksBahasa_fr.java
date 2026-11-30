@@ -2,11 +2,11 @@ package com.androlua;
 
 /**
  * Data terjemahan TeksUI untuk bahasa "fr"
- * (3411 kunci, urutan sama dengan
+ * (3447 kunci, urutan sama dengan
  * TeksUI.KUNCI). DIBANGKITKAN oleh gen_teksui.py —
  * JANGAN sunting dengan tangan. Kelas terpisah per
  * bahasa karena satu kelas tidak muat menampung
- * 50 bahasa x 3411 string (batas constant
+ * 50 bahasa x 3447 string (batas constant
  * pool dan <clinit> JVM).
  */
 class TeksBahasa_fr {
@@ -3423,5 +3423,41 @@ class TeksBahasa_fr {
             "Le paquet indiqué dans le manifeste du bundle diffère du contenu de l’APK.",
             "Toutes les parties du bundle doivent provenir du même paquet.",
             "Impossible de lire le fichier.",
+            "Analyser avec l'IA",
+            "Enregistrer le ZIP corrigé",
+            "Préparation de l'analyse...",
+            "Lecture du ZIP et demande d'analyse à l'IA...",
+            "Enregistrement du ZIP corrigé...",
+            "Aucune clé API pour Gemini ou OpenRouter pour l'instant. ",
+            "Ajoutez une clé gratuite dans Paramètres IA, menu Gérer les clés API, puis revenez ici. ",
+            "La clé Gemini gratuite s'obtient sur Google AI Studio (aistudio.google.com) ; la clé OpenRouter gratuite, sur openrouter.ai.",
+            "Aucune clé API pour l'instant. Ouvrez les Paramètres IA pour ajouter une clé.",
+            "Fichier ZIP du projet introuvable.",
+            "Aucun fichier texte à analyser dans ce ZIP. ",
+            "Le ZIP ne contient que des fichiers binaires ou des dossiers de build.",
+            "L'IA lit tout le contenu du ZIP du projet, fournit un rapport et, s'il y a des corrections à apporter, renvoie les fichiers corrigés complets. Le ZIP d'origine n'est pas modifié.",
+            "Analysé par",
+            "Fichiers texte lus : ",
+            ", total ",
+            " caractères",
+            " (divisé en ",
+            " parties car la limite d'envoi est dépassée, aucun code n'a été supprimé)",
+            "Ignorés : ",
+            " entrées (fichiers binaires ou dossiers de build).",
+            "Aucun fichier corrigé de l'IA.",
+            "Fichiers corrigés : ",
+            "Blocs de fichiers rejetés car leur chemin n'est pas sûr : ",
+            "Appuyez sur « Enregistrer le ZIP corrigé » pour créer un nouveau ZIP contenant ces corrections. Le ZIP d'origine n'est pas modifié.",
+            "Partie ",
+            " n'a pas pu être analysée : ",
+            "Vérifiez la connexion internet et la clé API dans Paramètres IA.",
+            "Aucun fichier corrigé à enregistrer.",
+            "ZIP corrigé enregistré : ",
+            "Liste des modèles par fournisseur",
+            "modèle principal, sélectionné",
+            "secours",
+            "Gratuit",
+            "Touchez un projet pour l'ouvrir. Appui long pour Exécuter, Compiler, Exporter en ZIP, Changer l'icône, Sauvegarder, Partager, Aperçu sur le téléphone d'un ami, Test automatique, Supprimer ou Analyser avec l'IA.",
+            ". Options : Ouvrir, Exécuter, Compiler le projet, Exporter en ZIP, Changer l'icône, Sauvegarder, Partager, Aperçu sur le téléphone d'un ami, Test automatique, Supprimer, Compiler dans le Terminal, Changer l'architecture, Analyser avec l'IA.",
     };
 }

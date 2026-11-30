@@ -2,11 +2,11 @@ package com.androlua;
 
 /**
  * Data terjemahan TeksUI untuk bahasa "no"
- * (3411 kunci, urutan sama dengan
+ * (3447 kunci, urutan sama dengan
  * TeksUI.KUNCI). DIBANGKITKAN oleh gen_teksui.py —
  * JANGAN sunting dengan tangan. Kelas terpisah per
  * bahasa karena satu kelas tidak muat menampung
- * 50 bahasa x 3411 string (batas constant
+ * 50 bahasa x 3447 string (batas constant
  * pool dan <clinit> JVM).
  */
 class TeksBahasa_no {
@@ -3423,5 +3423,41 @@ class TeksBahasa_no {
             "Pakken i bundlemanifestet er forskjellig fra innholdet i APK-en.",
             "Alle delene av pakken må være fra samme pakke.",
             "Kan ikke lese filen.",
+            "Analyser med KI",
+            "Lagre rettet ZIP",
+            "Forbereder analyse...",
+            "Leser ZIP og ber KI om analyse...",
+            "Lagrer rettet ZIP...",
+            "Ingen API-nøkkel for Gemini eller OpenRouter ennå. ",
+            "Legg til en gratis nøkkel i KI-innstillinger, menyen Administrer API-nøkler, og kom tilbake hit. ",
+            "En gratis Gemini-nøkkel fås fra Google AI Studio (aistudio.google.com); en gratis OpenRouter-nøkkel fra openrouter.ai.",
+            "Ingen API-nøkkel ennå. Åpne KI-innstillinger for å legge til en nøkkel.",
+            "Prosjektets ZIP-fil ble ikke funnet.",
+            "Det er ingen tekstfil å analysere i denne ZIP-filen. ",
+            "ZIP-filen inneholder bare binære filer eller mapper med byggeresultater.",
+            "KI-en leser hele innholdet i prosjektets ZIP, gir en rapport, og hvis noe må rettes, returnerer den de fullstendige rettede filene. Den opprinnelige ZIP-filen endres ikke.",
+            "Analysert av",
+            "Leste tekstfiler: ",
+            ", totalt ",
+            " tegn",
+            " (delt i ",
+            " deler fordi den overskrider sendegrensen, ingen kode ble kastet)",
+            "Hoppet over: ",
+            " oppføringer (binære filer eller mapper med byggeresultater).",
+            "Ingen rettede filer fra KI-en.",
+            "Rettede filer: ",
+            "Filblokker avvist fordi banen deres ikke er sikker: ",
+            "Trykk på \"Lagre rettet ZIP\" for å opprette en ny ZIP med disse rettelsene. Den opprinnelige ZIP-filen endres ikke.",
+            "Del ",
+            " kunne ikke analyseres: ",
+            "Sjekk internettforbindelsen og API-nøkkelen i KI-innstillinger.",
+            "Ingen rettede filer å lagre.",
+            "Rettet ZIP lagret: ",
+            "Modelliste etter leverandør",
+            "hovedmodell, valgt",
+            "reserve",
+            "Gratis",
+            "Trykk på et prosjekt for å åpne det. Langt trykk for Kjør, Bygg, Eksporter ZIP, Bytt ikon, Sikkerhetskopier, Del, Forhåndsvis på en venns telefon, Automatisk test, Slett eller Analyser med KI.",
+            ". Valg: Åpne, Kjør, Bygg prosjekt, Eksporter ZIP, Bytt ikon, Sikkerhetskopier, Del, Forhåndsvis på en venns telefon, Automatisk test, Slett, Bygg i Terminal, Endre arkitektur, Analyser med KI.",
     };
 }

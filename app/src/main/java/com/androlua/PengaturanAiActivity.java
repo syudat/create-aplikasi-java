@@ -239,7 +239,7 @@ public class PengaturanAiActivity extends Activity {
                 baris.append(utama ? "✓ " : "• ");
                 baris.append(model);
                 if (PenyediaAi.gratis(pr.kode, model)) {
-                    baris.append(" — Gratis");
+                    baris.append(" — ").append(t("Gratis"));
                 }
                 if (utama) {
                     baris.append(", ").append(t("model utama, sedang dipilih"));

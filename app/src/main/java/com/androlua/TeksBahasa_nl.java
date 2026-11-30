@@ -2,11 +2,11 @@ package com.androlua;
 
 /**
  * Data terjemahan TeksUI untuk bahasa "nl"
- * (3411 kunci, urutan sama dengan
+ * (3447 kunci, urutan sama dengan
  * TeksUI.KUNCI). DIBANGKITKAN oleh gen_teksui.py —
  * JANGAN sunting dengan tangan. Kelas terpisah per
  * bahasa karena satu kelas tidak muat menampung
- * 50 bahasa x 3411 string (batas constant
+ * 50 bahasa x 3447 string (batas constant
  * pool dan <clinit> JVM).
  */
 class TeksBahasa_nl {
@@ -3423,5 +3423,41 @@ class TeksBahasa_nl {
             "Het pakket in het bundelmanifest verschilt van de inhoud van de APK.",
             "Alle onderdelen van de bundel moeten van hetzelfde pakket zijn.",
             "Het bestand kan niet worden gelezen.",
+            "Analyseren met AI",
+            "Gecorrigeerde ZIP opslaan",
+            "Analyse voorbereiden...",
+            "ZIP lezen en analyse aanvragen bij de AI...",
+            "Gecorrigeerde ZIP opslaan...",
+            "Nog geen API-sleutel voor Gemini of OpenRouter. ",
+            "Voeg een gratis sleutel toe in AI-instellingen, menu API-sleutels beheren, en kom dan hier terug. ",
+            "Een gratis Gemini-sleutel krijgt u via Google AI Studio (aistudio.google.com); een gratis OpenRouter-sleutel via openrouter.ai.",
+            "Nog geen API-sleutel. Open AI-instellingen om een sleutel toe te voegen.",
+            "ZIP-bestand van project niet gevonden.",
+            "Er is geen tekstbestand om te analyseren in deze ZIP. ",
+            "De ZIP bevat alleen binaire bestanden of build-outputmappen.",
+            "De AI leest de volledige inhoud van de project-ZIP, geeft een rapport en geeft, als er iets moet worden hersteld, de volledige gecorrigeerde bestanden terug. De oorspronkelijke ZIP wordt niet gewijzigd.",
+            "Geanalyseerd door",
+            "Gelezen tekstbestanden: ",
+            ", totaal ",
+            " tekens",
+            " (verdeeld in ",
+            " delen omdat de verzendlimiet is overschreden, er is geen code weggegooid)",
+            "Overgeslagen: ",
+            " items (binaire bestanden of build-outputmappen).",
+            "Geen gecorrigeerde bestanden van de AI.",
+            "Gecorrigeerde bestanden: ",
+            "Bestandsblokken geweigerd omdat het pad onveilig is: ",
+            "Druk op \"Gecorrigeerde ZIP opslaan\" om een nieuwe ZIP met deze correcties te maken. De oorspronkelijke ZIP wordt niet gewijzigd.",
+            "Deel ",
+            " kon niet worden geanalyseerd: ",
+            "Controleer de internetverbinding en de API-sleutel in AI-instellingen.",
+            "Geen gecorrigeerde bestanden om op te slaan.",
+            "Gecorrigeerde ZIP opgeslagen: ",
+            "Modellijst per provider",
+            "hoofdmodel, geselecteerd",
+            "reserve",
+            "Gratis",
+            "Tik op een project om het te openen. Lang indrukken voor Uitvoeren, Bouwen, ZIP exporteren, Pictogram wijzigen, Back-up, Delen, Voorbeeld op telefoon van een vriend, Automatische test, Verwijderen of Analyseren met AI.",
+            ". Opties: Openen, Uitvoeren, Project bouwen, ZIP exporteren, Pictogram wijzigen, Back-up, Delen, Voorbeeld op telefoon van een vriend, Automatische test, Verwijderen, Bouwen in Terminal, Architectuur wijzigen, Analyseren met AI.",
     };
 }

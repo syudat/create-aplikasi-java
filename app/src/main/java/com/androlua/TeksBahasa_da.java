@@ -2,11 +2,11 @@ package com.androlua;
 
 /**
  * Data terjemahan TeksUI untuk bahasa "da"
- * (3411 kunci, urutan sama dengan
+ * (3447 kunci, urutan sama dengan
  * TeksUI.KUNCI). DIBANGKITKAN oleh gen_teksui.py —
  * JANGAN sunting dengan tangan. Kelas terpisah per
  * bahasa karena satu kelas tidak muat menampung
- * 50 bahasa x 3411 string (batas constant
+ * 50 bahasa x 3447 string (batas constant
  * pool dan <clinit> JVM).
  */
 class TeksBahasa_da {
@@ -3423,5 +3423,41 @@ class TeksBahasa_da {
             "Pakken i bundlemanifestet adskiller sig fra indholdet af APK'en.",
             "Alle dele af pakken skal være fra den samme pakke.",
             "Kan ikke læse filen.",
+            "Analysér med AI",
+            "Gem rettet ZIP",
+            "Forbereder analyse...",
+            "Læser ZIP og beder AI om analyse...",
+            "Gemmer rettet ZIP...",
+            "Ingen API-nøgle til Gemini eller OpenRouter endnu. ",
+            "Tilføj en gratis nøgle i AI-indstillinger, menuen Administrer API-nøgler, og kom tilbage hertil. ",
+            "En gratis Gemini-nøgle fås fra Google AI Studio (aistudio.google.com); en gratis OpenRouter-nøgle fra openrouter.ai.",
+            "Ingen API-nøgle endnu. Åbn AI-indstillinger for at tilføje en nøgle.",
+            "Projektets ZIP-fil blev ikke fundet.",
+            "Der er ingen tekstfil at analysere i denne ZIP. ",
+            "ZIP'en indeholder kun binære filer eller build-outputmapper.",
+            "AI'en læser hele indholdet af projektets ZIP, giver en rapport, og hvis noget skal rettes, returnerer den de fuldstændige rettede filer. Den oprindelige ZIP ændres ikke.",
+            "Analyseret af",
+            "Læste tekstfiler: ",
+            ", i alt ",
+            " tegn",
+            " (opdelt i ",
+            " dele, fordi den overskrider sendegrænsen, ingen kode blev kasseret)",
+            "Sprunget over: ",
+            " poster (binære filer eller build-outputmapper).",
+            "Ingen rettede filer fra AI'en.",
+            "Rettede filer: ",
+            "Filblokke afvist, fordi deres sti ikke er sikker: ",
+            "Tryk på \"Gem rettet ZIP\" for at oprette en ny ZIP med disse rettelser. Den oprindelige ZIP ændres ikke.",
+            "Del ",
+            " kunne ikke analyseres: ",
+            "Kontrollér internetforbindelsen og API-nøglen i AI-indstillinger.",
+            "Ingen rettede filer at gemme.",
+            "Rettet ZIP gemt: ",
+            "Modelliste efter udbyder",
+            "hovedmodel, valgt",
+            "reserve",
+            "Gratis",
+            "Tryk på et projekt for at åbne det. Langt tryk for Kør, Byg, Eksportér ZIP, Skift ikon, Sikkerhedskopi, Del, Forhåndsvisning på en vens telefon, Automatisk test, Slet eller Analysér med AI.",
+            ". Muligheder: Åbn, Kør, Byg projekt, Eksportér ZIP, Skift ikon, Sikkerhedskopi, Del, Forhåndsvisning på en vens telefon, Automatisk test, Slet, Byg i Terminal, Skift arkitektur, Analysér med AI.",
     };
 }

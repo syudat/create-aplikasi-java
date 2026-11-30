@@ -2,11 +2,11 @@ package com.androlua;
 
 /**
  * Data terjemahan TeksUI untuk bahasa "fil"
- * (3411 kunci, urutan sama dengan
+ * (3447 kunci, urutan sama dengan
  * TeksUI.KUNCI). DIBANGKITKAN oleh gen_teksui.py —
  * JANGAN sunting dengan tangan. Kelas terpisah per
  * bahasa karena satu kelas tidak muat menampung
- * 50 bahasa x 3411 string (batas constant
+ * 50 bahasa x 3447 string (batas constant
  * pool dan <clinit> JVM).
  */
 class TeksBahasa_fil {
@@ -3423,5 +3423,41 @@ class TeksBahasa_fil {
             "Iba ang package sa manifest ng bundle kaysa sa laman ng APK.",
             "Dapat mula sa iisang package ang lahat ng bahagi ng bundle.",
             "Hindi mabasa ang file.",
+            "Suriin gamit ang AI",
+            "I-save ang Naayos na ZIP",
+            "Inihahanda ang pagsusuri...",
+            "Binabasa ang ZIP at humihingi ng pagsusuri sa AI...",
+            "Sine-save ang Naayos na ZIP...",
+            "Wala pang API key para sa Gemini o OpenRouter. ",
+            "Magdagdag ng libreng key sa Mga Setting ng AI, menu na Pamahalaan ang mga API Key, pagkatapos ay bumalik dito. ",
+            "Ang libreng Gemini key ay makukuha sa Google AI Studio (aistudio.google.com); ang libreng OpenRouter key ay sa openrouter.ai.",
+            "Wala pang API key. Buksan ang Mga Setting ng AI para magdagdag ng key.",
+            "Hindi nakita ang ZIP file ng proyekto.",
+            "Walang text file na susuriin sa ZIP na ito. ",
+            "Ang ZIP ay naglalaman lamang ng mga binary file o build output folder.",
+            "Binabasa ng AI ang buong nilalaman ng ZIP ng proyekto, nagbibigay ng ulat, at kung may kailangang ayusin, ibinabalik ang kumpletong naayos na mga file. Hindi binabago ang orihinal na ZIP.",
+            "Sinuri ni",
+            "Mga text file na nabasa: ",
+            ", kabuuan ",
+            " titik",
+            " (hinati sa ",
+            " bahagi dahil lumampas ito sa limitasyon sa pagpapadala, walang code na itinapon)",
+            "Nilaktawan: ",
+            " entry (mga binary file o build output folder).",
+            "Walang naayos na file mula sa AI.",
+            "Mga naayos na file: ",
+            "Mga file block na tinanggihan dahil hindi ligtas ang kanilang path: ",
+            "Pindutin ang \"I-save ang Naayos na ZIP\" upang gumawa ng bagong ZIP na may mga pag-aayos na ito. Hindi binabago ang orihinal na ZIP.",
+            "Bahagi ",
+            " ay hindi nasuri: ",
+            "Suriin ang koneksyon sa internet at ang API key sa Mga Setting ng AI.",
+            "Walang naayos na file na ise-save.",
+            "Na-save ang Naayos na ZIP: ",
+            "Listahan ng mga model ayon sa provider",
+            "pangunahing model, kasalukuyang napili",
+            "backup",
+            "Libre",
+            "I-tap ang isang proyekto para buksan ito. Pindutin nang matagal para sa Patakbuhin, Buuin, I-export ang ZIP, Baguhin ang Icon, I-backup, Ibahagi, I-preview sa Telepono ng Kaibigan, Awtomatikong Pagsubok, Burahin o Suriin gamit ang AI.",
+            ". Mga Pagpipilian: Buksan, Patakbuhin, Buuin ang proyekto, I-export ang ZIP, Baguhin ang Icon, I-backup, Ibahagi, I-preview sa Telepono ng Kaibigan, Awtomatikong Pagsubok, Burahin, Buuin sa Terminal, Baguhin ang Arkitektura, Suriin gamit ang AI.",
     };
 }

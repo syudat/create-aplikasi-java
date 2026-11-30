@@ -2,11 +2,11 @@ package com.androlua;
 
 /**
  * Data terjemahan TeksUI untuk bahasa "it"
- * (3411 kunci, urutan sama dengan
+ * (3447 kunci, urutan sama dengan
  * TeksUI.KUNCI). DIBANGKITKAN oleh gen_teksui.py —
  * JANGAN sunting dengan tangan. Kelas terpisah per
  * bahasa karena satu kelas tidak muat menampung
- * 50 bahasa x 3411 string (batas constant
+ * 50 bahasa x 3447 string (batas constant
  * pool dan <clinit> JVM).
  */
 class TeksBahasa_it {
@@ -3423,5 +3423,41 @@ class TeksBahasa_it {
             "Il pacchetto nel manifest del bundle è diverso dal contenuto dell’APK.",
             "Tutte le parti del bundle devono provenire dallo stesso pacchetto.",
             "Impossibile leggere il file.",
+            "Analizza con l'IA",
+            "Salva ZIP corretto",
+            "Preparazione dell'analisi...",
+            "Lettura dello ZIP e richiesta di analisi all'IA...",
+            "Salvataggio dello ZIP corretto...",
+            "Ancora nessuna chiave API per Gemini o OpenRouter. ",
+            "Aggiungi una chiave gratuita in Impostazioni IA, menu Gestisci chiavi API, poi torna qui. ",
+            "La chiave Gemini gratuita si ottiene da Google AI Studio (aistudio.google.com); la chiave OpenRouter gratuita da openrouter.ai.",
+            "Ancora nessuna chiave API. Apri Impostazioni IA per aggiungere una chiave.",
+            "File ZIP del progetto non trovato.",
+            "Non ci sono file di testo da analizzare in questo ZIP. ",
+            "Lo ZIP contiene solo file binari o cartelle di output della build.",
+            "L'IA legge l'intero contenuto dello ZIP del progetto, fornisce un rapporto e, se c'è qualcosa da correggere, restituisce i file corretti completi. Lo ZIP originale non viene modificato.",
+            "Analizzato da",
+            "File di testo letti: ",
+            ", totale ",
+            " caratteri",
+            " (diviso in ",
+            " parti perché supera il limite di invio, nessun codice è stato scartato)",
+            "Saltati: ",
+            " voci (file binari o cartelle di output della build).",
+            "Nessun file corretto dall'IA.",
+            "File corretti: ",
+            "Blocchi di file rifiutati perché il percorso non è sicuro: ",
+            "Premi \"Salva ZIP corretto\" per creare un nuovo ZIP con queste correzioni. Lo ZIP originale non viene modificato.",
+            "Parte ",
+            " non è stata analizzata: ",
+            "Controlla la connessione internet e la chiave API in Impostazioni IA.",
+            "Nessun file corretto da salvare.",
+            "ZIP corretto salvato: ",
+            "Elenco modelli per provider",
+            "modello principale, selezionato",
+            "riserva",
+            "Gratuito",
+            "Tocca un progetto per aprirlo. Tieni premuto per Esegui, Compila, Esporta ZIP, Cambia icona, Backup, Condividi, Anteprima sul telefono di un amico, Test automatico, Elimina o Analizza con l'IA.",
+            ". Opzioni: Apri, Esegui, Compila progetto, Esporta ZIP, Cambia icona, Backup, Condividi, Anteprima sul telefono di un amico, Test automatico, Elimina, Compila nel Terminale, Cambia architettura, Analizza con l'IA.",
     };
 }

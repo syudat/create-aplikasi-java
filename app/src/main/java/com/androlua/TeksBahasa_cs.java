@@ -2,11 +2,11 @@ package com.androlua;
 
 /**
  * Data terjemahan TeksUI untuk bahasa "cs"
- * (3411 kunci, urutan sama dengan
+ * (3447 kunci, urutan sama dengan
  * TeksUI.KUNCI). DIBANGKITKAN oleh gen_teksui.py —
  * JANGAN sunting dengan tangan. Kelas terpisah per
  * bahasa karena satu kelas tidak muat menampung
- * 50 bahasa x 3411 string (batas constant
+ * 50 bahasa x 3447 string (batas constant
  * pool dan <clinit> JVM).
  */
 class TeksBahasa_cs {
@@ -3423,5 +3423,41 @@ class TeksBahasa_cs {
             "Balíček v manifestu balíčku se liší od obsahu APK.",
             "Všechny části balíčku musí být ze stejného balíčku.",
             "Soubor nelze přečíst.",
+            "Analyzovat pomocí AI",
+            "Uložit opravený ZIP",
+            "Příprava analýzy...",
+            "Čtení ZIP a žádost o analýzu od AI...",
+            "Ukládání opraveného ZIP...",
+            "Zatím žádný klíč API pro Gemini nebo OpenRouter. ",
+            "Přidejte bezplatný klíč v Nastavení AI, nabídka Správa klíčů API, a pak se sem vraťte. ",
+            "Bezplatný klíč Gemini získáte v Google AI Studio (aistudio.google.com); bezplatný klíč OpenRouter na openrouter.ai.",
+            "Zatím žádný klíč API. Otevřete Nastavení AI a přidejte klíč.",
+            "Soubor ZIP projektu nenalezen.",
+            "V tomto ZIP není žádný textový soubor k analýze. ",
+            "ZIP obsahuje pouze binární soubory nebo složky výstupu sestavení.",
+            "AI přečte celý obsah ZIP projektu, poskytne zprávu a pokud je třeba něco opravit, vrátí úplné opravené soubory. Původní ZIP se nemění.",
+            "Analyzováno",
+            "Přečtené textové soubory: ",
+            ", celkem ",
+            " znaků",
+            " (rozděleno na ",
+            " částí, protože překračuje limit odeslání, žádný kód nebyl zahozen)",
+            "Přeskočeno: ",
+            " položek (binární soubory nebo složky výstupu sestavení).",
+            "Žádné opravené soubory od AI.",
+            "Opravené soubory: ",
+            "Bloky souborů odmítnuty, protože jejich cesta není bezpečná: ",
+            "Stiskněte „Uložit opravený ZIP“ a vytvoří se nový ZIP s těmito opravami. Původní ZIP se nemění.",
+            "Část ",
+            " se nepodařilo analyzovat: ",
+            "Zkontrolujte připojení k internetu a klíč API v Nastavení AI.",
+            "Žádné opravené soubory k uložení.",
+            "Opravený ZIP uložen: ",
+            "Seznam modelů podle poskytovatele",
+            "hlavní model, právě vybrán",
+            "záložní",
+            "Zdarma",
+            "Klepnutím na projekt jej otevřete. Dlouhým stisknutím Spustit, Sestavit, Exportovat ZIP, Změnit ikonu, Zálohovat, Sdílet, Náhled na telefonu přítele, Automatický test, Smazat nebo Analyzovat pomocí AI.",
+            ". Možnosti: Otevřít, Spustit, Sestavit projekt, Exportovat ZIP, Změnit ikonu, Zálohovat, Sdílet, Náhled na telefonu přítele, Automatický test, Smazat, Sestavit v Terminálu, Změnit architekturu, Analyzovat pomocí AI.",
     };
 }

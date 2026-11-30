@@ -2,11 +2,11 @@ package com.androlua;
 
 /**
  * Data terjemahan TeksUI untuk bahasa "az"
- * (3411 kunci, urutan sama dengan
+ * (3447 kunci, urutan sama dengan
  * TeksUI.KUNCI). DIBANGKITKAN oleh gen_teksui.py —
  * JANGAN sunting dengan tangan. Kelas terpisah per
  * bahasa karena satu kelas tidak muat menampung
- * 50 bahasa x 3411 string (batas constant
+ * 50 bahasa x 3447 string (batas constant
  * pool dan <clinit> JVM).
  */
 class TeksBahasa_az {
@@ -3423,5 +3423,41 @@ class TeksBahasa_az {
             "Paket manifestindəki paket APK-nın məzmunundan fərqlənir.",
             "Paketin bütün hissələri eyni paketdən olmalıdır.",
             "Faylı oxumaq olmur.",
+            "AI ilə təhlil et",
+            "Düzəldilmiş ZIP-i yadda saxla",
+            "Təhlil hazırlanır...",
+            "ZIP oxunur və AI-dən təhlil istənilir...",
+            "Düzəldilmiş ZIP yadda saxlanılır...",
+            "Gemini və ya OpenRouter üçün hələ API açarı yoxdur. ",
+            "AI Parametrlərində API Açarlarını İdarə Et menyusundan pulsuz açar əlavə edin, sonra bura qayıdın. ",
+            "Pulsuz Gemini açarı Google AI Studio-dan (aistudio.google.com), pulsuz OpenRouter açarı openrouter.ai-dən əldə edilir.",
+            "Hələ API açarı yoxdur. Açar əlavə etmək üçün AI Parametrlərini açın.",
+            "Layihə ZIP faylı tapılmadı.",
+            "Bu ZIP-də təhlil ediləcək mətn faylı yoxdur. ",
+            "ZIP-də yalnız ikili fayllar və ya qurma çıxış qovluqları var.",
+            "AI layihə ZIP-inin bütün məzmununu oxuyur, hesabat verir və düzəldilməsi lazım olan bir şey varsa, tam düzəldilmiş faylları qaytarır. Orijinal ZIP dəyişdirilmir.",
+            "Təhlil edən",
+            "Oxunan mətn faylları: ",
+            ", cəmi ",
+            " simvol",
+            " ( ",
+            " hissəyə bölündü, çünki göndərmə limitini aşır, heç bir kod atılmadı)",
+            "Keçildi: ",
+            " qeyd (ikili fayllar və ya qurma çıxış qovluqları).",
+            "AI-dən düzəldilmiş fayl yoxdur.",
+            "Düzəldilmiş fayllar: ",
+            "Yolu təhlükəsiz olmadığı üçün rədd edilən fayl blokları: ",
+            "\"Düzəldilmiş ZIP-i yadda saxla\" düyməsini basın ki, bu düzəlişləri əks etdirən yeni ZIP yaradılsın. Orijinal ZIP dəyişdirilmir.",
+            "Hissə ",
+            " təhlil edilə bilmədi: ",
+            "İnternet bağlantısını və AI Parametrlərindəki API açarını yoxlayın.",
+            "Yadda saxlanılacaq düzəldilmiş fayl yoxdur.",
+            "Düzəldilmiş ZIP yadda saxlanıldı: ",
+            "Provayderə görə model siyahısı",
+            "əsas model, hazırda seçilib",
+            "ehtiyat",
+            "Pulsuz",
+            "Açmaq üçün layihəyə toxunun. İşə salmaq, Qurmaq, ZIP-i İxrac etmək, Simvolu Dəyişmək, Yedəkləmək, Paylaşmaq, Dostun Telefonunda Önizləmək, Avtomatik Test, Silmək və ya AI ilə Təhlil üçün uzun basın.",
+            ". Seçimlər: Aç, İşə sal, Layihə Qur, ZIP-i İxrac et, Simvolu Dəyiş, Yedəklə, Paylaş, Dostun Telefonunda Önizlə, Avtomatik Test, Sil, Terminalda Qur, Memarlığı Dəyiş, AI ilə Təhlil et.",
     };
 }

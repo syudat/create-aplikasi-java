@@ -2,11 +2,11 @@ package com.androlua;
 
 /**
  * Data terjemahan TeksUI untuk bahasa "uz"
- * (3411 kunci, urutan sama dengan
+ * (3447 kunci, urutan sama dengan
  * TeksUI.KUNCI). DIBANGKITKAN oleh gen_teksui.py —
  * JANGAN sunting dengan tangan. Kelas terpisah per
  * bahasa karena satu kelas tidak muat menampung
- * 50 bahasa x 3411 string (batas constant
+ * 50 bahasa x 3447 string (batas constant
  * pool dan <clinit> JVM).
  */
 class TeksBahasa_uz {
@@ -3423,5 +3423,41 @@ class TeksBahasa_uz {
             "To‘plam manifestidagi paket APK tarkibidan farq qiladi.",
             "To‘plamning barcha qismlari bitta paketdan bo‘lishi kerak.",
             "Faylni o‘qib bo‘lmaydi.",
+            "AI bilan tahlil qilish",
+            "Tuzatilgan ZIP ni saqlash",
+            "Tahlil tayyorlanmoqda...",
+            "ZIP o'qilmoqda va AI dan tahlil so'ralmoqda...",
+            "Tuzatilgan ZIP saqlanmoqda...",
+            "Gemini yoki OpenRouter uchun hali API kalit yo'q. ",
+            "AI sozlamalarida API kalitlarni boshqarish menyusidan bepul kalit qo'shing, so'ng bu yerga qayting. ",
+            "Bepul Gemini kalit Google AI Studio dan (aistudio.google.com), bepul OpenRouter kalit openrouter.ai dan olinadi.",
+            "Hali API kalit yo'q. Kalit qo'shish uchun AI sozlamalarini oching.",
+            "Loyiha ZIP fayli topilmadi.",
+            "Bu ZIP da tahlil qilish uchun matn fayli yo'q. ",
+            "ZIP faqat ikkilik fayllar yoki yig'ish chiqish papkalarini o'z ichiga oladi.",
+            "AI loyiha ZIP ining barcha mazmunini o'qiydi, hisobot beradi va tuzatish kerak bo'lgan narsa bo'lsa, to'liq tuzatilgan fayllarni qaytaradi. Asl ZIP o'zgartirilmaydi.",
+            "Tahlil qilgan",
+            "O'qilgan matn fayllari: ",
+            ", jami ",
+            " belgi",
+            " ( ",
+            " qismga bo'lindi, chunki yuborish chegarasidan oshib ketdi, hech qanday kod tashlanmadi)",
+            "O'tkazib yuborildi: ",
+            " yozuv (ikkilik fayllar yoki yig'ish chiqish papkalari).",
+            "AI dan tuzatilgan fayl yo'q.",
+            "Tuzatilgan fayllar: ",
+            "Yo'li xavfsiz bo'lmagani uchun rad etilgan fayl bloklari: ",
+            "Ushbu tuzatishlarni o'z ichiga olgan yangi ZIP yaratish uchun \"Tuzatilgan ZIP ni saqlash\" tugmasini bosing. Asl ZIP o'zgartirilmaydi.",
+            "Qism ",
+            " tahlil qilib bo'lmadi: ",
+            "Internet aloqasi va AI sozlamalaridagi API kalitni tekshiring.",
+            "Saqlash uchun tuzatilgan fayl yo'q.",
+            "Tuzatilgan ZIP saqlandi: ",
+            "Provayder bo'yicha model ro'yxati",
+            "asosiy model, hozir tanlangan",
+            "zaxira",
+            "Bepul",
+            "Ochish uchun loyihaga teging. Ishga tushirish, Qurish, ZIP ni eksport qilish, Belgini o'zgartirish, Zaxira nusxa olish, Ulashish, Do'stingiz telefonida oldindan ko'rish, Avtomatik test, O'chirish yoki AI bilan tahlil qilish uchun uzoq bosing.",
+            ". Tanlovlar: Ochish, Ishga tushirish, Loyihani qurish, ZIP ni eksport qilish, Belgini o'zgartirish, Zaxira nusxa olish, Ulashish, Do'stingiz telefonida oldindan ko'rish, Avtomatik test, O'chirish, Terminalda qurish, Arxitekturani o'zgartirish, AI bilan tahlil qilish.",
     };
 }

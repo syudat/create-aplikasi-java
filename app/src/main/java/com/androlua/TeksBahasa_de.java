@@ -2,11 +2,11 @@ package com.androlua;
 
 /**
  * Data terjemahan TeksUI untuk bahasa "de"
- * (3411 kunci, urutan sama dengan
+ * (3447 kunci, urutan sama dengan
  * TeksUI.KUNCI). DIBANGKITKAN oleh gen_teksui.py —
  * JANGAN sunting dengan tangan. Kelas terpisah per
  * bahasa karena satu kelas tidak muat menampung
- * 50 bahasa x 3411 string (batas constant
+ * 50 bahasa x 3447 string (batas constant
  * pool dan <clinit> JVM).
  */
 class TeksBahasa_de {
@@ -3423,5 +3423,41 @@ class TeksBahasa_de {
             "Das Paket im Bundle-Manifest unterscheidet sich vom Inhalt des APK.",
             "Alle Teile des Bundles müssen aus demselben Paket stammen.",
             "Die Datei kann nicht gelesen werden.",
+            "Mit KI analysieren",
+            "Korrigierte ZIP speichern",
+            "Analyse wird vorbereitet...",
+            "ZIP wird gelesen und KI-Analyse angefragt...",
+            "Korrigierte ZIP wird gespeichert...",
+            "Noch kein API-Schlüssel für Gemini oder OpenRouter. ",
+            "Fügen Sie in den KI-Einstellungen im Menü API-Schlüssel verwalten einen kostenlosen Schlüssel hinzu und kommen Sie dann hierher zurück. ",
+            "Einen kostenlosen Gemini-Schlüssel erhalten Sie im Google AI Studio (aistudio.google.com); einen kostenlosen OpenRouter-Schlüssel auf openrouter.ai.",
+            "Noch kein API-Schlüssel. Öffnen Sie die KI-Einstellungen, um einen Schlüssel hinzuzufügen.",
+            "Projekt-ZIP-Datei nicht gefunden.",
+            "In dieser ZIP gibt es keine Textdatei zur Analyse. ",
+            "Die ZIP enthält nur Binärdateien oder Build-Ordner.",
+            "Die KI liest den gesamten Inhalt der Projekt-ZIP, erstellt einen Bericht und gibt bei Bedarf die vollständig korrigierten Dateien zurück. Die Original-ZIP wird nicht verändert.",
+            "Analysiert von",
+            "Gelesene Textdateien: ",
+            ", insgesamt ",
+            " Zeichen",
+            " (aufgeteilt in ",
+            " Teile, da das Sendelimit überschritten wurde, kein Code wurde verworfen)",
+            "Übersprungen: ",
+            " Einträge (Binärdateien oder Build-Ordner).",
+            "Keine korrigierten Dateien von der KI.",
+            "Korrigierte Dateien: ",
+            "Dateiblöcke abgelehnt, da ihr Pfad unsicher ist: ",
+            "Tippen Sie auf „Korrigierte ZIP speichern“, um eine neue ZIP mit diesen Korrekturen zu erstellen. Die Original-ZIP wird nicht verändert.",
+            "Teil ",
+            " konnte nicht analysiert werden: ",
+            "Prüfen Sie die Internetverbindung und den API-Schlüssel in den KI-Einstellungen.",
+            "Keine korrigierten Dateien zum Speichern.",
+            "Korrigierte ZIP gespeichert: ",
+            "Modellliste nach Anbieter",
+            "Hauptmodell, ausgewählt",
+            "Ersatz",
+            "Kostenlos",
+            "Tippen Sie auf ein Projekt, um es zu öffnen. Lange drücken für Ausführen, Bauen, ZIP exportieren, Symbol ändern, Sichern, Teilen, Vorschau auf dem Handy eines Freundes, Automatischer Test, Löschen oder Mit KI analysieren.",
+            ". Optionen: Öffnen, Ausführen, Projekt bauen, ZIP exportieren, Symbol ändern, Sichern, Teilen, Vorschau auf dem Handy eines Freundes, Automatischer Test, Löschen, Im Terminal bauen, Architektur ändern, Mit KI analysieren.",
     };
 }

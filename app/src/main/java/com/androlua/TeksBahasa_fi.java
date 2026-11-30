@@ -2,11 +2,11 @@ package com.androlua;
 
 /**
  * Data terjemahan TeksUI untuk bahasa "fi"
- * (3411 kunci, urutan sama dengan
+ * (3447 kunci, urutan sama dengan
  * TeksUI.KUNCI). DIBANGKITKAN oleh gen_teksui.py —
  * JANGAN sunting dengan tangan. Kelas terpisah per
  * bahasa karena satu kelas tidak muat menampung
- * 50 bahasa x 3411 string (batas constant
+ * 50 bahasa x 3447 string (batas constant
  * pool dan <clinit> JVM).
  */
 class TeksBahasa_fi {
@@ -3423,5 +3423,41 @@ class TeksBahasa_fi {
             "Nipun luettelossa oleva paketti eroaa APK:n sisällöstä.",
             "Kaikkien nipun osien on oltava samasta paketista.",
             "Tiedostoa ei voi lukea.",
+            "Analysoi tekoälyllä",
+            "Tallenna korjattu ZIP",
+            "Valmistellaan analyysia...",
+            "Luetaan ZIP ja pyydetään analyysi tekoälyltä...",
+            "Tallennetaan korjattua ZIP...",
+            "Gemini- tai OpenRouter-API-avainta ei ole vielä. ",
+            "Lisää ilmainen avain tekoälyasetuksissa, valikossa Hallitse API-avaimia, ja palaa sitten tänne. ",
+            "Ilmainen Gemini-avain saadaan Google AI Studiosta (aistudio.google.com); ilmainen OpenRouter-avain osoitteesta openrouter.ai.",
+            "API-avainta ei ole vielä. Avaa tekoälyasetukset lisätäksesi avaimen.",
+            "Projektin ZIP-tiedostoa ei löytynyt.",
+            "Tässä ZIPissä ei ole analysoitavaa tekstitiedostoa. ",
+            "ZIP sisältää vain binaaritiedostoja tai koontitulostekansioita.",
+            "Tekoäly lukee koko projektin ZIP-sisällön, antaa raportin ja palauttaa tarvittaessa täydelliset korjatut tiedostot. Alkuperäinen ZIP ei muutu.",
+            "Analysoinut",
+            "Luetut tekstitiedostot: ",
+            ", yhteensä ",
+            " merkkiä",
+            " (jaettu ",
+            " osaan, koska se ylittää lähetysrajan, koodia ei hylätty)",
+            "Ohitetut: ",
+            " kohdetta (binaaritiedostoja tai koontitulostekansioita).",
+            "Tekoälyltä ei korjattuja tiedostoja.",
+            "Korjatut tiedostot: ",
+            "Tiedostolohkot hylätty, koska niiden polku ei ole turvallinen: ",
+            "Paina \"Tallenna korjattu ZIP\" luodaksesi uuden ZIPin näillä korjauksilla. Alkuperäinen ZIP ei muutu.",
+            "Osa ",
+            " analysointi epäonnistui: ",
+            "Tarkista internetyhteys ja API-avain tekoälyasetuksista.",
+            "Tallennettavia korjattuja tiedostoja ei ole.",
+            "Korjattu ZIP tallennettu: ",
+            "Malliluettelo palveluntarjoajittain",
+            "päämodelli, valittu",
+            "varamalli",
+            "Ilmainen",
+            "Napauta projektia avataksesi sen. Paina pitkään: Suorita, Rakenna, Vie ZIP, Vaihda kuvake, Varmuuskopioi, Jaa, Esikatsele ystävän puhelimessa, Automaattinen testi, Poista tai Analysoi tekoälyllä.",
+            ". Vaihtoehdot: Avaa, Suorita, Rakenna projekti, Vie ZIP, Vaihda kuvake, Varmuuskopioi, Jaa, Esikatsele ystävän puhelimessa, Automaattinen testi, Poista, Rakenna Pääteessä, Vaihda arkkitehtuuri, Analysoi tekoälyllä.",
     };
 }

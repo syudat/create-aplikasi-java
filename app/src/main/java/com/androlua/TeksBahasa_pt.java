@@ -2,11 +2,11 @@ package com.androlua;
 
 /**
  * Data terjemahan TeksUI untuk bahasa "pt"
- * (3411 kunci, urutan sama dengan
+ * (3447 kunci, urutan sama dengan
  * TeksUI.KUNCI). DIBANGKITKAN oleh gen_teksui.py —
  * JANGAN sunting dengan tangan. Kelas terpisah per
  * bahasa karena satu kelas tidak muat menampung
- * 50 bahasa x 3411 string (batas constant
+ * 50 bahasa x 3447 string (batas constant
  * pool dan <clinit> JVM).
  */
 class TeksBahasa_pt {
@@ -3423,5 +3423,41 @@ class TeksBahasa_pt {
             "O pacote no manifesto do bundle é diferente do conteúdo do APK.",
             "Todas as partes do bundle têm de ser do mesmo pacote.",
             "Não foi possível ler o ficheiro.",
+            "Analisar com IA",
+            "Salvar ZIP corrigido",
+            "Preparando a análise...",
+            "Lendo o ZIP e pedindo a análise à IA...",
+            "Salvando o ZIP corrigido...",
+            "Ainda não há chave API para Gemini ou OpenRouter. ",
+            "Adicione uma chave gratuita em Configurações de IA, menu Gerenciar chaves API, e volte aqui. ",
+            "A chave gratuita do Gemini é obtida no Google AI Studio (aistudio.google.com); a chave gratuita do OpenRouter, em openrouter.ai.",
+            "Ainda não há chave API. Abra Configurações de IA para adicionar uma chave.",
+            "Arquivo ZIP do projeto não encontrado.",
+            "Não há arquivos de texto para analisar neste ZIP. ",
+            "O ZIP contém apenas arquivos binários ou pastas de saída da compilação.",
+            "A IA lê todo o conteúdo do ZIP do projeto, fornece um relatório e, se houver algo a corrigir, devolve os arquivos corrigidos completos. O ZIP original não é alterado.",
+            "Analisado por",
+            "Arquivos de texto lidos: ",
+            ", total ",
+            " caracteres",
+            " (dividido em ",
+            " partes porque excede o limite de envio, nenhum código foi descartado)",
+            "Ignorados: ",
+            " entradas (arquivos binários ou pastas de saída da compilação).",
+            "Nenhum arquivo corrigido da IA.",
+            "Arquivos corrigidos: ",
+            "Blocos de arquivos rejeitados porque o caminho não é seguro: ",
+            "Pressione \"Salvar ZIP corrigido\" para criar um novo ZIP com estas correções. O ZIP original não é alterado.",
+            "Parte ",
+            " não pôde ser analisada: ",
+            "Verifique a conexão com a internet e a chave API em Configurações de IA.",
+            "Nenhum arquivo corrigido para salvar.",
+            "ZIP corrigido salvo: ",
+            "Lista de modelos por provedor",
+            "modelo principal, selecionado",
+            "reserva",
+            "Grátis",
+            "Toque em um projeto para abri-lo. Toque e segure para Executar, Compilar, Exportar ZIP, Alterar ícone, Backup, Compartilhar, Visualizar no telefone de um amigo, Teste automático, Excluir ou Analisar com IA.",
+            ". Opções: Abrir, Executar, Compilar projeto, Exportar ZIP, Alterar ícone, Backup, Compartilhar, Visualizar no telefone de um amigo, Teste automático, Excluir, Compilar no Terminal, Alterar arquitetura, Analisar com IA.",
     };
 }

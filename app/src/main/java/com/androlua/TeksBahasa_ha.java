@@ -2,11 +2,11 @@ package com.androlua;
 
 /**
  * Data terjemahan TeksUI untuk bahasa "ha"
- * (3411 kunci, urutan sama dengan
+ * (3447 kunci, urutan sama dengan
  * TeksUI.KUNCI). DIBANGKITKAN oleh gen_teksui.py —
  * JANGAN sunting dengan tangan. Kelas terpisah per
  * bahasa karena satu kelas tidak muat menampung
- * 50 bahasa x 3411 string (batas constant
+ * 50 bahasa x 3447 string (batas constant
  * pool dan <clinit> JVM).
  */
 class TeksBahasa_ha {
@@ -3423,5 +3423,41 @@ class TeksBahasa_ha {
             "Fakitin da ke cikin manifest na kunshin ya bambanta da abin da ke cikin APK.",
             "Dukkan sassan kunshin dole ne su fito daga fakitin ɗaya.",
             "Ba za a iya karanta fayil ɗin ba.",
+            "Bincike da AI",
+            "Ajiye ZIP da aka Gyara",
+            "Ana shirya bincike...",
+            "Ana karanta ZIP kuma ana neman bincike daga AI...",
+            "Ana ajiye ZIP da aka gyara...",
+            "Babu maɓallin API don Gemini ko OpenRouter tukuna. ",
+            "Ƙara maɓalli kyauta a cikin Saitunan AI, menu Sarrafa Maɓallan API, sannan ka koma nan. ",
+            "Ana samun maɓallin Gemini kyauta daga Google AI Studio (aistudio.google.com); maɓallin OpenRouter kyauta daga openrouter.ai.",
+            "Babu maɓallin API tukuna. Buɗe Saitunan AI don ƙara maɓalli.",
+            "Ba a sami fayil ɗin ZIP na aikin ba.",
+            "Babu fayil ɗin rubutu da za a bincika a cikin wannan ZIP. ",
+            "ZIP ɗin ya ƙunshi fayilolin binary ko manyan fayilolin fitarwa na gini kawai.",
+            "AI yana karanta duk abin da ke cikin ZIP na aikin, yana ba da rahoto, kuma idan akwai abin da za a gyara, yana mayar da cikakkun fayilolin da aka gyara. Ba a canza ZIP na asali ba.",
+            "AI ya bincika",
+            "Fayilolin rubutu da aka karanta: ",
+            ", jimla ",
+            " haruffa",
+            " (an raba zuwa ",
+            " sassa saboda ya wuce iyakar aikawa, ba a jefar da wani lamba ba)",
+            "An tsallake: ",
+            " shigarwa (fayilolin binary ko manyan fayilolin fitarwa na gini).",
+            "Babu fayilolin da aka gyara daga AI.",
+            "Fayilolin da aka gyara: ",
+            "An ƙi tubalan fayiloli saboda hanyarsu ba ta da aminci: ",
+            "Danna \"Ajiye ZIP da aka Gyara\" don ƙirƙirar sabon ZIP mai ɗauke da waɗannan gyare-gyare. Ba a canza ZIP na asali ba.",
+            "Sashe ",
+            " bai yi bincike ba: ",
+            "Duba haɗin intanet da maɓallin API a cikin Saitunan AI.",
+            "Babu fayilolin da aka gyara don ajiyewa.",
+            "An ajiye ZIP da aka gyara: ",
+            "Jerin samfura bisa ga mai bayarwa",
+            "babban samfuri, an zaɓa a yanzu",
+            "ajiya",
+            "Kyauta",
+            "Taɓa aikin don buɗe shi. Danna ka riƙe don Gudu, Gina, Fitar da ZIP, Canja Alama, Ajiye, Raba, Duba a Waya ta Aboki, Gwajin Atomatik, Share ko Bincike da AI.",
+            ". Zaɓuɓɓuka: Buɗe, Gudu, Gina aiki, Fitar da ZIP, Canja Alama, Ajiye, Raba, Duba a Waya ta Aboki, Gwajin Atomatik, Share, Gina a Terminal, Canja Gine-gine, Bincike da AI.",
     };
 }

@@ -2,11 +2,11 @@ package com.androlua;
 
 /**
  * Data terjemahan TeksUI untuk bahasa "zh"
- * (3411 kunci, urutan sama dengan
+ * (3447 kunci, urutan sama dengan
  * TeksUI.KUNCI). DIBANGKITKAN oleh gen_teksui.py —
  * JANGAN sunting dengan tangan. Kelas terpisah per
  * bahasa karena satu kelas tidak muat menampung
- * 50 bahasa x 3411 string (batas constant
+ * 50 bahasa x 3447 string (batas constant
  * pool dan <clinit> JVM).
  */
 class TeksBahasa_zh {
@@ -3423,5 +3423,41 @@ class TeksBahasa_zh {
             "捆绑包清单中的包名与 APK 内容不一致。",
             "捆绑包的所有部分必须来自同一个包。",
             "无法读取文件。",
+            "使用 AI 分析",
+            "保存修复后的 ZIP",
+            "正在准备分析...",
+            "正在读取 ZIP 并请求 AI 分析...",
+            "正在保存修复后的 ZIP...",
+            "尚无 Gemini 或 OpenRouter 的 API 密钥。 ",
+            "请在 AI 设置的“管理 API 密钥”菜单中添加免费密钥，然后返回此处。 ",
+            "免费 Gemini 密钥可从 Google AI Studio (aistudio.google.com) 获取；免费 OpenRouter 密钥可从 openrouter.ai 获取。",
+            "尚无 API 密钥。请打开 AI 设置添加密钥。",
+            "未找到项目 ZIP 文件。",
+            "此 ZIP 中没有可分析的文本文件。 ",
+            "该 ZIP 仅包含二进制文件或构建输出文件夹。",
+            "AI 会读取整个项目 ZIP 的内容，提供报告，如果有需要修复的内容，会返回完整的修复文件。原始 ZIP 不会被修改。",
+            "分析者",
+            "已读取文本文件： ",
+            "，共 ",
+            " 个字符",
+            " （分为 ",
+            " 部分，因为超过发送上限，没有代码被丢弃）",
+            "已跳过： ",
+            " 个条目（二进制文件或构建输出文件夹）。",
+            "AI 未提供任何修复文件。",
+            "修复文件： ",
+            "因路径不安全而被拒绝的文件块： ",
+            "按“保存修复后的 ZIP”可创建包含这些修复的新 ZIP。原始 ZIP 不会被修改。",
+            "第 ",
+            " 部分分析失败： ",
+            "请检查网络连接和 AI 设置中的 API 密钥。",
+            "没有可保存的修复文件。",
+            "修复后的 ZIP 已保存： ",
+            "按提供商列出的模型",
+            "主模型，当前已选择",
+            "备用",
+            "免费",
+            "点按项目即可打开。长按可运行、构建、导出 ZIP、更换图标、备份、分享、在朋友手机上预览、自动测试、删除或使用 AI 分析。",
+            "。选项：打开、运行、构建项目、导出 ZIP、更换图标、备份、分享、在朋友手机上预览、自动测试、删除、在终端中构建、更改架构、使用 AI 分析。",
     };
 }

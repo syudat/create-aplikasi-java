@@ -2,11 +2,11 @@ package com.androlua;
 
 /**
  * Data terjemahan TeksUI untuk bahasa "su"
- * (3411 kunci, urutan sama dengan
+ * (3447 kunci, urutan sama dengan
  * TeksUI.KUNCI). DIBANGKITKAN oleh gen_teksui.py —
  * JANGAN sunting dengan tangan. Kelas terpisah per
  * bahasa karena satu kelas tidak muat menampung
- * 50 bahasa x 3411 string (batas constant
+ * 50 bahasa x 3447 string (batas constant
  * pool dan <clinit> JVM).
  */
 class TeksBahasa_su {
@@ -3423,5 +3423,41 @@ class TeksBahasa_su {
             "Paket dina manifest bundel béda jeung eusi APK.",
             "Sadaya bagian bundel kudu ti paket anu sarua.",
             "Teu bisa maca berkas.",
+            "Analisis nganggo AI",
+            "Simpen ZIP nu Geus Dibereskeun",
+            "Nyiapkeun analisis...",
+            "Maca ZIP jeung menta analisis ka AI...",
+            "Nyimpen ZIP nu geus dibereskeun...",
+            "Can aya konci API pikeun Gemini atawa OpenRouter. ",
+            "Tambahkeun konci gratis dina Setelan AI, menu Kelola Konci API, tuluy balik ka dieu. ",
+            "Konci Gemini gratis bisa didapet ti Google AI Studio (aistudio.google.com); konci OpenRouter gratis ti openrouter.ai.",
+            "Can aya konci API. Buka Setelan AI pikeun nambahkeun konci.",
+            "File ZIP proyék teu kapanggih.",
+            "Teu aya file téks nu bisa dianalisis dina ZIP ieu. ",
+            "ZIP ngan ngandung file binér atawa folder hasil build.",
+            "AI maca sakabéh eusi ZIP proyék, méré laporan, jeung lamun aya nu kudu dibereskeun, mulangkeun file nu geus dibereskeun sacara lengkep. ZIP aslina teu dirobah.",
+            "Dianalisis ku",
+            "File téks nu dibaca: ",
+            ", total ",
+            " karakter",
+            " (dibagi jadi ",
+            " bagian sabab ngaleuwihan wates kirim, euweuh kode nu dipiceun)",
+            "Dilewatan: ",
+            " entri (file binér atawa folder hasil build).",
+            "Teu aya file nu geus dibereskeun ti AI.",
+            "File nu geus dibereskeun: ",
+            "Blok file ditolak sabab jalurna teu aman: ",
+            "Pencét \"Simpen ZIP nu Geus Dibereskeun\" pikeun nyieun ZIP anyar nu ngandung perbaikan ieu. ZIP aslina teu dirobah.",
+            "Bagian ",
+            " gagal dianalisis: ",
+            "Pariksa internét jeung konci API dina Setelan AI.",
+            "Teu aya file nu geus dibereskeun pikeun disimpen.",
+            "ZIP nu geus dibereskeun disimpen: ",
+            "Daptar modél dumasar panyadia",
+            "modél utama, keur dipilih",
+            "cadangan",
+            "Gratis",
+            "Ketok proyék pikeun muka. Tahan lila pikeun Jalankeun, Bangun, Ékspor ZIP, Ganti Ikon, Cadangkeun, Bagikeun, Pratinjau ka HP Babaturan, Uji Otomatis, Hapus, atawa Analisis nganggo AI.",
+            ". Pilihan: Buka, Jalankeun, Bangun proyék, Ékspor ZIP, Ganti Ikon, Cadangkeun, Bagikeun, Pratinjau ka HP Babaturan, Uji Otomatis, Hapus, Bangun dina Terminal, Robah Arsitéktur, Analisis nganggo AI.",
     };
 }

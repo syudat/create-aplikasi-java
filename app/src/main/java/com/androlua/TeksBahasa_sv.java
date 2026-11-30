@@ -2,11 +2,11 @@ package com.androlua;
 
 /**
  * Data terjemahan TeksUI untuk bahasa "sv"
- * (3411 kunci, urutan sama dengan
+ * (3447 kunci, urutan sama dengan
  * TeksUI.KUNCI). DIBANGKITKAN oleh gen_teksui.py —
  * JANGAN sunting dengan tangan. Kelas terpisah per
  * bahasa karena satu kelas tidak muat menampung
- * 50 bahasa x 3411 string (batas constant
+ * 50 bahasa x 3447 string (batas constant
  * pool dan <clinit> JVM).
  */
 class TeksBahasa_sv {
@@ -3423,5 +3423,41 @@ class TeksBahasa_sv {
             "Paketet i paketmanifestet skiljer sig från APK-innehållet.",
             "Alla delar av paketet måste komma från samma paket.",
             "Det går inte att läsa filen.",
+            "Analysera med AI",
+            "Spara korrigerad ZIP",
+            "Förbereder analys...",
+            "Läser ZIP och ber AI om analys...",
+            "Sparar korrigerad ZIP...",
+            "Ingen API-nyckel för Gemini eller OpenRouter ännu. ",
+            "Lägg till en gratis nyckel i AI-inställningar, menyn Hantera API-nycklar, och kom tillbaka hit. ",
+            "En gratis Gemini-nyckel fås från Google AI Studio (aistudio.google.com); en gratis OpenRouter-nyckel från openrouter.ai.",
+            "Ingen API-nyckel ännu. Öppna AI-inställningar för att lägga till en nyckel.",
+            "Projektets ZIP-fil hittades inte.",
+            "Det finns ingen textfil att analysera i denna ZIP. ",
+            "ZIP-filen innehåller endast binära filer eller mappar med byggresultat.",
+            "AI:n läser hela innehållet i projektets ZIP, ger en rapport och returnerar, om något behöver rättas, de fullständiga korrigerade filerna. Den ursprungliga ZIP-filen ändras inte.",
+            "Analyserad av",
+            "Lästa textfiler: ",
+            ", totalt ",
+            " tecken",
+            " (uppdelad i ",
+            " delar eftersom den överskrider sändgränsen, ingen kod kastades bort)",
+            "Hoppades över: ",
+            " poster (binära filer eller mappar med byggresultat).",
+            "Inga korrigerade filer från AI:n.",
+            "Korrigerade filer: ",
+            "Filblock avvisades eftersom deras sökväg inte är säker: ",
+            "Tryck på \"Spara korrigerad ZIP\" för att skapa en ny ZIP med dessa korrigeringar. Den ursprungliga ZIP-filen ändras inte.",
+            "Del ",
+            " kunde inte analyseras: ",
+            "Kontrollera internetanslutningen och API-nyckeln i AI-inställningar.",
+            "Inga korrigerade filer att spara.",
+            "Korrigerad ZIP sparad: ",
+            "Modellista per leverantör",
+            "huvudmodell, vald",
+            "reserv",
+            "Gratis",
+            "Tryck på ett projekt för att öppna det. Långt tryck för Kör, Bygg, Exportera ZIP, Byt ikon, Säkerhetskopiera, Dela, Förhandsgranska på en väns telefon, Automatiskt test, Ta bort eller Analysera med AI.",
+            ". Alternativ: Öppna, Kör, Bygg projekt, Exportera ZIP, Byt ikon, Säkerhetskopiera, Dela, Förhandsgranska på en väns telefon, Automatiskt test, Ta bort, Bygg i Terminalen, Byt arkitektur, Analysera med AI.",
     };
 }

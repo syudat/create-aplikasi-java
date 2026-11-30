@@ -2,11 +2,11 @@ package com.androlua;
 
 /**
  * Data terjemahan TeksUI untuk bahasa "vi"
- * (3411 kunci, urutan sama dengan
+ * (3447 kunci, urutan sama dengan
  * TeksUI.KUNCI). DIBANGKITKAN oleh gen_teksui.py —
  * JANGAN sunting dengan tangan. Kelas terpisah per
  * bahasa karena satu kelas tidak muat menampung
- * 50 bahasa x 3411 string (batas constant
+ * 50 bahasa x 3447 string (batas constant
  * pool dan <clinit> JVM).
  */
 class TeksBahasa_vi {
@@ -3423,5 +3423,41 @@ class TeksBahasa_vi {
             "Gói trong tệp kê khai của bundle khác với nội dung APK.",
             "Tất cả các phần của bundle phải thuộc cùng một gói.",
             "Không thể đọc tệp.",
+            "Phân tích bằng AI",
+            "Lưu ZIP đã sửa",
+            "Đang chuẩn bị phân tích...",
+            "Đang đọc ZIP và yêu cầu AI phân tích...",
+            "Đang lưu ZIP đã sửa...",
+            "Chưa có khóa API cho Gemini hoặc OpenRouter. ",
+            "Thêm khóa miễn phí trong Cài đặt AI, menu Quản lý khóa API, rồi quay lại đây. ",
+            "Khóa Gemini miễn phí lấy được từ Google AI Studio (aistudio.google.com); khóa OpenRouter miễn phí từ openrouter.ai.",
+            "Chưa có khóa API. Mở Cài đặt AI để thêm khóa.",
+            "Không tìm thấy tệp ZIP của dự án.",
+            "Không có tệp văn bản nào để phân tích trong ZIP này. ",
+            "ZIP chỉ chứa các tệp nhị phân hoặc thư mục đầu ra của bản dựng.",
+            "AI đọc toàn bộ nội dung ZIP của dự án, đưa ra báo cáo, và nếu có gì cần sửa, sẽ trả lại các tệp đã sửa đầy đủ. ZIP gốc không bị thay đổi.",
+            "Được phân tích bởi",
+            "Tệp văn bản đã đọc: ",
+            ", tổng cộng ",
+            " ký tự",
+            " (chia thành ",
+            " phần vì vượt quá giới hạn gửi, không có mã nào bị loại bỏ)",
+            "Đã bỏ qua: ",
+            " mục (tệp nhị phân hoặc thư mục đầu ra của bản dựng).",
+            "Không có tệp đã sửa nào từ AI.",
+            "Tệp đã sửa: ",
+            "Các khối tệp bị từ chối vì đường dẫn của chúng không an toàn: ",
+            "Nhấn \"Lưu ZIP đã sửa\" để tạo ZIP mới chứa các bản sửa này. ZIP gốc không bị thay đổi.",
+            "Phần ",
+            " không phân tích được: ",
+            "Kiểm tra kết nối internet và khóa API trong Cài đặt AI.",
+            "Không có tệp đã sửa nào để lưu.",
+            "ZIP đã sửa đã được lưu: ",
+            "Danh sách mô hình theo nhà cung cấp",
+            "mô hình chính, đang được chọn",
+            "dự phòng",
+            "Miễn phí",
+            "Chạm vào một dự án để mở. Nhấn giữ để Chạy, Xây dựng, Xuất ZIP, Đổi biểu tượng, Sao lưu, Chia sẻ, Xem trước trên điện thoại bạn bè, Kiểm tra tự động, Xóa hoặc Phân tích bằng AI.",
+            ". Tùy chọn: Mở, Chạy, Xây dựng dự án, Xuất ZIP, Đổi biểu tượng, Sao lưu, Chia sẻ, Xem trước trên điện thoại bạn bè, Kiểm tra tự động, Xóa, Xây dựng trong Terminal, Thay đổi kiến trúc, Phân tích bằng AI.",
     };
 }

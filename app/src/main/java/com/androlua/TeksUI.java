@@ -4,7 +4,7 @@ package com.androlua;
  * Teks antarmuka dalam 50 bahasa (perintah al kautsar 2026-11-23):
  * pemetaan kunci Indonesia -> terjemahan per kode bahasa,
  * dibangkitkan dari berkas teks-<kode>.txt di folder
- * terjemahan-panduan (3411 kunci tahap A+B+C, urutan
+ * terjemahan-panduan (3447 kunci tahap A+B+C, urutan
  * sama dengan kunci-teks-ui.txt). Data setiap bahasa ada di
  * kelas TeksBahasa-<kode> (satu kelas tidak muat 50 bahasa).
  * Kelas murni tanpa Android, bisa diuji di JVM. Kunci yang
@@ -3431,6 +3431,42 @@ public class TeksUI {
             "Paket di manifest bundel berbeda dengan isi APK.",
             "Semua bagian bundel harus dari paket yang sama.",
             "Tidak bisa membaca berkas.",
+            "Analisis dengan AI",
+            "Simpan ZIP Perbaikan",
+            "Menyiapkan analisis...",
+            "Membaca ZIP dan meminta analisis ke AI...",
+            "Menyimpan ZIP perbaikan...",
+            "Belum ada kunci API untuk Gemini atau OpenRouter. ",
+            "Tambahkan kunci gratis di Pengaturan AI, menu Kelola Kunci API, lalu kembali ke sini. ",
+            "Kunci Gemini gratis didapat dari Google AI Studio (aistudio.google.com); kunci OpenRouter gratis dari openrouter.ai.",
+            "Belum ada kunci API. Buka Pengaturan AI untuk menambahkan kunci.",
+            "Berkas ZIP proyek tidak ditemukan.",
+            "Tidak ada berkas teks yang bisa dianalisis di ZIP ini. ",
+            "ZIP hanya berisi berkas biner atau folder hasil build.",
+            "AI membaca seluruh isi ZIP proyek, memberi laporan, dan bila ada yang perlu diperbaiki, mengembalikan berkas perbaikan lengkap. ZIP asli tidak diubah.",
+            "Dianalisis oleh",
+            "Berkas teks dibaca: ",
+            ", total ",
+            " huruf",
+            " (dibagi ",
+            " bagian karena melebihi batas kirim, tidak ada kode yang dibuang)",
+            "Dilewati: ",
+            " entri (berkas biner atau folder hasil build).",
+            "Tidak ada berkas perbaikan dari AI.",
+            "Berkas perbaikan: ",
+            "Blok berkas yang ditolak karena jalurnya tidak aman: ",
+            "Tekan \"Simpan ZIP Perbaikan\" untuk membuat ZIP baru yang berisi perbaikan ini. ZIP asli tidak diubah.",
+            "Bagian ",
+            " gagal dianalisis: ",
+            "Periksa internet dan kunci API di Pengaturan AI.",
+            "Tidak ada berkas perbaikan untuk disimpan.",
+            "ZIP perbaikan tersimpan: ",
+            "Daftar model per provider",
+            "model utama, sedang dipilih",
+            "cadangan",
+            "Gratis",
+            "Ketuk project untuk membuka. Tahan lama untuk Jalankan, Bangun, Ekspor ZIP, Ganti Ikon, Cadangkan, Bagikan, Pratinjau ke HP Teman, Uji Otomatis, Hapus, atau Analisis dengan AI.",
+            ". Pilihan: Buka, Jalankan, Bangun proyek, Ekspor ZIP, Ganti Ikon, Cadangkan, Bagikan, Pratinjau ke HP Teman, Uji Otomatis, Hapus, Bangun di Terminal, Ubah Arsitektur, Analisis dengan AI.",
     };
 
     /** Kode bahasa, urutan sama dengan katalog Bahasa. */
@@ -3561,7 +3597,7 @@ public class TeksUI {
         return -1;
     }
 
-    /** Jumlah kunci teks antarmuka (3411 tahap A+B+C). */
+    /** Jumlah kunci teks antarmuka (3447 tahap A+B+C). */
     public static int jumlahKunci() {
         return KUNCI.length;
     }

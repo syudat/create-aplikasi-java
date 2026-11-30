@@ -2,11 +2,11 @@ package com.androlua;
 
 /**
  * Data terjemahan TeksUI untuk bahasa "ro"
- * (3411 kunci, urutan sama dengan
+ * (3447 kunci, urutan sama dengan
  * TeksUI.KUNCI). DIBANGKITKAN oleh gen_teksui.py —
  * JANGAN sunting dengan tangan. Kelas terpisah per
  * bahasa karena satu kelas tidak muat menampung
- * 50 bahasa x 3411 string (batas constant
+ * 50 bahasa x 3447 string (batas constant
  * pool dan <clinit> JVM).
  */
 class TeksBahasa_ro {
@@ -3423,5 +3423,41 @@ class TeksBahasa_ro {
             "Pachetul din manifestul pachetului diferă de conținutul APK-ului.",
             "Toate părțile pachetului trebuie să provină din același pachet.",
             "Fișierul nu poate fi citit.",
+            "Analizează cu AI",
+            "Salvează ZIP corectat",
+            "Se pregătește analiza...",
+            "Se citește ZIP și se cere analiza de la AI...",
+            "Se salvează ZIP corectat...",
+            "Încă nu există cheie API pentru Gemini sau OpenRouter. ",
+            "Adăugați o cheie gratuită în Setări AI, meniul Gestionare chei API, apoi reveniți aici. ",
+            "Cheia gratuită Gemini se obține din Google AI Studio (aistudio.google.com); cheia gratuită OpenRouter, de pe openrouter.ai.",
+            "Încă nu există cheie API. Deschideți Setări AI pentru a adăuga o cheie.",
+            "Fișierul ZIP al proiectului nu a fost găsit.",
+            "Nu există niciun fișier text de analizat în acest ZIP. ",
+            "ZIP conține doar fișiere binare sau dosare de ieșire a compilării.",
+            "AI citește întregul conținut al ZIP-ului proiectului, oferă un raport și, dacă ceva trebuie corectat, returnează fișierele corectate complete. ZIP-ul original nu este modificat.",
+            "Analizat de",
+            "Fișiere text citite: ",
+            ", total ",
+            " caractere",
+            " (împărțit în ",
+            " părți, deoarece depășește limita de trimitere, niciun cod nu a fost aruncat)",
+            "Omise: ",
+            " intrări (fișiere binare sau dosare de ieșire a compilării).",
+            "Nu există fișiere corectate de la AI.",
+            "Fișiere corectate: ",
+            "Blocuri de fișiere respinse deoarece calea lor nu este sigură: ",
+            "Apăsați „Salvează ZIP corectat” pentru a crea un ZIP nou cu aceste corecturi. ZIP-ul original nu este modificat.",
+            "Partea ",
+            " nu a putut fi analizată: ",
+            "Verificați conexiunea la internet și cheia API din Setări AI.",
+            "Nu există fișiere corectate de salvat.",
+            "ZIP corectat salvat: ",
+            "Listă de modele pe furnizor",
+            "model principal, selectat",
+            "de rezervă",
+            "Gratuit",
+            "Atingeți un proiect pentru a-l deschide. Apăsare lungă pentru Rulare, Construire, Export ZIP, Schimbare pictogramă, Copie de siguranță, Partajare, Previzualizare pe telefonul unui prieten, Test automat, Ștergere sau Analiză cu AI.",
+            ". Opțiuni: Deschidere, Rulare, Construire proiect, Export ZIP, Schimbare pictogramă, Copie de siguranță, Partajare, Previzualizare pe telefonul unui prieten, Test automat, Ștergere, Construire în Terminal, Schimbare arhitectură, Analiză cu AI.",
     };
 }

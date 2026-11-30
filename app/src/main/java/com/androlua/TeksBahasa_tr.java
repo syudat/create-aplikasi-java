@@ -2,11 +2,11 @@ package com.androlua;
 
 /**
  * Data terjemahan TeksUI untuk bahasa "tr"
- * (3411 kunci, urutan sama dengan
+ * (3447 kunci, urutan sama dengan
  * TeksUI.KUNCI). DIBANGKITKAN oleh gen_teksui.py —
  * JANGAN sunting dengan tangan. Kelas terpisah per
  * bahasa karena satu kelas tidak muat menampung
- * 50 bahasa x 3411 string (batas constant
+ * 50 bahasa x 3447 string (batas constant
  * pool dan <clinit> JVM).
  */
 class TeksBahasa_tr {
@@ -3423,5 +3423,41 @@ class TeksBahasa_tr {
             "Paket bildirimindeki paket, APK içeriğinden farklı.",
             "Paketin tüm parçaları aynı paketten olmalıdır.",
             "Dosya okunamıyor.",
+            "AI ile Analiz Et",
+            "Düzeltilmiş ZIP'i Kaydet",
+            "Analiz hazırlanıyor...",
+            "ZIP okunuyor ve AI'dan analiz isteniyor...",
+            "Düzeltilmiş ZIP kaydediliyor...",
+            "Henüz Gemini veya OpenRouter için API anahtarı yok. ",
+            "AI Ayarları'ndaki API Anahtarlarını Yönet menüsünden ücretsiz bir anahtar ekleyin, sonra buraya dönün. ",
+            "Ücretsiz Gemini anahtarı Google AI Studio'dan (aistudio.google.com), ücretsiz OpenRouter anahtarı openrouter.ai adresinden alınır.",
+            "Henüz API anahtarı yok. Anahtar eklemek için AI Ayarları'nı açın.",
+            "Proje ZIP dosyası bulunamadı.",
+            "Bu ZIP içinde analiz edilecek metin dosyası yok. ",
+            "ZIP yalnızca ikili dosyalar veya derleme çıktı klasörleri içeriyor.",
+            "AI, proje ZIP'inin tüm içeriğini okur, bir rapor verir ve düzeltilmesi gereken bir şey varsa düzeltilmiş dosyaların tamamını döndürür. Orijinal ZIP değiştirilmez.",
+            "Analiz eden",
+            "Okunan metin dosyası: ",
+            ", toplam ",
+            " karakter",
+            " ( ",
+            " parçaya bölündü, çünkü gönderim sınırını aşıyor, hiçbir kod atılmadı)",
+            "Atlandı: ",
+            " girdi (ikili dosyalar veya derleme çıktı klasörleri).",
+            "AI'dan düzeltilmiş dosya yok.",
+            "Düzeltilmiş dosyalar: ",
+            "Yolu güvenli olmadığı için reddedilen dosya blokları: ",
+            "Bu düzeltmeleri içeren yeni bir ZIP oluşturmak için \"Düzeltilmiş ZIP'i Kaydet\" düğmesine basın. Orijinal ZIP değiştirilmez.",
+            "Bölüm ",
+            " analiz edilemedi: ",
+            "İnternet bağlantısını ve AI Ayarları'ndaki API anahtarını kontrol edin.",
+            "Kaydedilecek düzeltilmiş dosya yok.",
+            "Düzeltilmiş ZIP kaydedildi: ",
+            "Sağlayıcıya göre model listesi",
+            "ana model, seçili",
+            "yedek",
+            "Ücretsiz",
+            "Açmak için bir projeye dokunun. Çalıştır, Derle, ZIP Dışa Aktar, Simge Değiştir, Yedekle, Paylaş, Arkadaşın Telefonunda Önizle, Otomatik Test, Sil veya AI ile Analiz Et için uzun basın.",
+            ". Seçenekler: Aç, Çalıştır, Proje Derle, ZIP Dışa Aktar, Simge Değiştir, Yedekle, Paylaş, Arkadaşın Telefonunda Önizle, Otomatik Test, Sil, Terminalde Derle, Mimari Değiştir, AI ile Analiz Et.",
     };
 }

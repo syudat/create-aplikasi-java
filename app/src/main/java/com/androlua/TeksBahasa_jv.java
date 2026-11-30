@@ -2,11 +2,11 @@ package com.androlua;
 
 /**
  * Data terjemahan TeksUI untuk bahasa "jv"
- * (3411 kunci, urutan sama dengan
+ * (3447 kunci, urutan sama dengan
  * TeksUI.KUNCI). DIBANGKITKAN oleh gen_teksui.py —
  * JANGAN sunting dengan tangan. Kelas terpisah per
  * bahasa karena satu kelas tidak muat menampung
- * 50 bahasa x 3411 string (batas constant
+ * 50 bahasa x 3447 string (batas constant
  * pool dan <clinit> JVM).
  */
 class TeksBahasa_jv {
@@ -3423,5 +3423,41 @@ class TeksBahasa_jv {
             "Paket ing manifest bundel beda karo isi APK.",
             "Kabeh bagean bundel kudu saka paket sing padha.",
             "Ora bisa maca berkas.",
+            "Analisis nganggo AI",
+            "Simpen ZIP sing Wis Didandani",
+            "Nyiapake analisis...",
+            "Maca ZIP lan njaluk analisis marang AI...",
+            "Nyimpen ZIP sing wis didandani...",
+            "Durung ana kunci API kanggo Gemini utawa OpenRouter. ",
+            "Tambah kunci gratis ing Setelan AI, menu Kelola Kunci API, banjur bali menyang kene. ",
+            "Kunci Gemini gratis bisa dipikolehi saka Google AI Studio (aistudio.google.com); kunci OpenRouter gratis saka openrouter.ai.",
+            "Durung ana kunci API. Bukak Setelan AI kanggo nambah kunci.",
+            "File ZIP proyek ora ditemokake.",
+            "Ora ana file teks sing bisa dianalisis ing ZIP iki. ",
+            "ZIP mung ngemot file biner utawa folder asil build.",
+            "AI maca kabeh isi ZIP proyek, menehi laporan, lan yen ana sing kudu didandani, mbalekake file sing wis didandani kanthi lengkap. ZIP asli ora diowahi.",
+            "Dianalisis dening",
+            "File teks sing diwaca: ",
+            ", total ",
+            " karakter",
+            " (dipérang dadi ",
+            " bagéan amarga ngluwihi wates kirim, ora ana kode sing dibuwang)",
+            "Dilewati: ",
+            " entri (file biner utawa folder asil build).",
+            "Ora ana file sing wis didandani saka AI.",
+            "File sing wis didandani: ",
+            "Blok file ditolak amarga jalure ora aman: ",
+            "Pencet \"Simpen ZIP sing Wis Didandani\" kanggo nggawe ZIP anyar sing ngemot dandanan iki. ZIP asli ora diowahi.",
+            "Bagéan ",
+            " gagal dianalisis: ",
+            "Priksa internet lan kunci API ing Setelan AI.",
+            "Ora ana file sing wis didandani kanggo disimpen.",
+            "ZIP sing wis didandani disimpen: ",
+            "Daftar model miturut panyedhiya",
+            "model utama, lagi dipilih",
+            "cadangan",
+            "Gratis",
+            "Tutul proyek kanggo mbukak. Tahan suwe kanggo Jalanake, Bangun, Ekspor ZIP, Ganti Ikon, Gawe Serep, Bagikake, Pratinjau menyang HP Kanca, Uji Otomatis, Busak, utawa Analisis nganggo AI.",
+            ". Pilihan: Bukak, Jalanake, Bangun proyek, Ekspor ZIP, Ganti Ikon, Gawe Serep, Bagikake, Pratinjau menyang HP Kanca, Uji Otomatis, Busak, Bangun ing Terminal, Owahi Arsitektur, Analisis nganggo AI.",
     };
 }

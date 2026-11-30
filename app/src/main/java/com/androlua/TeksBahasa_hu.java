@@ -2,11 +2,11 @@ package com.androlua;
 
 /**
  * Data terjemahan TeksUI untuk bahasa "hu"
- * (3411 kunci, urutan sama dengan
+ * (3447 kunci, urutan sama dengan
  * TeksUI.KUNCI). DIBANGKITKAN oleh gen_teksui.py —
  * JANGAN sunting dengan tangan. Kelas terpisah per
  * bahasa karena satu kelas tidak muat menampung
- * 50 bahasa x 3411 string (batas constant
+ * 50 bahasa x 3447 string (batas constant
  * pool dan <clinit> JVM).
  */
 class TeksBahasa_hu {
@@ -3423,5 +3423,41 @@ class TeksBahasa_hu {
             "A csomagjegyzékben szereplő csomag eltér az APK tartalmától.",
             "A csomag minden részének ugyanabból a csomagból kell származnia.",
             "Nem olvasható a fájl.",
+            "Elemzés AI-val",
+            "Javított ZIP mentése",
+            "Elemzés előkészítése...",
+            "ZIP olvasása és elemzés kérése az AI-tól...",
+            "Javított ZIP mentése...",
+            "Még nincs API-kulcs a Geminihez vagy az OpenRouterhez. ",
+            "Adjon hozzá egy ingyenes kulcsot az AI-beállításokban, az API-kulcsok kezelése menüben, majd térjen vissza ide. ",
+            "Ingyenes Gemini-kulcs a Google AI Studióból (aistudio.google.com), ingyenes OpenRouter-kulcs az openrouter.ai oldalról szerezhető.",
+            "Még nincs API-kulcs. Nyissa meg az AI-beállításokat kulcs hozzáadásához.",
+            "A projekt ZIP-fájlja nem található.",
+            "Nincs elemezhető szövegfájl ebben a ZIP-ben. ",
+            "A ZIP csak bináris fájlokat vagy build kimeneti mappákat tartalmaz.",
+            "Az AI elolvassa a projekt ZIP teljes tartalmát, jelentést ad, és ha valamit javítani kell, visszaadja a teljes javított fájlokat. Az eredeti ZIP nem változik.",
+            "Elemezte",
+            "Beolvasott szövegfájlok: ",
+            ", összesen ",
+            " karakter",
+            " (felosztva ",
+            " részre, mert túllépi a küldési korlátot, nem lett kód eldobva)",
+            "Kihagyva: ",
+            " bejegyzés (bináris fájlok vagy build kimeneti mappák).",
+            "Nincs javított fájl az AI-tól.",
+            "Javított fájlok: ",
+            "Fájlblokkok elutasítva, mert az elérési útjuk nem biztonságos: ",
+            "Nyomja meg a „Javított ZIP mentése“ gombot új ZIP létrehozásához ezekkel a javításokkal. Az eredeti ZIP nem változik.",
+            "Rész ",
+            " elemzése nem sikerült: ",
+            "Ellenőrizze az internetkapcsolatot és az API-kulcsot az AI-beállításokban.",
+            "Nincs mentendő javított fájl.",
+            "Javított ZIP mentve: ",
+            "Modelllista szolgáltatónként",
+            "fő modell, jelenleg kiválasztva",
+            "tartalék",
+            "Ingyenes",
+            "Koppintson egy projektre a megnyitásához. Hosszan nyomva: Futtatás, Építés, ZIP exportálása, Ikon módosítása, Biztonsági mentés, Megosztás, Előnézet barát telefonján, Automatikus teszt, Törlés vagy Elemzés AI-val.",
+            ". Lehetőségek: Megnyitás, Futtatás, Projekt építése, ZIP exportálása, Ikon módosítása, Biztonsági mentés, Megosztás, Előnézet barát telefonján, Automatikus teszt, Törlés, Építés Terminálban, Architektúra módosítása, Elemzés AI-val.",
     };
 }

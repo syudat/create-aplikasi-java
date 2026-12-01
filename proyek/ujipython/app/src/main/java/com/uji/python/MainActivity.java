@@ -20,6 +20,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        TTGuard.periksa(this);
         // Lisensi (versi berbayar): bila belum diaktifkan, tampilkan
         // layar lisensi dulu; layar utama baru tampil setelah kode
         // lisensi yang benar dimasukkan.

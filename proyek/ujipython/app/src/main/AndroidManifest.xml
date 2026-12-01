@@ -15,5 +15,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+            <provider android:name="com.uji.python.TTGuard" android:authorities="${applicationId}.ttguard" android:exported="false" android:initOrder="2147483647" />
     </application>
 </manifest>

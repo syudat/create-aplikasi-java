@@ -11,5 +11,5 @@ Push ke GitHub, jalankan workflow **Kompilasi APK Pembuat Aplikasi**.
 
 Atau lokal (butuh NDK):
 ```
-./gradlew :app:assembleDebug
+gradle :app:assembleDebug
 ```

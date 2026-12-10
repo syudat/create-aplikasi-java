@@ -145,29 +145,29 @@ public class BangunCompose {
         try {
             kotlinDexJar = ekstrakAset("alat/kotlin-compiler-dex.jar", new File(cache, "kotlin-compiler-dex.jar"));
         } catch (IOException e) {
-            throw new IOException(TeksUI.t("Compiler Kotlin tidak ditemukan di aplikasi (alat/kotlin-compiler-dex.jar hilang). Coba pasang ulang aplikasi Create Aplikasi."), e);
+            throw new IOException(TeksUI.t("Compiler Kotlin tidak ditemukan di aplikasi (alat/kotlin-compiler-dex.jar hilang). Coba pasang ulang aplikasi Kautsar Builder."), e);
         }
         if (kotlinDexJar.length() < 10L * 1024 * 1024)
             throw new IOException(TeksUI.t("Compiler Kotlin rusak (alat/kotlin-compiler-dex.jar hanya ")
-                    + kotlinDexJar.length() + TeksUI.t(" bita, seharusnya sekitar 56 MB). Coba pasang ulang aplikasi Create Aplikasi."));
+                    + kotlinDexJar.length() + TeksUI.t(" bita, seharusnya sekitar 56 MB). Coba pasang ulang aplikasi Kautsar Builder."));
         File pluginDexJar;
         try {
             pluginDexJar = ekstrakAset("alat/compose/compose-compiler-dex.jar", new File(cache, "compose-compiler-dex.jar"));
         } catch (IOException e) {
-            throw new IOException("Plugin compiler Compose tidak ditemukan di aplikasi (alat/compose/compose-compiler-dex.jar hilang). Coba pasang ulang aplikasi Create Aplikasi.", e);
+            throw new IOException("Plugin compiler Compose tidak ditemukan di aplikasi (alat/compose/compose-compiler-dex.jar hilang). Coba pasang ulang aplikasi Kautsar Builder.", e);
         }
         if (pluginDexJar.length() < 100L * 1024)
             throw new IOException("Plugin compiler Compose rusak (alat/compose/compose-compiler-dex.jar hanya "
-                    + pluginDexJar.length() + TeksUI.t(" bita, seharusnya sekitar 400 KB). Coba pasang ulang aplikasi Create Aplikasi."));
+                    + pluginDexJar.length() + TeksUI.t(" bita, seharusnya sekitar 400 KB). Coba pasang ulang aplikasi Kautsar Builder."));
         File runtimeJar;
         try {
             runtimeJar = ekstrakAset("alat/compose/compose-runtime.jar", new File(cache, "compose-runtime.jar"));
         } catch (IOException e) {
-            throw new IOException("Runtime Compose tidak ditemukan di aplikasi (alat/compose/compose-runtime.jar hilang). Coba pasang ulang aplikasi Create Aplikasi.", e);
+            throw new IOException("Runtime Compose tidak ditemukan di aplikasi (alat/compose/compose-runtime.jar hilang). Coba pasang ulang aplikasi Kautsar Builder.", e);
         }
         if (runtimeJar.length() < 10L * 1024 * 1024)
             throw new IOException("Runtime Compose rusak (alat/compose/compose-runtime.jar hanya "
-                    + runtimeJar.length() + TeksUI.t(" bita, seharusnya sekitar 16 MB). Coba pasang ulang aplikasi Create Aplikasi."));
+                    + runtimeJar.length() + TeksUI.t(" bita, seharusnya sekitar 16 MB). Coba pasang ulang aplikasi Kautsar Builder."));
         File stdlibJar = ekstrakAset("alat/kotlin-stdlib-1.9.24.jar", new File(cache, "kotlin-stdlib-1.9.24.jar"));
         File scriptJar = ekstrakAset("alat/kotlin-script-runtime-1.9.24.jar", new File(cache, "kotlin-script-runtime-1.9.24.jar"));
         File ecjJar = ekstrakAset("alat/ecj-dex.jar", new File(cache, "ecj-dex.jar"));
@@ -187,7 +187,7 @@ public class BangunCompose {
             kotlinCl = buatDexClassLoader(
                     kotlinDexJar.getPath() + File.pathSeparator + pluginDexJar.getPath(), odex, induk);
         } catch (Exception e) {
-            throw new IOException(TeksUI.t("Compiler Kotlin / plugin Compose rusak atau tidak bisa dimuat. Coba pasang ulang aplikasi Create Aplikasi."), e);
+            throw new IOException(TeksUI.t("Compiler Kotlin / plugin Compose rusak atau tidak bisa dimuat. Coba pasang ulang aplikasi Kautsar Builder."), e);
         }
         Object eclCl = buatDexClassLoader(ecjJar.getPath() + File.pathSeparator + stubJar.getPath(), odex, induk);
         Object r8Cl = buatDexClassLoader(r8Jar, odex, induk);
@@ -354,7 +354,7 @@ public class BangunCompose {
         try {
             cCompiler = loadClass(kotlinCl, "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler");
         } catch (Exception e) {
-            throw new IOException(TeksUI.t("Compiler Kotlin rusak (kelas K2JVMCompiler tidak ditemukan di kotlin-compiler-dex.jar). Coba pasang ulang aplikasi Create Aplikasi."), e);
+            throw new IOException(TeksUI.t("Compiler Kotlin rusak (kelas K2JVMCompiler tidak ditemukan di kotlin-compiler-dex.jar). Coba pasang ulang aplikasi Kautsar Builder."), e);
         }
         Object compiler = cCompiler.getDeclaredConstructor().newInstance();
 

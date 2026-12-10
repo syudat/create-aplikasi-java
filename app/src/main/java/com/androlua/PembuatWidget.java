@@ -32,7 +32,7 @@ public class PembuatWidget {
     /** Cuplikan receiver untuk AndroidManifest.xml proyek. */
     public static String cuplikanManifest(String paket) {
         StringBuilder sb = new StringBuilder();
-        sb.append("        <!-- Widget layar utama — dibuat oleh Create Aplikasi. -->\n");
+        sb.append("        <!-- Widget layar utama — dibuat oleh Kautsar Builder. -->\n");
         sb.append("        <receiver android:name=\"").append(paket).append(".WidgetSaya\"\n");
         sb.append("            android:exported=\"false\"\n");
         sb.append("            android:label=\"Widget Saya\">\n");
@@ -111,7 +111,7 @@ public class PembuatWidget {
         sb.append("import android.content.Context;\n");
         sb.append("import android.content.Intent;\n");
         sb.append("import android.widget.RemoteViews;\n\n");
-        sb.append("/** Widget layar utama — dibuat otomatis oleh Create Aplikasi. */\n");
+        sb.append("/** Widget layar utama — dibuat otomatis oleh Kautsar Builder. */\n");
         sb.append("public class WidgetSaya extends AppWidgetProvider {\n\n");
         sb.append("    @Override\n");
         sb.append("    public void onUpdate(Context context, AppWidgetManager manager,\n");
@@ -136,7 +136,7 @@ public class PembuatWidget {
     public static String layoutWidget() {
         StringBuilder sb = new StringBuilder();
         sb.append("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n");
-        sb.append("<!-- Widget layar utama — dibuat otomatis oleh Create Aplikasi. -->\n");
+        sb.append("<!-- Widget layar utama — dibuat otomatis oleh Kautsar Builder. -->\n");
         sb.append("<LinearLayout xmlns:android=\"http://schemas.android.com/apk/res/android\"\n");
         sb.append("    android:id=\"@+id/widget_akar\"\n");
         sb.append("    android:layout_width=\"match_parent\"\n");
@@ -161,7 +161,7 @@ public class PembuatWidget {
     public static String infoWidget() {
         StringBuilder sb = new StringBuilder();
         sb.append("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n");
-        sb.append("<!-- Info widget — dibuat otomatis oleh Create Aplikasi. -->\n");
+        sb.append("<!-- Info widget — dibuat otomatis oleh Kautsar Builder. -->\n");
         sb.append("<appwidget-provider xmlns:android=\"http://schemas.android.com/apk/res/android\"\n");
         sb.append("    android:minWidth=\"180dp\"\n");
         sb.append("    android:minHeight=\"110dp\"\n");

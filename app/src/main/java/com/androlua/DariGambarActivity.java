@@ -185,9 +185,7 @@ public class DariGambarActivity extends Activity {
         }
         String nama = namaEdit.getText().toString().trim();
         if (nama.length() == 0) nama = TeksUI.t("Galeri Saya");
-        // Ronde 3: Lua dihapus — aplikasi dari gambar kini membuat proyek Java
-        // (keputusan pengguna 2026-11-17 00:22). AplikasiDariGambar menulis
-        // MainActivity.java, bukan main.lua lagi.
+        // Aplikasi dari gambar membuat proyek Java (keputusan pengguna 2026-11-17 00:22).
         String dir = BuatProyekHelper.buat(this, nama, "java", "kosong");
         if (dir == null) {
             Toast.makeText(this, TeksUI.t("Gagal membuat proyek galeri."),

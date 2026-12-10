@@ -11,9 +11,9 @@ import java.io.OutputStreamWriter;
  * Integrasi Media Sosial (Tahap 3G).
  *
  * Membuat kode berbagi sungguhan untuk aplikasi hasil, untuk 3 platform
- * (WhatsApp, Facebook, Telegram) dan 6 tipe proyek (Lua, HTML, Situs Web,
+ * (WhatsApp, Facebook, Telegram) dan 5 tipe proyek (HTML, Situs Web,
  * Java, Kotlin, Compose). Kode disisipkan ke berkas utama proyek
- * (main.lua / MainActivity.java / MainActivity.kt / index.html) oleh
+ * (MainActivity.java / MainActivity.kt / index.html) oleh
  * tambahBagikan(); bila kode berbagi sudah ada, tidak ditambah dua kali.
  *
  * WhatsApp: Intent ACTION_SEND dengan paket com.whatsapp, cadangan
@@ -33,19 +33,18 @@ public class MediaSosial {
 
     /** Teks contoh untuk uji berbagi dari IDE. */
     public static String teksContoh(String namaAplikasi) {
-        return TeksUI.t("Coba aplikasi ") + namaAplikasi + TeksUI.t(" buatan saya! Dibuat dengan Create Aplikasi.");
+        return TeksUI.t("Coba aplikasi ") + namaAplikasi + TeksUI.t(" buatan saya! Dibuat dengan Kautsar Builder.");
     }
 
     /**
      * Kode berbagi untuk satu platform dan satu tipe proyek.
-     * Tipe: "lua", "html", "situs", "java", "kotlin", "compose", "python"
+     * Tipe: "html", "situs", "java", "kotlin", "compose", "python"
      * (Python memakai kode Java karena host-nya Java).
      */
     public static String kodeBagikan(String tipe, String platform, String namaAplikasi) {
-        if (tipe == null) tipe = "lua";
+        if (tipe == null) tipe = "java";
         if (platform == null) platform = "WhatsApp";
         if ("html".equals(tipe) || "situs".equals(tipe)) return kodeHtml(platform);
-        if ("lua".equals(tipe)) return kodeLua(platform);
         if ("kotlin".equals(tipe) || "compose".equals(tipe)) return kodeKotlin(platform);
         return kodeJava(platform);
     }
@@ -53,7 +52,6 @@ public class MediaSosial {
     /** Berkas utama proyek menurut tipenya (relatif terhadap akar proyek). */
     public static File berkasUtama(File dirProyek, String tipe) {
         if (dirProyek == null) return null;
-        if ("lua".equals(tipe)) return new File(dirProyek, "main.lua");
         if ("html".equals(tipe) || "situs".equals(tipe)) {
             return new File(dirProyek, "app/src/main/assets/index.html");
         }
@@ -93,8 +91,6 @@ public class MediaSosial {
             } else {
                 baru = isi + "\n" + kode + "\n";
             }
-        } else if ("lua".equals(tipe)) {
-            baru = isi + "\n" + kode;
         } else {
             // Java/Kotlin/Compose: sisipkan sebelum kurung kurawal penutup kelas.
             int pos = isi.lastIndexOf("}");
@@ -138,7 +134,7 @@ public class MediaSosial {
     private static String kodeJava(String platform) {
         StringBuilder sb = new StringBuilder();
         sb.append("\n    // Berbagi ke ").append(platform)
-                .append(" — dibuat oleh Create Aplikasi.\n");
+                .append(" — dibuat oleh Kautsar Builder.\n");
         if ("WhatsApp".equals(platform)) {
             sb.append("    public void bagikanWhatsApp(String teks) {\n");
             sb.append("        Intent kirim = new Intent(Intent.ACTION_SEND);\n");
@@ -179,7 +175,7 @@ public class MediaSosial {
     private static String kodeKotlin(String platform) {
         StringBuilder sb = new StringBuilder();
         sb.append("\n    // Berbagi ke ").append(platform)
-                .append(" — dibuat oleh Create Aplikasi.\n");
+                .append(" — dibuat oleh Kautsar Builder.\n");
         if ("WhatsApp".equals(platform)) {
             sb.append("    fun bagikanWhatsApp(teks: String) {\n");
             sb.append("        val kirim = Intent(Intent.ACTION_SEND).apply {\n");
@@ -220,53 +216,11 @@ public class MediaSosial {
         return sb.toString();
     }
 
-    private static String kodeLua(String platform) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("\n-- Berbagi ke ").append(platform)
-                .append(" — dibuat oleh Create Aplikasi.\n");
-        if ("WhatsApp".equals(platform)) {
-            sb.append("function bagikanWhatsApp(teks)\n");
-            sb.append("  local Intent = luajava.bindClass(\"android.content.Intent\")\n");
-            sb.append("  local kirim = Intent(Intent.ACTION_SEND)\n");
-            sb.append("  kirim.setType(\"text/plain\")\n");
-            sb.append("  kirim.putExtra(Intent.EXTRA_TEXT, teks)\n");
-            sb.append("  kirim.setPackage(\"com.whatsapp\")\n");
-            sb.append("  local ok = pcall(function() activity.startActivity(kirim) end)\n");
-            sb.append("  if not ok then\n");
-            sb.append("    kirim.setPackage(nil)\n");
-            sb.append("    activity.startActivity(Intent.createChooser(kirim, \"Bagikan ke WhatsApp\"))\n");
-            sb.append("  end\n");
-            sb.append("end\n");
-        } else if ("Facebook".equals(platform)) {
-            sb.append("function bagikanFacebook(teks)\n");
-            sb.append("  local Intent = luajava.bindClass(\"android.content.Intent\")\n");
-            sb.append("  local kirim = Intent(Intent.ACTION_SEND)\n");
-            sb.append("  kirim.setType(\"text/plain\")\n");
-            sb.append("  kirim.putExtra(Intent.EXTRA_TEXT, teks)\n");
-            sb.append("  activity.startActivity(Intent.createChooser(kirim, \"Bagikan ke Facebook\"))\n");
-            sb.append("end\n");
-        } else {
-            sb.append("function bagikanTelegram(teks)\n");
-            sb.append("  local Intent = luajava.bindClass(\"android.content.Intent\")\n");
-            sb.append("  local kirim = Intent(Intent.ACTION_SEND)\n");
-            sb.append("  kirim.setType(\"text/plain\")\n");
-            sb.append("  kirim.putExtra(Intent.EXTRA_TEXT, teks)\n");
-            sb.append("  kirim.setPackage(\"org.telegram.messenger\")\n");
-            sb.append("  local ok = pcall(function() activity.startActivity(kirim) end)\n");
-            sb.append("  if not ok then\n");
-            sb.append("    kirim.setPackage(nil)\n");
-            sb.append("    activity.startActivity(Intent.createChooser(kirim, \"Bagikan ke Telegram\"))\n");
-            sb.append("  end\n");
-            sb.append("end\n");
-        }
-        return sb.toString();
-    }
-
     private static String kodeHtml(String platform) {
         StringBuilder sb = new StringBuilder();
         sb.append("<script>\n");
         sb.append("// Berbagi ke ").append(platform)
-                .append(" — dibuat oleh Create Aplikasi.\n");
+                .append(" — dibuat oleh Kautsar Builder.\n");
         if ("WhatsApp".equals(platform)) {
             sb.append("function bagikanWhatsApp(teks) {\n");
             sb.append("  window.open('https://wa.me/?text=' + encodeURIComponent(teks), '_blank');\n");

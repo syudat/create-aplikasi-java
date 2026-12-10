@@ -25,7 +25,7 @@ import java.util.List;
  * Pilih proyek, jenis animasi (Fade/Geser/Putar/Pantul/Berdenyut),
  * durasi, dan target (tombol/teks/gambar), lalu tekan "Buat Animasi" —
  * IDE menulis berkas animasi sungguhan: res/anim/anim_&lt;jenis&gt;.xml
- * untuk proyek Java/Kotlin/Compose/Lua, atau animasi.css untuk proyek
+ * untuk proyek Java/Kotlin/Compose, atau animasi.css untuk proyek
  * HTML/Situs Web. Contoh kode pemakaian ditampilkan dan bisa disalin.
  */
 public class AnimasiActivity extends Activity {

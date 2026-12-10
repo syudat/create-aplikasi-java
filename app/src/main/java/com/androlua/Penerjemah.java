@@ -16,15 +16,14 @@ import java.util.regex.Pattern;
  * Penerjemah Aplikasi Otomatis (Tahap 3E).
  *
  * Membaca semua teks yang tampil di sebuah proyek (strings.xml, teks di
- * layout, teks di kode Lua/Java/Kotlin) lalu menerjemahkannya ke bahasa
+ * layout, teks di kode Java/Kotlin) lalu menerjemahkannya ke bahasa
  * target memakai kamus bawaan lokal — TANPA internet, TANPA biaya.
  * Kamus berisi kata-kata umum antarmuka aplikasi (Indonesia -> Inggris /
  * Arab / Jawa). Kata yang tidak ada di kamus dibiarkan apa adanya dan
  * dilaporkan dengan jujur (tidak pura-pura diterjemahkan).
  *
  * Hasil: values-&lt;bahasa&gt;/strings.xml baru (bila proyek punya
- * strings.xml), tabel Lua terjemahan-&lt;bahasa&gt;.lua (bila proyek Lua),
- * dan laporan terjemahan-&lt;bahasa&gt;.txt di akar proyek.
+ * strings.xml) dan laporan terjemahan-&lt;bahasa&gt;.txt di akar proyek.
  *
  * Murni Java (java.io/java.util/regex, tanpa API Android) supaya bisa
  * diuji ulang di JRE.
@@ -354,7 +353,7 @@ public class Penerjemah {
     }
 
     /**
-     * Membaca literal string "..." di kode (.lua/.java/.kt) — untuk laporan
+     * Membaca literal string "..." di kode (.java/.kt) — untuk laporan
      * saja (tidak diubah otomatis). Literal yang hanya berisi simbol, jalur,
      * atau angka dilewati.
      */
@@ -416,16 +415,13 @@ public class Penerjemah {
 
     /**
      * Menerjemahkan seluruh proyek: strings.xml (bila ada) ditulis ke
-     * values-&lt;bahasa&gt;/strings.xml; proyek Lua mendapat tabel
-     * terjemahan-&lt;bahasa&gt;.lua; selalu ditulis laporan
+     * values-&lt;bahasa&gt;/strings.xml; selalu ditulis laporan
      * terjemahan-&lt;bahasa&gt;.txt di akar proyek. Mengembalikan null
      * bila proyek tidak ditemukan / tidak ada teks sama sekali.
      */
     public static Laporan terjemahkanProyek(File dirProyek, String bahasa) {
         int kolom = kolomBahasa(bahasa);
         if (dirProyek == null || !dirProyek.isDirectory() || kolom < 0) return null;
-        String tipe = bacaKunci(new File(dirProyek, "init.lua"), "type");
-        if (tipe == null || tipe.length() == 0) tipe = "lua";
         int jumlahTeks = 0;
         int kataDiterjemahkan = 0;
         int kataBelum = 0;
@@ -501,41 +497,6 @@ public class Penerjemah {
 
         if (jumlahTeks == 0) return null;
 
-        // 4) tabel Lua untuk proyek Lua
-        if ("lua".equals(tipe)) {
-            StringBuilder tb = new StringBuilder();
-            tb.append("-- Tabel terjemahan (").append(namaBahasa(bahasa))
-                    .append(") — dibuat otomatis oleh Penerjemah Aplikasi.\n");
-            tb.append("-- Pakai: local T = require \"terjemahan-").append(bahasa)
-                    .append("\"\n");
-            tb.append("return {\n");
-            // Kumpulkan pasangan unik dari strings.xml + kode.
-            LinkedHashSet<String> kunci = new LinkedHashSet<String>();
-            for (int i = 0; i < entri.size(); i++) {
-                Hasil h = terjemahkan(entri.get(i).nilai, bahasa);
-                if (!kunci.contains(entri.get(i).nilai)) {
-                    kunci.add(entri.get(i).nilai);
-                    tb.append("  [\"").append(escapeLua(entri.get(i).nilai)).append("\"] = \"")
-                            .append(escapeLua(h.teks)).append("\",\n");
-                }
-            }
-            for (int i = 0; i < kode.size(); i++) {
-                List<TeksKode> daftar = bacaTeksKode(kode.get(i),
-                        namaRelatif(dirProyek, kode.get(i)));
-                for (int j = 0; j < daftar.size(); j++) {
-                    if (kunci.contains(daftar.get(j).teks)) continue;
-                    kunci.add(daftar.get(j).teks);
-                    Hasil h = terjemahkan(daftar.get(j).teks, bahasa);
-                    tb.append("  [\"").append(escapeLua(daftar.get(j).teks)).append("\"] = \"")
-                            .append(escapeLua(h.teks)).append("\",\n");
-                }
-            }
-            tb.append("}\n");
-            File tabel = new File(dirProyek, "terjemahan-" + bahasa + ".lua");
-            String galat = tulisBerkas(tabel, tb.toString());
-            if (galat == null) berkasDitulis.add(tabel.getAbsolutePath());
-        }
-
         lap.append("Ringkasan: ").append(jumlahTeks).append(TeksUI.t(" teks, "))
                 .append(kataDiterjemahkan).append(TeksUI.t(" kata diterjemahkan, "))
                 .append(kataBelum).append(" kata belum diterjemahkan.\n");
@@ -602,7 +563,7 @@ public class Penerjemah {
                 kumpulKode(f, keluar);
             } else {
                 String n = f.getName();
-                if (n.endsWith(".lua") || n.endsWith(".java") || n.endsWith(".kt")) {
+                if (n.endsWith(".java") || n.endsWith(".kt")) {
                     keluar.add(f);
                 }
             }
@@ -682,10 +643,5 @@ public class Penerjemah {
             }
         }
         return sb.toString();
-    }
-
-    private static String escapeLua(String s) {
-        if (s == null) s = "";
-        return s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n");
     }
 }

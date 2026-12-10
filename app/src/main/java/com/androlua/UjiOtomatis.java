@@ -69,14 +69,13 @@ public class UjiOtomatis {
             return hasil;
         }
         String tipe = bacaKunci(new File(dirProyek, "init.lua"), "type");
-        if (tipe == null || tipe.length() == 0) tipe = "lua";
-        boolean lua = "lua".equals(tipe);
+        if (tipe == null || tipe.length() == 0) tipe = "java";
 
         // 1) init.lua ada
         File initLua = new File(dirProyek, "init.lua");
         hasil.add(new Hasil(TeksUI.t("berkas data proyek ada"), initLua.isFile(),
                 initLua.isFile() ? TeksUI.t("Berkas data proyek ditemukan.")
-                        : TeksUI.t("Berkas data proyek tidak ada — proyek bukan proyek Create Aplikasi.")));
+                        : TeksUI.t("Berkas data proyek tidak ada — proyek bukan proyek Kautsar Builder.")));
 
         // 2) AndroidManifest.xml ada
         File manifest = new File(dirProyek, "app/src/main/AndroidManifest.xml");
@@ -91,29 +90,19 @@ public class UjiOtomatis {
                         ? TeksUI.t("Berkas utama ditemukan: ") + namaRelatif(dirProyek, utama) + "."
                         : TeksUI.t("Berkas utama proyek tipe ") + tipe + TeksUI.t(" tidak ditemukan.")));
 
-        // 4) layout activity_main.xml ada (bukan Lua)
-        if (lua) {
-            hasil.add(new Hasil("Layout activity_main.xml ada", true,
-                    TeksUI.t("Proyek Lua tidak memakai layout XML (dilewati).")));
-        } else {
-            File layout = new File(dirProyek,
-                    "app/src/main/res/layout/activity_main.xml");
-            hasil.add(new Hasil("Layout activity_main.xml ada", layout.isFile(),
-                    layout.isFile() ? "Layout ditemukan."
-                            : "app/src/main/res/layout/activity_main.xml tidak ada."));
-        }
+        // 4) layout activity_main.xml ada
+        File layout = new File(dirProyek,
+                "app/src/main/res/layout/activity_main.xml");
+        hasil.add(new Hasil("Layout activity_main.xml ada", layout.isFile(),
+                layout.isFile() ? "Layout ditemukan."
+                        : "app/src/main/res/layout/activity_main.xml tidak ada."));
 
-        // 5) strings.xml ada (bukan Lua)
-        if (lua) {
-            hasil.add(new Hasil("strings.xml ada", true,
-                    "Proyek Lua tidak memakai strings.xml (dilewati)."));
-        } else {
-            File strings = new File(dirProyek,
-                    "app/src/main/res/values/strings.xml");
-            hasil.add(new Hasil("strings.xml ada", strings.isFile(),
-                    strings.isFile() ? "strings.xml ditemukan."
-                            : "app/src/main/res/values/strings.xml tidak ada."));
-        }
+        // 5) strings.xml ada
+        File strings = new File(dirProyek,
+                "app/src/main/res/values/strings.xml");
+        hasil.add(new Hasil("strings.xml ada", strings.isFile(),
+                strings.isFile() ? "strings.xml ditemukan."
+                        : "app/src/main/res/values/strings.xml tidak ada."));
 
         // 6) ikon tidak 1x1 transparan
         File ikon = new File(dirProyek, "app/src/main/res/drawable/icon.png");
@@ -150,11 +139,11 @@ public class UjiOtomatis {
                         : TeksUI.t("Versi tidak lengkap (butuh nama versi dan kode versi angka 1-2100000000).")));
 
         // 9) izin dikenal
-        hasil.add(ujiIzin(dirProyek, initLua, manifest, lua));
+        hasil.add(ujiIzin(dirProyek, initLua, manifest));
 
         // 10) sintaks berkas utama seimbang
         if (utama != null && utama.isFile()) {
-            hasil.add(ujiSintaks(utama, lua));
+            hasil.add(ujiSintaks(utama));
         } else {
             hasil.add(new Hasil(TeksUI.t("Sintaks berkas utama seimbang"), false,
                     TeksUI.t("Berkas utama tidak ada, sintaks tidak bisa diperiksa.")));
@@ -209,9 +198,6 @@ public class UjiOtomatis {
 
     /** Berkas utama proyek menurut tipenya (null bila tipenya tidak dikenal). */
     static File berkasUtama(File dirProyek, String tipe) {
-        if ("lua".equals(tipe)) {
-            return new File(dirProyek, "main.lua");
-        }
         if ("java".equals(tipe) || "kotlin".equals(tipe) || "compose".equals(tipe)) {
             String paket = bacaKunci(new File(dirProyek, "init.lua"), "package");
             String akhir = "java".equals(tipe) ? ".java" : ".kt";
@@ -260,35 +246,13 @@ public class UjiOtomatis {
     }
 
     /** Pemeriksaan izin: semua izin yang dipakai harus bernama android.permission.*. */
-    static Hasil ujiIzin(File dirProyek, File initLua, File manifest, boolean lua) {
+    static Hasil ujiIzin(File dirProyek, File initLua, File manifest) {
         List<String> izin = new ArrayList<String>();
-        if (lua) {
-            String isi = bacaBerkas(initLua);
-            if (isi != null) {
-                // Buang komentar dulu (pelajaran 3C: kata "true" di komentar
-                // pernah membuat proyek tanpa lisensi terbaca berlisensi).
-                String bersih = isi.replaceAll("--[^\\n]*", "");
-                Matcher m = Pattern.compile("\"(android\\.permission\\.[A-Za-z_0-9]+)\"")
-                        .matcher(bersih);
-                while (m.find()) izin.add(m.group(1));
-                // Izin yang ditulis tanpa awalan android.permission juga ditangkap.
-                Matcher m2 = Pattern.compile("user_permission\\s*=\\s*\\{([^}]*)\\}")
-                        .matcher(bersih);
-                if (m2.find()) {
-                    Matcher m3 = Pattern.compile("\"([^\"]+)\"").matcher(m2.group(1));
-                    while (m3.find()) {
-                        String v = m3.group(1);
-                        if (v.length() > 0 && !izin.contains(v)) izin.add(v);
-                    }
-                }
-            }
-        } else {
-            String isi = bacaBerkas(manifest);
-            if (isi != null) {
-                Matcher m = Pattern.compile(
-                        "uses-permission[^>]*android:name=\"([^\"]+)\"").matcher(isi);
-                while (m.find()) izin.add(m.group(1));
-            }
+        String isi = bacaBerkas(manifest);
+        if (isi != null) {
+            Matcher m = Pattern.compile(
+                    "uses-permission[^>]*android:name=\"([^\"]+)\"").matcher(isi);
+            while (m.find()) izin.add(m.group(1));
         }
         for (int i = 0; i < izin.size(); i++) {
             if (!POLA_IZIN.matcher(izin.get(i)).matches()) {
@@ -303,13 +267,13 @@ public class UjiOtomatis {
     }
 
     /** Pemeriksaan sintaks: kurung (), {}, [] dan tanda kutip harus seimbang. */
-    static Hasil ujiSintaks(File utama, boolean lua) {
+    static Hasil ujiSintaks(File utama) {
         String isi = bacaBerkas(utama);
         if (isi == null) {
             return new Hasil(TeksUI.t("Sintaks berkas utama seimbang"), false,
                     TeksUI.t("Berkas utama tidak bisa dibaca."));
         }
-        String bersih = buangStringDanKomentar(isi, lua);
+        String bersih = buangStringDanKomentar(isi);
         int kurung = 0, kurawal = 0, siku = 0;
         for (int i = 0; i < bersih.length(); i++) {
             char c = bersih.charAt(i);
@@ -373,10 +337,9 @@ public class UjiOtomatis {
 
     /**
      * Membuang string literal dan komentar dari kode, supaya hitungan
-     * kurung tidak terkecoh isi string. Lua: komentar -- sampai akhir
-     * baris; Java/Kotlin: // dan blok / * ... * /.
+     * kurung tidak terkecoh isi string. Java/Kotlin: // dan blok / * ... * /.
      */
-    static String buangStringDanKomentar(String isi, boolean lua) {
+    static String buangStringDanKomentar(String isi) {
         StringBuilder sb = new StringBuilder();
         int i = 0;
         while (i < isi.length()) {
@@ -390,11 +353,9 @@ public class UjiOtomatis {
                 }
                 if (i < isi.length()) i++;
                 sb.append(' ');
-            } else if (lua && c == '-' && i + 1 < isi.length() && isi.charAt(i + 1) == '-') {
+            } else if (c == '/' && i + 1 < isi.length() && isi.charAt(i + 1) == '/') {
                 while (i < isi.length() && isi.charAt(i) != '\n') i++;
-            } else if (!lua && c == '/' && i + 1 < isi.length() && isi.charAt(i + 1) == '/') {
-                while (i < isi.length() && isi.charAt(i) != '\n') i++;
-            } else if (!lua && c == '/' && i + 1 < isi.length() && isi.charAt(i + 1) == '*') {
+            } else if (c == '/' && i + 1 < isi.length() && isi.charAt(i + 1) == '*') {
                 i += 2;
                 while (i + 1 < isi.length()
                         && !(isi.charAt(i) == '*' && isi.charAt(i + 1) == '/')) i++;

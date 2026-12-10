@@ -8,7 +8,7 @@ import java.io.OutputStreamWriter;
  * Pembuat Animasi (Tahap 3F).
  *
  * Membuat berkas animasi SUNGGUHAN untuk proyek yang dipilih:
- * - Proyek Java/Kotlin/Compose/Lua: berkas res/anim/anim_&lt;jenis&gt;.xml
+ * - Proyek Java/Kotlin/Compose: berkas res/anim/anim_&lt;jenis&gt;.xml
  *   (animasi view Android: alpha/translate/rotate/scale) + contoh kode
  *   pemakaian (AnimationUtils.loadAnimation + startAnimation).
  * - Proyek HTML/Situs Web: berkas assets/animasi.css (@keyframes) +
@@ -176,7 +176,7 @@ public class PembuatAnimasi {
     /**
      * Contoh kode pemakaian animasi untuk tipe proyek. target adalah
      * "tombol"/"teks"/"gambar" — dipakai sebagai nama variabel (Java/
-     * Kotlin/Lua) atau nama kelas (HTML). Ganti nama variabelnya dengan
+     * Kotlin) atau nama kelas (HTML). Ganti nama variabelnya dengan
      * nama tampilanmu sendiri.
      */
     public static String contohKode(String tipeProyek, String jenisId, String target) {
@@ -201,11 +201,6 @@ public class PembuatAnimasi {
             }
             return "val anim = AnimationUtils.loadAnimation(this, R.anim." + namaAnim + ")\n"
                     + varTarget + ".startAnimation(anim)";
-        }
-        if ("lua".equals(tipeProyek)) {
-            return "local anim = luajava.bindClass(\"android.view.animation.AnimationUtils\")"
-                    + ":loadAnimation(activity, R.anim." + namaAnim + ")\n"
-                    + varTarget + ":startAnimation(anim)";
         }
         // java (bawaan)
         return "Animation anim = AnimationUtils.loadAnimation(this, R.anim." + namaAnim + ");\n"

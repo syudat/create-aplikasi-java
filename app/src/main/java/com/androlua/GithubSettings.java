@@ -16,14 +16,13 @@ import java.io.FileOutputStream;
 /**
  * Pengaturan GitHub (token) dalam Java murni (Tahap 2E).
  *
- * Mereplikasi persis showGithubSettings() di main.lua: dialog dengan kolom
+ * Mereplikasi persis showGithubSettings(): dialog dengan kolom
  * "Token akses GitHub" (teks tersembunyi), tiga label penjelasan, tombol
- * Simpan / Batal. Token dibaca/ditulis dari berkas yang SAMA dengan Lua:
- * <getFilesDir()>/github.cfg (localDir di LuaApplication =
- * getFilesDir().getAbsolutePath()), isinya hanya token polos.
+ * Simpan / Batal. Token dibaca/ditulis dari berkas
+ * <getFilesDir()>/github.cfg, isinya hanya token polos.
  *
  * Dipakai dari menu opsi semua layar Java ("Pengaturan GitHub"). Callback
- * setelahSimpan (boleh null) sama seperti parameter `after` di Lua — dipakai
+ * setelahSimpan (boleh null) — dipakai
  * alur bangun online bila token tadinya kosong.
  */
 public class GithubSettings {
@@ -42,7 +41,7 @@ public class GithubSettings {
             int n = in.read(data);
             in.close();
             if (n <= 0) return "";
-            // Sama seperti loadConfig() di Lua: pangkas spasi depan/belakang.
+            // Pangkas spasi depan/belakang.
             return new String(data, 0, n, "UTF-8").trim();
         } catch (Throwable ignored) {
             return "";
@@ -62,9 +61,8 @@ public class GithubSettings {
     }
 
     /**
-     * Tampilkan dialog Pengaturan GitHub, sama seperti showGithubSettings()
-     * di Lua. Setelah Simpan: toast "Token tersimpan" + jalankan
-     * setelahSimpan bila ada (sama seperti `after` di Lua).
+     * Tampilkan dialog Pengaturan GitHub. Setelah Simpan: toast "Token tersimpan"
+     * + jalankan setelahSimpan bila ada.
      */
     public static void tampilkan(final Activity activity, final Runnable setelahSimpan) {
         LinearLayout r = new LinearLayout(activity);

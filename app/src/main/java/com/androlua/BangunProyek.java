@@ -2,7 +2,11 @@ package com.androlua;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.DialogInterface;
+import android.content.res.AssetFileDescriptor;
+import android.media.MediaPlayer;
 import android.os.Environment;
 import android.text.InputType;
 import android.view.View;
@@ -12,7 +16,10 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.Toast;
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -20,43 +27,34 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Membangun proyek (port Java dari jembatan bangunProyek + buildProject +
- * buildOffline + startBuild + onBuildEvent + doSign + askSigning +
- * askPassword + afterBuild + showProgress + pasangApk +
- * mintaIzinPasangDialog di main.lua).
+ * Membangun proyek.
  *
- * Alur sama persis dengan Lua: periksa resource -> baca init.lua
- * (packagename wajib) -> dialog pilih cara membangun (offline / online /
+ * Alur: periksa resource -> baca init.lua (packagename wajib) -> dialog pilih cara membangun (offline / online /
  * jalankan dulu) -> BangunLokal / Pengemas -> tandatangani (Penandatangan)
  * -> pasang (PemasangApk, dengan jalur tertunda bila izin pasang belum aktif).
  *
  * Perbedaan yang disengaja (dicatat, bukan dihilangkan diam-diam):
- * - Langkah periksa sintaks skrip (checkScripts di Lua) TIDAK dibawa:
- *   di proyek non-Lua satu-satunya berkas .lua di akar proyek adalah
+ * - Langkah periksa sintaks skrip TIDAK dibawa: satu-satunya berkas .lua di akar proyek adalah
  *   init.lua, dan keabsahannya sudah dicakup pemeriksaan packagename di
- *   bawah; berkas .aly hanya ada di proyek Lua (yang sudah dihapus).
- *   Bila init.lua rusak, tetap muncul toast "init.lua tidak valid".
- * - Dialog kini tampil di Activity pemanggil (Java), bukan di Main (Lua):
- *   pemanggil TIDAK boleh memanggil MesinLua.tampilkanMain() atau
+ *   bawah. Bila init.lua rusak, tetap muncul toast "init.lua tidak valid".
+ * - Dialog kini tampil di Activity pemanggil (Java): pemanggil TIDAK boleh memanggil
  *   finish() sesudah bangun()/ekspor() — Activity harus tetap hidup
  *   supaya dialognya tidak ikut tertutup.
  *
- * Jalur APK yang menunggu izin pasang disimpan di sini (pengganti global
- * jalurPasangTertunda di Lua); PasangHelper membacanya lewat
+ * Jalur APK yang menunggu izin pasang disimpan di sini; PasangHelper membacanya lewat
  * ambilJalurPasangTertunda() dari onResume, sama seperti dulu.
  */
 public class BangunProyek {
 
-    /** Folder proyek: Download/project (sama seperti ROOT di main.lua). */
+    /** Folder proyek: Download/project. */
     public static final File FOLDER_PROYEK =
             new File(Environment.getExternalStorageDirectory(), "Download/project");
 
-    /** Jalur APK yang menunggu izin pasang (pengganti global jalurPasangTertunda di Lua). */
+    /** Jalur APK yang menunggu izin pasang. */
     private static String jalurPasangTertunda = null;
 
     /**
-     * Ambil + bersihkan jalur APK tertunda (pengganti jembatan Lua
-     * ambilJalurPasangTertunda, dipakai PasangHelper dari onResume).
+     * Ambil + bersihkan jalur APK tertunda (dipakai PasangHelper dari onResume).
      * Kembali: "" (tidak ada / izin belum aktif), jalur APK, atau
      * "HILANG:<jalur>" bila berkasnya sudah tidak ada.
      */
@@ -74,13 +72,13 @@ public class BangunProyek {
         return "HILANG:" + jalur;
     }
 
-    /** Pendengar dialog pilihan (pengganti callback chooseDialog di Lua; posisi mulai 0). */
+    /** Pendengar dialog pilihan (posisi mulai 0). */
     public interface PilihListener {
         void padaPilih(int pos);
     }
 
     /**
-     * Dialog pilihan daftar (pengganti chooseDialog di Lua): ListView +
+     * Dialog pilihan daftar: ListView +
      * ArrayAdapter + pengumuman aksesibilitas "judul. N pilihan."
      */
     public static void pilih(final Activity activity, String judul,
@@ -130,7 +128,7 @@ public class BangunProyek {
         this.dir = dir;
     }
 
-    /** Alur buildProject di Lua: periksa resource -> baca init.lua -> pilih cara membangun. */
+    /** Alur buildProject: periksa resource -> baca init.lua -> pilih cara membangun. */
     private void mulai() {
         // 1b) periksa resource sebelum build (satu-satunya titik masuk build).
         String masalahRes = PeriksaResource.periksa(dir);
@@ -212,7 +210,7 @@ public class BangunProyek {
                 .show();
     }
 
-    /** Unggah proyek lalu bangun di GitHub Actions (pengganti startBuild di Lua). */
+    /** Unggah proyek lalu bangun di GitHub Actions. */
     private void mulaiBangunOnline() {
         tampilkanProgress(TeksUI.t("Bangun: ") + appname);
         buildGithub = true;
@@ -249,7 +247,7 @@ public class BangunProyek {
         }
     }
 
-    /** Peristiwa build (pengganti onBuildEvent di Lua): 0 = kemajuan, 1 = berhasil, lain = gagal. */
+    /** Peristiwa build: 0 = kemajuan, 1 = berhasil, lain = gagal. */
     private void onBuildEvent(int kind, String msg) {
         if (progressDlg == null) return;
         if (kind == BangunLokal.PROGRESS) {
@@ -260,14 +258,89 @@ public class BangunProyek {
             } catch (Throwable ignored) {
             }
             progressDlg = null;
+            putarSuaraBuild(true);
             afterBuild(String.valueOf(msg));
         } else {
+            final String pesanGagal = String.valueOf(msg);
+            putarSuaraBuild(false);
             try {
                 progressDlg.getButton(DialogInterface.BUTTON_POSITIVE).setEnabled(true);
             } catch (Throwable ignored) {
             }
             progressDlg.setTitle(TeksUI.t("Build gagal"));
-            progressDlg.setMessage(String.valueOf(msg));
+            progressDlg.setMessage(pesanGagal);
+            try {
+                progressDlg.setButton(DialogInterface.BUTTON_NEUTRAL, TeksUI.t("Salin Log"), new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        salinLogBuild(pesanGagal);
+                    }
+                });
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
+    private void putarSuaraBuild(boolean sukses) {
+        try {
+            MediaPlayer mp = new MediaPlayer();
+            AssetFileDescriptor afd = activity.getAssets().openFd(sukses ? "suara/build_sukses.mp3" : "suara/build_gagal.mp3");
+            mp.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+            afd.close();
+            mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+                @Override
+                public void onCompletion(MediaPlayer m) {
+                    m.release();
+                }
+            });
+            mp.setOnErrorListener(new MediaPlayer.OnErrorListener() {
+                @Override
+                public boolean onError(MediaPlayer m, int what, int extra) {
+                    m.release();
+                    return true;
+                }
+            });
+            mp.prepare();
+            mp.start();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** Salin SELURUH isi log build (log-build.txt) ke papan klip. */
+    private void salinLogBuild(String pesanGagal) {
+        String isi = bacaLogBuild();
+        if (isi == null || isi.length() == 0) isi = pesanGagal;
+        try {
+            ClipboardManager cm = (ClipboardManager) activity.getSystemService(Activity.CLIPBOARD_SERVICE);
+            cm.setPrimaryClip(ClipData.newPlainText(TeksUI.t("Salin Log"), isi));
+            toast(TeksUI.t("Log disalin"));
+            umumkan(TeksUI.t("Log disalin"));
+        } catch (Throwable t) {
+            toast(TeksUI.t("Gagal menyalin log"));
+        }
+    }
+
+    /** Baca SELURUH isi bin/log-build.txt (log lengkap aapt2/kotlinc/ECJ/D8). */
+    private String bacaLogBuild() {
+        File berkas = new File(dir, "bin/log-build.txt");
+        if (!berkas.isFile()) return null;
+        StringBuilder hasil = new StringBuilder();
+        BufferedReader pembaca = null;
+        try {
+            pembaca = new BufferedReader(new InputStreamReader(new FileInputStream(berkas), "UTF-8"));
+            String baris = pembaca.readLine();
+            while (baris != null) {
+                hasil.append(baris).append('\n');
+                baris = pembaca.readLine();
+            }
+            return hasil.toString();
+        } catch (Throwable ignored) {
+            return null;
+        } finally {
+            try {
+                if (pembaca != null) pembaca.close();
+            } catch (Throwable ignored) {
+            }
         }
     }
 
@@ -284,7 +357,7 @@ public class BangunProyek {
                 }
             }
         }
-        // Sama seperti listDir di Lua: urut abjad tanpa membedakan huruf besar/kecil.
+        // Urut abjad tanpa membedakan huruf besar/kecil.
         Collections.sort(daftar, new Comparator<String>() {
             @Override
             public int compare(String a, String b) {
@@ -393,7 +466,7 @@ public class BangunProyek {
         }
     }
 
-    /** Menandatangani APK mentah (pengganti doSign di Lua). p12 kosong = kunci bawaan proyek. */
+    /** Menandatangani APK mentah. p12 kosong = kunci bawaan proyek. */
     private void tandatangani(final String raw, String p12, String sandi) {
         tampilkanProgress(TeksUI.t("Menandatangani APK"));
         Penandatangan.tandatangani(activity, raw, new File(dir, "bin").getAbsolutePath(),
@@ -462,7 +535,7 @@ public class BangunProyek {
                 });
     }
 
-    /** Pasang APK hasil build (pengganti pasangApk di Lua). */
+    /** Pasang APK hasil build. */
     private void pasangApk(String jalur) {
         if (!PemasangApk.bisaPasang(activity)) {
             if (jalur != null && !jalur.isEmpty()) jalurPasangTertunda = jalur;
@@ -484,7 +557,7 @@ public class BangunProyek {
         }
     }
 
-    /** Minta izin "Pasang aplikasi" lewat Pengaturan (pengganti mintaIzinPasangDialog di Lua). */
+    /** Minta izin "Pasang aplikasi" lewat Pengaturan. */
     private void mintaIzinPasangDialog() {
         new AlertDialog.Builder(activity).setTitle(TeksUI.t("Izin pasang belum aktif"))
                 .setMessage(TeksUI.t("Android 8 ke atas meminta izin \"Pasang aplikasi\" untuk aplikasi ini dulu. ")
@@ -503,7 +576,7 @@ public class BangunProyek {
         umumkan(TeksUI.t("Izin pasang belum aktif. Tekan Buka Pengaturan, aktifkan Izinkan dari sumber ini, lalu kembali ke sini. Pemasangan akan lanjut otomatis."));
     }
 
-    /** Dialog kemajuan (pengganti showProgress di Lua): tidak bisa dibatalkan, tombol "Tutup" mati dulu. */
+    /** Dialog kemajuan: tidak bisa dibatalkan, tombol "Tutup" mati dulu. */
     private void tampilkanProgress(String judul) {
         AlertDialog.Builder b = new AlertDialog.Builder(activity)
                 .setTitle(judul)
@@ -518,7 +591,7 @@ public class BangunProyek {
         }
     }
 
-    /** Nama berkas APK: nama aplikasi + versi, tanpa nama paket (sama seperti namaFile di Lua). */
+    /** Nama berkas APK: nama aplikasi + versi, tanpa nama paket. */
     String namaFile() {
         String n = appname == null ? "aplikasi" : appname.toLowerCase(Locale.US);
         n = n.replaceAll("\\s+", ".");
@@ -531,7 +604,7 @@ public class BangunProyek {
         return n + v;
     }
 
-    /** Tambahkan keterangan arsitektur di belakang tiap baris jalur APK (sama seperti labelArsitektur di Lua). */
+    /** Tambahkan keterangan arsitektur di belakang tiap baris jalur APK. */
     static String labelArsitektur(String daftarJalur) {
         if (daftarJalur == null) return "";
         StringBuilder sb = new StringBuilder();

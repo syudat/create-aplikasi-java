@@ -13,8 +13,7 @@ import java.io.FileOutputStream;
  * dominan gambar (dihitung Activity lewat AnalisisGambar) dan judul
  * dari nama aplikasi.
  *
- * Ronde 3: Lua dihapus — galeri yang dulu ditulis sebagai main.lua kini
- * ditulis sebagai MainActivity.java (Activity Java murni, UI programatik).
+ * Galeri ditulis sebagai MainActivity.java (Activity Java murni, UI programatik).
  *
  * Murni Java (java.io, tanpa API Android) supaya bisa diuji ulang di JRE.
  * Activity yang memilih gambar (ACTION_GET_CONTENT) dan menghitung
@@ -108,7 +107,7 @@ public class AplikasiDariGambar {
         sb.append("import android.widget.TextView;\n");
         sb.append("import java.io.InputStream;\n");
         sb.append("\n");
-        sb.append("// Aplikasi galeri — dibuat otomatis oleh Create Aplikasi dari gambar.\n");
+        sb.append("// Aplikasi galeri — dibuat otomatis oleh Kautsar Builder dari gambar.\n");
         sb.append("// Warna tema diambil dari warna dominan gambar: ").append(heksa).append("\n");
         sb.append("public class MainActivity extends Activity {\n");
         sb.append("    @Override\n");

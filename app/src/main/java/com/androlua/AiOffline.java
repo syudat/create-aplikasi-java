@@ -218,21 +218,20 @@ public class AiOffline {
 
     /**
      * (d) Saran perbaikan nama variabel yang terlalu pendek (1-2 huruf)
-     * di kode Lua/Java/Kotlin. Nama i/j/k (penghitung perulangan) tidak
+     * di kode Java/Kotlin. Nama i/j/k (penghitung perulangan) tidak
      * disarankan. Saran nama diambil dari nilai yang diberikan: string
      * -> "teks...", angka -> "angka...", boolean -> "apakah...".
      */
-    public static List<SaranNama> saranNamaVariabel(String kode, boolean lua) {
+    public static List<SaranNama> saranNamaVariabel(String kode) {
         List<SaranNama> hasil = new ArrayList<SaranNama>();
         if (kode == null) return hasil;
         String[] baris = kode.split("\n", -1);
-        Pattern pLua = Pattern.compile("^\\s*local\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*(.*)$");
         Pattern pJava = Pattern.compile(
                 "^\\s*(?:private|public|protected|static|final|\\s)*"
                 + "(?:String|int|long|double|float|boolean|char|var)\\s+"
                 + "([A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*(.*)$");
         for (int i = 0; i < baris.length; i++) {
-            Matcher m = (lua ? pLua : pJava).matcher(baris[i]);
+            Matcher m = pJava.matcher(baris[i]);
             if (!m.find()) continue;
             String nama = m.group(1);
             if (nama.length() > 2) continue;

@@ -23,7 +23,7 @@ import java.util.List;
  * Pilih proyek, penyedia (AdMob / Unity Ads / AppLovin), dan jenis
  * iklan (Banner / Interstitial / Rewarded), isi ID unit bila punya
  * (kosong = pakai ID uji), lalu tekan "Buat Kode Iklan" — kode Java,
- * Kotlin, dan Lua + perubahan manifest + panduan ditampilkan di layar.
+ * Kotlin + perubahan manifest + panduan ditampilkan di layar.
  * "Simpan ke Proyek" menulis semuanya ke berkas iklan-<penyedia>-
  * <jenis>.txt di akar proyek.
  *
@@ -55,8 +55,8 @@ public class IklanActivity extends Activity {
         setContentView(sv);
 
         heading(r, TeksUI.t("Pembuat Iklan"), 20);
-        label(r, TeksUI.t("IDE membuatkan kode iklan siap tempel (Java, Kotlin, dan ")
-                + TeksUI.t("Lua) + perubahan manifest + panduan langkah demi langkah. ")
+        label(r, TeksUI.t("IDE membuatkan kode iklan siap tempel (Java dan Kotlin) ")
+                + TeksUI.t("+ perubahan manifest + panduan langkah demi langkah. ")
                 + TeksUI.t("Ini template kode + panduan — SDK iklan TIDAK disertakan ")
                 + TeksUI.t("di IDE. Iklan sungguhan baru tampil setelah kamu membuat ")
                 + TeksUI.t("akun penyedia, membuat unit iklan, menempel ID unit ")

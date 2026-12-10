@@ -10,8 +10,8 @@ import java.io.OutputStreamWriter;
  * Pasar ONLINE sungguhan butuh server, jadi pasar ini LOKAL dulu:
  * proyek contoh bawaan yang bisa dipasang ke Download/project dengan
  * satu ketuk. Enam item pertama memakai template siap pakai yang sudah
- * ada (TemplateProyek, Tahap 3C); dua item terakhir hanya ada di pasar
- * (Jam Digital Lua + Kuis Web HTML) dan diterapkan oleh kelas ini.
+ * ada (TemplateProyek, Tahap 3C); item terakhir hanya ada di pasar
+ * (Kuis Web HTML) dan diterapkan oleh kelas ini.
  *
  * Murni Java (java.io, tanpa API Android) supaya bisa diuji ulang di
  * JRE. MarketActivity memakai pasang() lewat jembatan buatProyek yang
@@ -28,7 +28,7 @@ public class PasarProyek {
         public final String nama;
         /** Deskripsi singkat. */
         public final String deskripsi;
-        /** Jenis proyek ("lua", "java", "kotlin", "html", "situs", "compose", "python"). */
+        /** Jenis proyek ("java", "kotlin", "html", "situs", "compose", "python"). */
         public final String tipe;
         /** Id TemplateProyek bila item ini memakai template (null bila pasar saja). */
         public final String templateId;
@@ -44,8 +44,8 @@ public class PasarProyek {
 
     public static final Item[] SEMUA = {
         new Item("pasar-kalkulator", "Kalkulator",
-                "Kalkulator sederhana: tambah, kurang, kali, bagi. Proyek Lua.",
-                "lua", "kalkulator"),
+                "Kalkulator sederhana: tambah, kurang, kali, bagi. Proyek Java.",
+                "java", "kalkulator"),
         new Item("pasar-catatan", "Catatan",
                 "Catatan: tulis, simpan, dan muat lagi. Proyek Java.",
                 "java", "catatan"),
@@ -61,9 +61,6 @@ public class PasarProyek {
         new Item("pasar-penghitung", "Penghitung",
                 "Penghitung angka dengan tombol tambah, kurang, dan nol. Proyek Compose.",
                 "compose", "penghitung"),
-        new Item("pasar-jam", "Jam Digital",
-                "Jam digital: menampilkan jam sekarang dan tombol Perbarui. Proyek Lua.",
-                "lua", null),
         new Item("pasar-kuis", "Kuis Web",
                 "Kuis tiga soal dengan nilai langsung. Proyek HTML.",
                 "html", null),
@@ -76,26 +73,6 @@ public class PasarProyek {
         }
         return null;
     }
-
-    /** Badan Lua Jam Digital (tanpa kepala — kepala ditambah terapkanPasar). */
-    static final String[] BADAN_JAM = {
-        "-- Jam Digital — proyek contoh dari Pasar Proyek (Tahap 3D).",
-        "local jam = TextView(activity)",
-        "jam.setText(os.date(\"%H:%M:%S\"))",
-        "jam.setTextSize(32)",
-        "",
-        "local r = LinearLayout(activity)",
-        "r.setOrientation(1)",
-        "r.setPadding(48, 36, 48, 36)",
-        "r.addView(jam)",
-        "",
-        "local tombol = Button(activity)",
-        "tombol.setText(\"Perbarui Jam\")",
-        "tombol.onClick = function() jam.setText(os.date(\"%H:%M:%S\")) end",
-        "r.addView(tombol)",
-        "",
-        "activity.setContentView(r)",
-    };
 
     /** Isi index.html Kuis Web. */
     static final String[] ISI_KUIS = {
@@ -140,19 +117,6 @@ public class PasarProyek {
             return TemplateProyek.terapkan(dirProyek, item.templateId, namaPaket, namaAplikasi);
         }
         try {
-            if ("pasar-jam".equals(itemId)) {
-                StringBuilder sb = new StringBuilder();
-                sb.append("require \"import\"\n");
-                sb.append("import \"android.widget.*\"\n");
-                sb.append("import \"android.view.*\"\n");
-                sb.append("\n");
-                sb.append("activity.setTitle(\"").append(escapeLua(namaAplikasi)).append("\")\n");
-                sb.append("\n");
-                for (int i = 0; i < BADAN_JAM.length; i++) {
-                    sb.append(BADAN_JAM[i]).append("\n");
-                }
-                return tulisBerkas(new File(dirProyek, "main.lua"), sb.toString());
-            }
             if ("pasar-kuis".equals(itemId)) {
                 StringBuilder sb = new StringBuilder();
                 for (int i = 0; i < ISI_KUIS.length; i++) {
@@ -167,11 +131,6 @@ public class PasarProyek {
         } catch (Exception e) {
             return "Gagal menerapkan item pasar: " + e.getMessage();
         }
-    }
-
-    private static String escapeLua(String s) {
-        if (s == null) s = "";
-        return s.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 
     private static String tulisBerkas(File f, String isi) {

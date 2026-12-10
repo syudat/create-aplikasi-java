@@ -1,4 +1,4 @@
-# Aturan R8/ProGuard Create Aplikasi — disiapkan 2026-11-23 (Tahap 4).
+# Aturan R8/ProGuard Kautsar Builder — disiapkan 2026-11-23 (Tahap 4).
 #
 # STATUS: minifyEnabled masih false di build.gradle. Berkas ini sudah
 # disambungkan lewat proguardFiles supaya siap; menyalakan minify WAJIB

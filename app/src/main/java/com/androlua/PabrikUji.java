@@ -1028,7 +1028,7 @@ public class PabrikUji {
         b.append("import java.util.HashSet;\n");
         b.append("import java.util.List;\n");
         b.append("import java.util.Set;\n\n");
-        b.append("/** Uji yang dihasilkan Pabrik Uji (Create Aplikasi).\n");
+        b.append("/** Uji yang dihasilkan Pabrik Uji (Kautsar Builder).\n");
         b.append(" * Tiap uji memanggil metode proyek sungguhan dan memeriksa\n");
         b.append(" * determinisme: dua kali panggil dengan masukan yang sama\n");
         b.append(" * harus memberi hasil yang sama. Nilai aktual dicatat di\n");

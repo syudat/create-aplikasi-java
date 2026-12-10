@@ -9,18 +9,18 @@ import java.io.File;
 /**
  * Pembantu pasang APK untuk layar-layar Java (Tahap 2E).
  *
- * Mereplikasi dua perilaku main.lua:
- * 1. mintaIzinPasang() — sama seperti pasangApk("") di Lua (dipakai menu
+ * Dua perilaku yang ditangani:
+ * 1. mintaIzinPasang() — sama seperti pasangApk("") (dipakai menu
  *    "Izin pasang APK"): bila izin sudah aktif, toast "Izin pasang APK
  *    sudah aktif"; bila belum, tampilkan dialog "Izin pasang belum aktif"
  *    (sama seperti mintaIzinPasangDialog()) dengan tombol "Buka Pengaturan"
  *    yang membuka halaman "Izinkan dari sumber ini".
  * 2. lanjutkanPasangTertunda() — sama seperti blok jalurPasangTertunda di
- *    onResume() Lua: bila pengguna baru kembali dari Pengaturan dan izin
+ *    onResume(): bila pengguna baru kembali dari Pengaturan dan izin
  *    pasang sudah aktif, pasang APK yang tertunda secara otomatis tanpa
  *    perlu menekan "Pasang" lagi. Jalur diambil dari penyimpanan statis
  *    BangunProyek (Tahap 3I; dulu dari jembatan global
- *    ambilJalurPasangTertunda() di main.lua — jalur dibersihkan supaya
+ *    ambilJalurPasangTertunda() — jalur dibersihkan supaya
  *    hanya dipasang sekali); pemasangan sendiri dijalankan dari Activity
  *    Java yang sedang tampil (foreground) supaya tidak kena batasan
  *    peluncuran Activity dari latar belakang.
@@ -30,13 +30,13 @@ import java.io.File;
  */
 public class PasangHelper {
 
-    /** Sama seperti pasangApk("") di Lua: periksa izin pasang APK. */
+    /** Sama seperti pasangApk(""): periksa izin pasang APK. */
     public static void mintaIzinPasang(final Activity activity) {
         if (PemasangApk.bisaPasang(activity)) {
             Toast.makeText(activity, TeksUI.t("Izin pasang APK sudah aktif"), Toast.LENGTH_SHORT).show();
             return;
         }
-        // Sama seperti mintaIzinPasangDialog() di Lua.
+        // Sama seperti mintaIzinPasangDialog().
         new AlertDialog.Builder(activity)
                 .setTitle(TeksUI.t("Izin pasang belum aktif"))
                 .setMessage(TeksUI.t("Android 8 ke atas meminta izin \"Pasang aplikasi\" untuk aplikasi ini dulu. ")
@@ -63,14 +63,14 @@ public class PasangHelper {
 
     /**
      * Lanjutkan pemasangan APK yang tertunda izinnya (bila ada).
-     * Sama seperti blok jalurPasangTertunda di onResume() Lua.
+     * Sama seperti blok jalurPasangTertunda di onResume().
      */
     public static void lanjutkanPasangTertunda(Activity activity) {
         if (activity == null) return;
         String jalur = BangunProyek.ambilJalurPasangTertunda(activity);
         if (jalur == null || jalur.length() == 0) return;
         if (jalur.startsWith("HILANG:")) {
-            // Sama seperti onResume() Lua bila berkasnya sudah tidak ada.
+            // Sama seperti onResume() bila berkasnya sudah tidak ada.
             Toast.makeText(activity, TeksUI.t("APK tidak ditemukan: ") + jalur.substring(7),
                     Toast.LENGTH_SHORT).show();
             return;

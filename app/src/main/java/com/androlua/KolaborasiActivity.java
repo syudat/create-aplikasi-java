@@ -269,7 +269,7 @@ public class KolaborasiActivity extends Activity {
             it.putExtra(Intent.EXTRA_STREAM, uri);
             it.putExtra(Intent.EXTRA_SUBJECT, TeksUI.t("Kolaborasi proyek ") + nama);
             it.putExtra(Intent.EXTRA_TEXT, TeksUI.t("Paket kolaborasi proyek \"") + nama
-                    + TeksUI.t("\" dari Create Aplikasi. Catatan perubahan ada di dalam ")
+                    + TeksUI.t("\" dari Kautsar Builder. Catatan perubahan ada di dalam ")
                     + TeksUI.t("berkas CATATAN.txt di ZIP ini."));
             it.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             startActivity(Intent.createChooser(it, TeksUI.t("Bagikan paket kolaborasi")));

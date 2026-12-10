@@ -844,7 +844,7 @@ public class RefaktorSemantik {
 
     /**
      * Pindai satu berkas kode menjadi daftar simbol. Java/Kotlin memakai
-     * parser AST; bahasa lain (Python/JS/Lua/XML) memakai pemindai pola
+     * parser AST; bahasa lain (Python/JS/XML) memakai pemindai pola
      * lama karena parser AST-nya belum ada.
      */
     public static List<Simbol> pindaiBerkas(String namaBerkas, String isi) {
@@ -935,7 +935,7 @@ public class RefaktorSemantik {
         if (nama == null) return false;
         return nama.endsWith(".java") || nama.endsWith(".kt")
                 || nama.endsWith(".py") || nama.endsWith(".js")
-                || nama.endsWith(".lua") || nama.endsWith(".xml");
+                || nama.endsWith(".xml");
     }
 
     static String bacaTeks(File f) {

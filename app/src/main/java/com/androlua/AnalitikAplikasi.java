@@ -23,7 +23,7 @@ import java.util.List;
  *
  * Saran perbaikan dihitung dari pesan + jejak crash memakai pola yang
  * SUDAH ADA di proyek ini (aturan thread utama + Runnable dari
- * main.lua / pembuat skrip) — tidak ada aturan baru yang dikarang.
+ * pembuat skrip) — tidak ada aturan baru yang dikarang.
  */
 public class AnalitikAplikasi {
     /** Nama SharedPreferences untuk analitik (dipakai Activity). */

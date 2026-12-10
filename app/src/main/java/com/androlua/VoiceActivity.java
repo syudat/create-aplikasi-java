@@ -192,7 +192,7 @@ public class VoiceActivity extends Activity {
                 tampilkan(TeksUI.t("Gagal membuka Buat Proyek: ") + t.getMessage());
             }
         } else if ("BUAT".equals(aksi)) {
-            String tipe = "lua";
+            String tipe = "java";
             if (p.templateId != null) {
                 TemplateProyek.Info info = TemplateProyek.cari(p.templateId);
                 if (info != null && info.tipe != null) tipe = info.tipe;
@@ -270,7 +270,7 @@ public class VoiceActivity extends Activity {
 
     // Daftar proyek kini Java murni (Tahap 3I): InfoProyek.daftar membaca
     // init.lua sebagai teks dan mengembalikan format yang sama dengan
-    // jembatan Lua dulu, jadi parsing di bawah tidak berubah.
+    // dulu, jadi parsing di bawah tidak berubah.
     private void daftarProyek() {
         String hasil = "";
         try {
@@ -334,8 +334,7 @@ public class VoiceActivity extends Activity {
     }
 
     /** Mencari folder proyek berdasarkan nama (tanpa memperhatikan huruf besar/kecil).
-     * Ronde 3: folder proyek Lua dilewati (proyek Lua lama disembunyikan dari
-     * daftar dan dibuka lewat Lua Manager). */
+     * Proyek Lua lama disembunyikan dari daftar. */
     private File cariFolderProyek(String nama) {
         if (nama == null || nama.isEmpty()) return null;
         File root = new File(BuatProyekHelper.root());

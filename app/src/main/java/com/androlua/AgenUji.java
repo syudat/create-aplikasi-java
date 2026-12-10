@@ -348,7 +348,7 @@ public class AgenUji {
 
     /**
      * Susun blok laporan crash: ID crash + urutan langkah pemicunya,
-     * supaya bisa dibaca ulang di dalam Create Aplikasi.
+     * supaya bisa dibaca ulang di dalam Kautsar Builder.
      */
     public static String catatCrash(String idCrash, List<Langkah> pemicu) {
         StringBuilder b = new StringBuilder();
@@ -528,7 +528,7 @@ public class AgenUji {
         b.append("import java.util.Locale;\n");
         b.append("import java.util.concurrent.CountDownLatch;\n");
         b.append("import java.util.concurrent.TimeUnit;\n\n");
-        b.append("/** Agen penguji yang disuntikkan Create Aplikasi ke proyek.\n");
+        b.append("/** Agen penguji yang disuntikkan Kautsar Builder ke proyek.\n");
         b.append(" * Berjalan di dalam proses aplikasi hasil build: membuka activity\n");
         b.append(" * target lalu menekan tombol sungguhan (performClick), mengisi\n");
         b.append(" * kolom sungguhan (setText), dan menggulir (scrollBy). Laporan\n");

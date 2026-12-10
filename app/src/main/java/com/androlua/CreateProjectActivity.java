@@ -25,12 +25,11 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Layar Buat Proyek (Create) Create Aplikasi dalam Java murni (Tahap 2B).
+ * Layar Buat Proyek (Create) Kautsar Builder dalam Java murni (Tahap 2B).
  *
- * Mereplikasi persis showCreate() di main.lua: jenis proyek dipilih HANYA
+ * Mereplikasi persis showCreate(): jenis proyek dipilih HANYA
  * lewat tombol "Pilih Jenis Aplikasi" (dialog 6 jenis: HTML / Situs Web /
- * Java / Kotlin / Compose / Python — Lua sudah dihapus, keputusan final al kautsar
- * 2026-11-17 00:16: Lua tidak dipakai lagi) — kotak centang/radio pilihan
+ * Java / Kotlin / Compose / Python) — kotak centang/radio pilihan
  * jenis di layar ini sudah dihapus (Batch pasca-v2, permintaan al kautsar),
  * jenis yang sedang dipilih ditampilkan sebagai label teks. Kolom nama
  * aplikasi, nama paket, versi, kode versi, SDK minimum/target, kotak Skrip
@@ -45,10 +44,10 @@ import java.util.Set;
  *
  * Validasi dilakukan di Java dengan aturan dan pesan yang sama persis seperti
  * tombol Buat di showCreate(). Pembuatan proyek sendiri murni Java
- * (BuatProyek.buat + TemplateDasar) — tanpa Lua, tanpa mesin Lua.
+ * (BuatProyek.buat + TemplateDasar).
  *
  * UI dibuat programatik (tanpa layout XML), mengikuti pola JavaHomeActivity
- * dan helper UI di main.lua (newRoot / label / field / button).
+ * dan helper UI (newRoot / label / field / button).
  */
 public class CreateProjectActivity extends Activity {
     private static final int DEFAULT_MIN = 21;
@@ -70,7 +69,7 @@ public class CreateProjectActivity extends Activity {
         "Python (Chaquopy, dibangun di perangkat atau lewat GitHub Actions)"
     };
 
-    // Daftar izin persis permission.lua (permission_info), diurutkan seperti
+    // Daftar izin (permission_info), diurutkan seperti
     // table.sort(keys) di pickPermissions() (urutan byte ASCII).
     private static final String[] PERM_KEYS = {
         "ACCESSIBILITY_SERVICE",
@@ -158,7 +157,7 @@ public class CreateProjectActivity extends Activity {
         "Tulis penyimpanan",
         "Ubah pengaturan sistem"
     };
-    // Sama seperti WIFI_PERMS di main.lua: dipilih bila PEMINDAIAN_WIFI dicentang.
+    // Sama seperti WIFI_PERMS: dipilih bila PEMINDAIAN_WIFI dicentang.
     private static final String[] WIFI_PERMS = {
         "ACCESS_WIFI_STATE", "ACCESS_NETWORK_STATE",
         "ACCESS_FINE_LOCATION", "NEARBY_WIFI_DEVICES"
@@ -179,7 +178,7 @@ public class CreateProjectActivity extends Activity {
 
     // Batch pasca-v2: pilihan jenis TIDAK LAGI radio — hanya satu nilai
     // + label teks. Pemilihan jenis hanya lewat dialog "Pilih Jenis
-    // Aplikasi". Bawaan "java" (Lua sudah dihapus dari IDE).
+    // Aplikasi". Bawaan "java".
     private String jenisTerpilih = "java";
     private TextView labelJenis;
     // Batch pasca-v2: nilai awal dari Pengaturan (Build) — target SDK
@@ -206,7 +205,7 @@ public class CreateProjectActivity extends Activity {
     // Tahap 3C (Template siap pakai): id template terpilih (null = kosong).
     private String templateTerpilih = null;
     private Button templateBtn;
-    // Izin terpilih; bawaan seperti defaultPerms() di main.lua: hanya INTERNET.
+    // Izin terpilih; bawaan seperti defaultPerms(): hanya INTERNET.
     private final Set<String> selectedPerms = new LinkedHashSet<String>();
 
     @Override
@@ -449,7 +448,7 @@ public class CreateProjectActivity extends Activity {
         super.onResume();
         // Ganti bahasa langsung tanpa restart (Fitur 11).
         if (SegarBahasa.periksa(this)) return;
-        // Sama seperti onResume() di Lua: lanjutkan pemasangan APK yang
+        // Sama seperti onResume(): lanjutkan pemasangan APK yang
         // tertunda izinnya bila pengguna baru kembali dari Pengaturan.
         PasangHelper.lanjutkanPasangTertunda(this);
     }
@@ -680,7 +679,7 @@ public class CreateProjectActivity extends Activity {
         Double minD = parseDouble(eMin.getText().toString());
         Double targetD = parseDouble(eTarget.getText().toString());
         if (ver.isEmpty()) ver = "1.0";
-        // Sama seperti Lua: math.floor(nilai atau bawaan).
+        // math.floor(nilai atau bawaan).
         double code = Math.floor(codeD != null ? codeD.doubleValue() : 1);
         double min = Math.floor(minD != null ? minD.doubleValue() : DEFAULT_MIN);
         double target = Math.floor(targetD != null ? targetD.doubleValue() : defaultTarget);
@@ -741,7 +740,7 @@ public class CreateProjectActivity extends Activity {
             }
         }
 
-        // Izin: PEMINDAIAN_WIFI dikembangkan menjadi WIFI_PERMS (seperti Lua),
+        // Izin: PEMINDAIAN_WIFI dikembangkan menjadi WIFI_PERMS,
         // lalu dikirim sebagai satu string dipisah koma.
         Set<String> perms = new LinkedHashSet<String>(selectedPerms);
         perms.remove("PEMINDAIAN_WIFI");
@@ -763,8 +762,8 @@ public class CreateProjectActivity extends Activity {
             if (!isi.isEmpty()) skripHtml = isi;
         }
 
-        // Buat proyek murni Java (tanpa Lua): BuatProyek.buat() mengembalikan
-        // "OK:<folder>" atau "GAGAL:<pesan>" (format sama seperti jembatan Lua).
+        // Buat proyek murni Java: BuatProyek.buat() mengembalikan
+        // "OK:<folder>" atau "GAGAL:<pesan>".
         TemplateDasar.Param param = new TemplateDasar.Param();
         param.name = name;
         param.packageName = pkg;

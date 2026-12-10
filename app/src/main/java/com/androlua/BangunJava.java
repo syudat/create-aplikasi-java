@@ -125,7 +125,7 @@ public class BangunJava {
         });
     }
 
-    // Build dex berhasil: BangunLokal yang akan merakit APK-nya (lihat main.lua: doBuildJava).
+    // Build dex berhasil: BangunLokal yang akan merakit APK-nya.
     private File hasilDex;
 
     private void kirimDex(byte[] dex) throws IOException {

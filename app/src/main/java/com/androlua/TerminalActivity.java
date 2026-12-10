@@ -25,7 +25,7 @@ import java.util.List;
 import novan.terminal.Env;
 
 /**
- * Terminal di dalam Create Aplikasi (Tahap 1-4).
+ * Terminal di dalam Kautsar Builder (Tahap 1-4).
  *
  * Tahap 2: keluaran dirender lewat parser VT (kelas Screen,
  * grid 24x80) sehingga program interaktif (nano/vim/top/htop) tampil

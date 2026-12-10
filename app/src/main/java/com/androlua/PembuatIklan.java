@@ -8,7 +8,7 @@ import java.io.OutputStreamWriter;
  * Pembuat Iklan (Tahap 3I).
  *
  * Menghasilkan potongan kode iklan SIAP TEMPEL untuk proyek pengguna
- * (Java / Kotlin / Lua) + perubahan manifest + panduan langkah demi
+ * (Java / Kotlin) + perubahan manifest + panduan langkah demi
  * langkah, untuk 3 penyedia (AdMob, Unity Ads, AppLovin) x 3 jenis
  * iklan (Banner, Interstitial, Rewarded). Hasil disimpan sebagai
  * berkas teks di proyek (mis. iklan-admob-banner.txt).
@@ -103,19 +103,6 @@ public class PembuatIklan {
         return "";
     }
 
-    /**
-     * Potongan kode Lua (luajava) untuk menampilkan iklan. idUnit kosong
-     * memakai idUji(). Mengembalikan "" bila penyedia/jenis tidak dikenal.
-     */
-    public static String kodeLua(String penyedia, String jenis, String idUnit) {
-        String id = idUnit == null || idUnit.trim().isEmpty()
-                ? idUji(penyedia, jenis) : idUnit.trim();
-        if ("AdMob".equals(penyedia)) return kodeLuaAdMob(jenis, id);
-        if ("Unity Ads".equals(penyedia)) return kodeLuaUnity(jenis, id);
-        if ("AppLovin".equals(penyedia)) return kodeLuaAppLovin(jenis, id);
-        return "";
-    }
-
     /** Perubahan AndroidManifest.xml yang dibutuhkan penyedia. */
     public static String perubahanManifest(String penyedia) {
         if ("AdMob".equals(penyedia)) {
@@ -157,7 +144,7 @@ public class PembuatIklan {
             sb.append("4. Ganti ID aplikasi di meta-data manifest dengan ID aplikasi sendiri.\n");
             sb.append("5. Tambah dependensi di app/build.gradle proyek:\n");
             sb.append("   implementation 'com.google.android.gms:play-services-ads:23.0.0'\n");
-            sb.append("6. Tempel kode Java/Kotlin di MainActivity (atau kode Lua di main.lua).\n");
+            sb.append("6. Tempel kode Java/Kotlin di MainActivity.\n");
             sb.append("7. Bangun APK dan uji dulu dengan ID uji sebelum memakai ID sendiri.");
         } else if ("Unity Ads".equals(penyedia)) {
             sb.append("1. Buka dashboard.unity3d.com, buat akun, lalu buat Proyek Unity.\n");
@@ -168,7 +155,7 @@ public class PembuatIklan {
                     .append(") dan placement dengan milik sendiri.\n");
             sb.append("5. Tambah dependensi di app/build.gradle proyek:\n");
             sb.append("   implementation 'com.unity3d.ads:unity-ads:4.12.0'\n");
-            sb.append("6. Tempel kode Java/Kotlin di MainActivity (atau kode Lua di main.lua).\n");
+            sb.append("6. Tempel kode Java/Kotlin di MainActivity.\n");
             sb.append("7. Bangun APK dan uji dulu dengan mode uji (testMode = true).");
         } else if ("AppLovin".equals(penyedia)) {
             sb.append("1. Buka applovin.com, buat akun, lalu buat Aplikasi baru.\n");
@@ -178,7 +165,7 @@ public class PembuatIklan {
             sb.append("4. Ganti SDK Key di meta-data manifest dengan SDK Key sendiri.\n");
             sb.append("5. Tambah dependensi di app/build.gradle proyek:\n");
             sb.append("   implementation 'com.applovin:applovin-sdk:12.0.0'\n");
-            sb.append("6. Tempel kode Java/Kotlin di MainActivity (atau kode Lua di main.lua).\n");
+            sb.append("6. Tempel kode Java/Kotlin di MainActivity.\n");
             sb.append("7. Bangun APK dan uji dulu sebelum memakai ID sendiri.");
         } else {
             sb.append("Penyedia tidak dikenal.");
@@ -201,8 +188,6 @@ public class PembuatIklan {
         sb.append(kodeJava(penyedia, jenis, id)).append("\n\n");
         sb.append("=== Kode Kotlin (MainActivity.kt) ===\n");
         sb.append(kodeKotlin(penyedia, jenis, id)).append("\n\n");
-        sb.append("=== Kode Lua (main.lua) ===\n");
-        sb.append(kodeLua(penyedia, jenis, id)).append("\n\n");
         sb.append("=== Perubahan AndroidManifest.xml ===\n");
         sb.append(perubahanManifest(penyedia)).append("\n\n");
         sb.append("=== Panduan ===\n");
@@ -342,43 +327,6 @@ public class PembuatIklan {
                 + "    })";
     }
 
-    private static String kodeLuaAdMob(String jenis, String id) {
-        if ("Banner".equals(jenis)) {
-            return "-- Banner AdMob (Lua, lewat luajava) — tempel sesudah layout dibuat.\n"
-                    + "require \"import\"\n"
-                    + "import \"com.google.android.gms.ads.*\"\n"
-                    + "MobileAds.initialize(activity)\n"
-                    + "local iklan = AdView(activity)\n"
-                    + "iklan.setAdUnitId(\"" + id + "\")\n"
-                    + "iklan.setAdSize(AdSize.BANNER)\n"
-                    + "iklan.loadAd(AdRequest.Builder().build())\n"
-                    + "-- Tambahkan iklan ke layout dengan layout.addView(iklan).";
-        }
-        if ("Interstitial".equals(jenis)) {
-            return "-- Interstitial AdMob (Lua) — tampilkan di saat jeda.\n"
-                    + "require \"import\"\n"
-                    + "import \"com.google.android.gms.ads.*\"\n"
-                    + "import \"com.google.android.gms.ads.interstitial.*\"\n"
-                    + "MobileAds.initialize(activity)\n"
-                    + "InterstitialAd.load(activity, \"" + id + "\",\n"
-                    + "  AdRequest.Builder().build(), luajava.createProxy(\n"
-                    + "  \"com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback\", {\n"
-                    + "  onAdLoaded = function(iklan) iklan.show(activity) end }))";
-        }
-        return "-- Rewarded AdMob (Lua) — beri hadiah setelah iklan ditonton penuh.\n"
-                + "require \"import\"\n"
-                + "import \"com.google.android.gms.ads.*\"\n"
-                + "import \"com.google.android.gms.ads.rewarded.*\"\n"
-                + "MobileAds.initialize(activity)\n"
-                + "RewardedAd.load(activity, \"" + id + "\",\n"
-                + "  AdRequest.Builder().build(), luajava.createProxy(\n"
-                + "  \"com.google.android.gms.ads.rewarded.RewardedAdLoadCallback\", {\n"
-                + "  onAdLoaded = function(iklan)\n"
-                + "    iklan.show(activity, function(reward)\n"
-                + "      -- Beri hadiah di sini (mis. +100 koin).\n"
-                + "    end)\n"
-                + "  end }))";
-    }
 
     // ------------------------------------------------------- Unity Ads
 
@@ -424,18 +372,6 @@ public class PembuatIklan {
                 + "// UnityAds.show(this, \"" + id + "\")";
     }
 
-    private static String kodeLuaUnity(String jenis, String id) {
-        return "-- Unity Ads (" + jenis + ") (Lua, lewat luajava).\n"
-                + "-- Game ID uji: " + UNITY_GAME_ID_UJI
-                + " (ganti dengan Game ID sendiri).\n"
-                + "require \"import\"\n"
-                + "import \"com.unity3d.ads.*\"\n"
-                + "UnityAds.initialize(activity, \"" + UNITY_GAME_ID_UJI + "\", true,\n"
-                + "  luajava.createProxy(\"com.unity3d.ads.IUnityAdsInitializationListener\", {\n"
-                + "  onInitializationComplete = function() UnityAds.load(\"" + id + "\") end }))\n"
-                + "-- Tampilkan saat dibutuhkan:\n"
-                + "-- UnityAds.show(activity, \"" + id + "\")";
-    }
 
     // ------------------------------------------------------- AppLovin
 
@@ -513,40 +449,4 @@ public class PembuatIklan {
                 + "}";
     }
 
-    private static String kodeLuaAppLovin(String jenis, String id) {
-        if ("Banner".equals(jenis)) {
-            return "-- Banner AppLovin MAX (Lua, lewat luajava).\n"
-                    + "-- SDK Key: " + APPLOVIN_SDK_KEY_UJI
-                    + " (ganti dengan SDK Key sendiri).\n"
-                    + "require \"import\"\n"
-                    + "import \"com.applovin.mediation.ads.*\"\n"
-                    + "import \"com.applovin.sdk.*\"\n"
-                    + "AppLovinSdk.getInstance(activity).initializeSdk(function(config)\n"
-                    + "  local iklan = MaxAdView(\"" + id + "\", activity)\n"
-                    + "  -- Tambahkan iklan ke layout, lalu:\n"
-                    + "  iklan.loadAd()\n"
-                    + "end)";
-        }
-        if ("Interstitial".equals(jenis)) {
-            return "-- Interstitial AppLovin MAX (Lua, lewat luajava).\n"
-                    + "require \"import\"\n"
-                    + "import \"com.applovin.mediation.ads.*\"\n"
-                    + "import \"com.applovin.sdk.*\"\n"
-                    + "AppLovinSdk.getInstance(activity).initializeSdk(function(config)\n"
-                    + "  local iklan = MaxInterstitialAd.create(\"" + id + "\", activity)\n"
-                    + "  iklan.loadAd()\n"
-                    + "  -- Tampilkan saat dibutuhkan: iklan.showAd()\n"
-                    + "end)";
-        }
-        return "-- Rewarded AppLovin MAX (Lua, lewat luajava).\n"
-                + "require \"import\"\n"
-                + "import \"com.applovin.mediation.ads.*\"\n"
-                + "import \"com.applovin.sdk.*\"\n"
-                + "AppLovinSdk.getInstance(activity).initializeSdk(function(config)\n"
-                + "  local iklan = MaxRewardedAd.getInstance(\"" + id + "\", activity)\n"
-                + "  iklan.loadAd()\n"
-                + "  -- Tampilkan saat dibutuhkan: iklan.showAd()\n"
-                + "  -- Hadiah diterima lewat MaxRewardedAdListener.onUserRewarded().\n"
-                + "end)";
-    }
 }

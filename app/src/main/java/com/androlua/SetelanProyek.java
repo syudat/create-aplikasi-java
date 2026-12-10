@@ -48,7 +48,7 @@ public class SetelanProyek {
     /** Susun teks berkas dari setelan. antiTamper ditulis hanya bila diminta. */
     public static String teks(Setelan s, boolean tulisAntiTamper) {
         StringBuilder b = new StringBuilder();
-        b.append("// settings.gradle - setelan proyek Create Aplikasi.\n");
+        b.append("// settings.gradle - setelan proyek Kautsar Builder.\n");
         b.append("// Berkas ini dibuat dan diperbarui otomatis oleh aplikasi.\n");
         b.append("// Nilai di sini menempel pada proyek ini dan terbaca lagi\n");
         b.append("// setiap proyek dibuka atau dibangun.\n");

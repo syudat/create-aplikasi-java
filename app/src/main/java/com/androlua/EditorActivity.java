@@ -26,25 +26,21 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Editor kode proyek Create Aplikasi dalam Java murni (Tahap 2C).
+ * Editor kode proyek Kautsar Builder dalam Java murni (Tahap 2C).
  *
- * Mereplikasi persis showEditor() di main.lua: bilah berkas (tombol per
+ * Mereplikasi persis showEditor(): bilah berkas (tombol per
  * berkas, rekursif, disaring TIPE_EXT per jenis proyek), kotak edit teks
  * besar (monospace 13sp, multi-baris, tanpa saran, gulir horizontal), bilah
  * simbol (Tab, kurung, tanda baca, geser kursor), dan tombol Simpan /
- * Jalankan / Bangun di bawah. Alat editor khusus Lua (Perbaiki impor /
- * Perbaiki sintaks / Rapikan) DIHAPUS pada Tahap 3I — hanya berlaku untuk
- * proyek Lua, dan proyek Lua tidak lagi dibuat di aplikasi ini.
+ * Jalankan / Bangun di bawah.
  *
- * Daftar berkas kini Java murni (DaftarBerkas, Ronde 3 — dulu jembatan
- * global daftarBerkas di main.lua). Jalankan / Bangun / Ekspor kini Java
- * murni (JalankanProyek / BangunProyek / EksporProyekJava, Tahap 3I).
+ * Daftar berkas kini Java murni (DaftarBerkas). Jalankan / Bangun / Ekspor kini Java
+ * murni (JalankanProyek / BangunProyek / EksporProyekJava).
  * Buka + simpan berkas dikerjakan murni di Java (baca/tulis UTF-8 +
- * verifikasi ukuran seperti saveCurrent()). Mesin Lua DIHAPUS pada
- * Ronde 3 — aplikasi ini sepenuhnya Java.
+ * verifikasi ukuran seperti saveCurrent()). Aplikasi ini sepenuhnya Java.
  *
  * UI dibuat programatik (tanpa layout XML), mengikuti pola JavaHomeActivity
- * dan helper UI di main.lua.
+ * dan helper UI.
  */
 public class EditorActivity extends Activity {
     public static final String EXTRA_DIR = "dir";
@@ -54,7 +50,6 @@ public class EditorActivity extends Activity {
 
     // Berkas pertama bila daftar berkas kosong — sama persis dengan LEGACY
     // di showEditor() (compose tidak punya entri, jadi tidak ada fallback).
-    // Ronde 3: baris Lua dihapus (proyek Lua tidak lagi dibuat/dibuka).
     private static final String[][] LEGACY = {
         {"html", "index.html"},
         {"situs", "index.html"},
@@ -164,7 +159,7 @@ public class EditorActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        // Sama seperti onKeyDown Lua (editor): simpan lalu kembali ke daftar.
+        // Sama seperti onKeyDown (editor): simpan lalu kembali ke daftar.
         simpanSaatIni();
         finish();
     }
@@ -333,7 +328,7 @@ public class EditorActivity extends Activity {
         setTitle(new File(dir).getName() + " / " + nama + " (" + data.length + TeksUI.t(" byte)"));
     }
 
-    // Sama seperti saveCurrent() di main.lua: tulis, lalu verifikasi ukuran
+    // Sama seperti saveCurrent(): tulis, lalu verifikasi ukuran
     // file di disk sama dengan teks di editor. Mengembalikan false bila gagal.
     private boolean simpanSaatIni() {
         if (dir == null || curFile == null || editBox == null) return true;
@@ -509,14 +504,14 @@ public class EditorActivity extends Activity {
         super.onResume();
         // Ganti bahasa langsung tanpa restart (Fitur 11).
         if (SegarBahasa.periksa(this)) return;
-        // Sama seperti onResume() di Lua: lanjutkan pemasangan APK yang
+        // Sama seperti onResume(): lanjutkan pemasangan APK yang
         // tertunda izinnya bila pengguna baru kembali dari Pengaturan.
         PasangHelper.lanjutkanPasangTertunda(this);
     }
 
     @Override
     public boolean onCreateOptionsMenu(android.view.Menu menu) {
-        // Sama seperti onCreateOptionsMenu di main.lua (layar editor).
+        // Sama seperti onCreateOptionsMenu (layar editor).
         menu.add(TeksUI.t("Simpan"));
         menu.add(TeksUI.t("Jalankan"));
         menu.add(TeksUI.t("Bangun proyek"));
@@ -529,7 +524,7 @@ public class EditorActivity extends Activity {
 
     @Override
     public boolean onOptionsItemSelected(android.view.MenuItem item) {
-        // Sama seperti onOptionsItemSelected di main.lua (layar editor).
+        // Sama seperti onOptionsItemSelected (layar editor).
         String t = String.valueOf(item.getTitle());
         if ((TeksUI.t("Simpan").equals(t) || TeksUI.t("Simpan").equals(t))) {
             if (simpanSaatIni()) toast(TeksUI.t("Tersimpan"));

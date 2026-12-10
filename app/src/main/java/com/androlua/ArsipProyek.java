@@ -234,7 +234,7 @@ public class ArsipProyek {
         if (zip == null || !zip.isFile()) return TeksUI.t("Berkas ZIP tidak ditemukan.");
         if (dirTujuan == null) return TeksUI.t("Folder tujuan tidak ditentukan.");
         if (!zipBerisiInitLua(zip)) {
-            return TeksUI.t("Berkas ini bukan proyek Create Aplikasi (tidak ada berkas data proyek di dalamnya).");
+            return TeksUI.t("Berkas ini bukan proyek Kautsar Builder (tidak ada berkas data proyek di dalamnya).");
         }
         ZipInputStream masuk = null;
         try {

@@ -17,19 +17,18 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 /**
- * Layar Buat Keystore Create Aplikasi dalam Java murni (Tahap 2E).
+ * Layar Buat Keystore Kautsar Builder dalam Java murni (Tahap 2E).
  *
- * Mereplikasi persis showKeystore() di main.lua: formulir keystore (nama
+ * Mereplikasi persis showKeystore(): formulir keystore (nama
  * tanda tangan, kata sandi x2, nama samaran/alias, CN, OU, O, kota, provinsi,
  * kode negara, masa berlaku) + tombol "Buat Keystore" + "Kembali ke menu
  * sebelumnya". Validasi di Java, urutan dan pesan SAMA PERSIS seperti tombol
  * Buat di showKeystore(). Pembuatan keystore memanggil langsung
- * Penandatangan.buatKeystore (Java murni, tanpa Lua) dengan callback
- * BangunLokal.Listener — sama seperti yang dipakai main.lua lewat luajava.
+ * Penandatangan.buatKeystore (Java murni) dengan callback
+ * BangunLokal.Listener.
  *
  * Keystore tersimpan di Download/project/signing/<nama>/ (kunci.p12 +
- * info.txt). Mesin Lua TIDAK disentuh: libluajava.so dan runtime Lua tetap
- * utuh untuk proyek Lua.
+ * info.txt).
  */
 public class KeystoreActivity extends Activity {
     private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
@@ -94,7 +93,7 @@ public class KeystoreActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        // Sama seperti onResume() di Lua: lanjutkan pemasangan APK yang
+        // Sama seperti onResume(): lanjutkan pemasangan APK yang
         // tertunda izinnya bila pengguna baru kembali dari Pengaturan.
         PasangHelper.lanjutkanPasangTertunda(this);
     }
@@ -146,7 +145,7 @@ public class KeystoreActivity extends Activity {
         GayaStudio.edit(e);
         e.setHint(hint);
         if (numeric) {
-            // Sama seperti field(..., true) di Lua: setInputType(2).
+            // Sama seperti field(..., true): setInputType(2).
             e.setInputType(InputType.TYPE_CLASS_NUMBER);
         }
         parent.addView(e, new LinearLayout.LayoutParams(
@@ -207,7 +206,7 @@ public class KeystoreActivity extends Activity {
     }
 
     private static boolean berisiKarakterTerlarang(String s) {
-        // Sama seperti name:find('[/\\:*?"<>|]') di Lua.
+        // Sama seperti name:find('[/\\:*?"<>|]').
         String terlarang = "/\\:*?\"<>|";
         for (int i = 0; i < terlarang.length(); i++) {
             if (s.indexOf(terlarang.charAt(i)) >= 0) return true;
@@ -216,7 +215,7 @@ public class KeystoreActivity extends Activity {
     }
 
     private static boolean aliasValid(String s) {
-        // Sama seperti alias:match("^[%w_%-]+$") di Lua (%w = huruf + angka).
+        // Sama seperti alias:match("^[%w_%-]+$") (%w = huruf + angka).
         if (s.length() == 0) return false;
         for (int i = 0; i < s.length(); i++) {
             char c = s.charAt(i);
@@ -229,7 +228,7 @@ public class KeystoreActivity extends Activity {
     }
 
     private static boolean kodeNegaraValid(String s) {
-        // Sama seperti c:match("^%a%a$") di Lua.
+        // Sama seperti c:match("^%a%a$").
         if (s.length() != 2) return false;
         return Character.isLetter(s.charAt(0)) && Character.isLetter(s.charAt(1));
     }
@@ -251,7 +250,7 @@ public class KeystoreActivity extends Activity {
         String c = txt(eC).toUpperCase();
         if (c.length() == 0) c = "ID";
         final String negara = c;
-        // Sama seperti math.floor(tonumber(txt(eYears)) or 25) di Lua.
+        // Sama seperti math.floor(tonumber(txt(eYears)) or 25).
         double tahunDouble;
         try {
             String t = txt(eYears);

@@ -29,30 +29,25 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Layar Kelola Project (Projects) Create Aplikasi dalam Java murni (Tahap 2C).
+ * Layar Kelola Project (Projects) Kautsar Builder dalam Java murni (Tahap 2C).
  *
- * Mereplikasi persis showProjects() di main.lua: daftar proyek dari
+ * Mereplikasi persis showProjects(): daftar proyek dari
  * Download/project (folder yang berisi init.lua), tiap baris "nama" +
  * "packagename  ·  v<appver>  ·  <Tipe>". Ketuk proyek -> EditorActivity
  * (Java murni, Tahap 2C). Tahan lama -> menu proyek (Buka / Jalankan /
  * Bangun proyek / Ekspor ZIP / Ganti Ikon (Tahap 3A) / Cadangkan /
  * Bagikan / Pratinjau ke HP Teman (Tahap 3D) / Uji Otomatis (Tahap 3E) / Hapus
  * / Bangun di Terminal / Ubah Arsitektur / Analisis dengan AI), sama seperti
- * showProjectMenu() di main.lua.
+ * showProjectMenu().
  *
- * Daftar proyek dibaca lewat jembatan global daftarProyek() di main.lua
- * (runFunc, seperti buatProyek di Tahap 2B) karena readInfo() memakai
- * loadfile Lua. Jalankan / Bangun didelegasikan ke jembatan jalankanProyek()
- * / bangunProyek(); Ekspor ZIP memanggil jembatan global eksporProyekJava()
- * (eksporProyek sendiri adalah local chunk di main.lua, tidak terlihat oleh
- * runFunc). Hapus dikerjakan murni di Java (hapus rekursif).
- * Mesin Lua TIDAK disentuh: libluajava.so dan runtime Lua tetap utuh.
+ * Daftar proyek dibaca lewat InfoProyek.daftar. Jalankan / Bangun
+ * didelegasikan ke JalankanProyek / BangunProyek; Ekspor ZIP memanggil
+ * EksporProyekJava. Hapus dikerjakan murni di Java (hapus rekursif).
  *
  * Tahap 3C:
  * - Pencarian &amp; Filter: kotak pencarian (nama, tanpa memperhatikan huruf
- *   besar/kecil) + penyaring jenis (Semua/Lua/HTML/Situs Web/Java/Kotlin/
- *   Compose, dibaca dari init.lua tiap proyek lewat kolom ke-4 jembatan
- *   daftarProyek).
+ *   besar/kecil) + penyaring jenis (Semua/HTML/Situs Web/Java/Kotlin/
+ *   Compose, dibaca dari init.lua tiap proyek).
  * - Cadangan &amp; Pulihkan: Cadangkan membuat ZIP proyek (format sama dengan
  *   Ekspor ZIP) ke Download/backup/&lt;Nama&gt;-&lt;tanggal&gt;.zip;
  *   Pulihkan memilih cadangan lalu mengekstraknya kembali ke
@@ -63,7 +58,7 @@ import java.util.List;
  *   jelas). Bila nama proyek sudah ada, ditanya: Timpa / Nama baru / Batal.
  *
  * UI dibuat programatik (tanpa layout XML), mengikuti pola JavaHomeActivity
- * dan helper UI di main.lua (newRoot / heading / label / button).
+ * dan helper UI (newRoot / heading / label / button).
  */
 public class ProjectsActivity extends Activity {
     /** Kata kunci pencarian awal (dari perintah suara "cari proyek <nama>"). */
@@ -215,16 +210,16 @@ public class ProjectsActivity extends Activity {
     protected void onResume() {
         super.onResume();
         // Muat ulang daftar bila kembali dari editor / setelah hapus,
-        // seperti "Muat ulang" di onOptionsItemSelected Lua.
+        // seperti "Muat ulang" di onOptionsItemSelected.
         if (adapter != null) muatDaftar();
-        // Sama seperti onResume() di Lua: lanjutkan pemasangan APK yang
+        // Sama seperti onResume(): lanjutkan pemasangan APK yang
         // tertunda izinnya bila pengguna baru kembali dari Pengaturan.
         PasangHelper.lanjutkanPasangTertunda(this);
     }
 
     @Override
     public boolean onCreateOptionsMenu(android.view.Menu menu) {
-        // Sama seperti onCreateOptionsMenu di main.lua (layar home/projects).
+        // Sama seperti onCreateOptionsMenu (layar home/projects).
         menu.add(TeksUI.t("Buat proyek"));
         menu.add(TeksUI.t("Muat ulang"));
         menu.add(TeksUI.t("Pengaturan GitHub"));
@@ -239,7 +234,7 @@ public class ProjectsActivity extends Activity {
 
     @Override
     public boolean onOptionsItemSelected(android.view.MenuItem item) {
-        // Sama seperti onOptionsItemSelected di main.lua (layar projects).
+        // Sama seperti onOptionsItemSelected (layar projects).
         String t = String.valueOf(item.getTitle());
         if ((TeksUI.t("Buat proyek").equals(t) || TeksUI.t("Buat proyek").equals(t))) {
             try {
@@ -283,8 +278,7 @@ public class ProjectsActivity extends Activity {
         }
     }
 
-    // Izin penyimpanan, sama seperti requestAccess() di main.lua /
-    // JavaHomeActivity (API 30+ lewat Pengaturan, 23-29 lewat izin biasa).
+    // Izin penyimpanan (API 30+ lewat Pengaturan, 23-29 lewat izin biasa).
     private static final int MINTA_IZIN = 1;
 
     private void requestAccess() {
@@ -384,9 +378,8 @@ public class ProjectsActivity extends Activity {
 
     private void muatDaftar() {
         semua.clear();
-        // Murni Java (tanpa Lua): InfoProyek.daftar membaca init.lua sebagai
-        // teks dan mengembalikan format yang sama dengan jembatan Lua dulu
-        // ("nama|packagename|appver|tipe" per baris).
+        // Murni Java: InfoProyek.daftar membaca init.lua sebagai teks dan
+        // mengembalikan format ("nama|packagename|appver|tipe" per baris).
         String hasil = "";
         try {
             hasil = InfoProyek.daftar(new File(ROOT));
@@ -649,7 +642,7 @@ public class ProjectsActivity extends Activity {
             it.putExtra(Intent.EXTRA_STREAM, uri);
             it.putExtra(Intent.EXTRA_SUBJECT, TeksUI.t("Pratinjau proyek ") + name);
             it.putExtra(Intent.EXTRA_TEXT, TeksUI.t("Pratinjau proyek \"") + name
-                    + TeksUI.t("\" dari Create Aplikasi. Buka BACA-SAYA.txt di dalam ZIP ")
+                    + TeksUI.t("\" dari Kautsar Builder. Buka BACA-SAYA.txt di dalam ZIP ")
                     + TeksUI.t("untuk petunjuk membukanya."));
             it.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             startActivity(Intent.createChooser(it, TeksUI.t("Pratinjau ") + name + TeksUI.t(" ke HP teman")));
@@ -750,10 +743,10 @@ public class ProjectsActivity extends Activity {
             new AlertDialog.Builder(this)
                     .setTitle(TeksUI.t("Bukan cadangan proyek"))
                     .setMessage(TeksUI.t("Berkas ") + zip.getName()
-                            + TeksUI.t(" bukan proyek Create Aplikasi (tidak ada berkas data proyek di dalamnya)."))
+                            + TeksUI.t(" bukan proyek Kautsar Builder (tidak ada berkas data proyek di dalamnya)."))
                     .setPositiveButton("OK", null)
                     .show();
-            announce(TeksUI.t("Berkas ini bukan proyek Create Aplikasi, tidak ada berkas data proyek di dalamnya."));
+            announce(TeksUI.t("Berkas ini bukan proyek Kautsar Builder, tidak ada berkas data proyek di dalamnya."));
             return;
         }
         String nama = ArsipProyek.namaProyekDariIsi(zip);
@@ -793,12 +786,12 @@ public class ProjectsActivity extends Activity {
         }
         if (!ArsipProyek.zipBerisiInitLua(sementara)) {
             new AlertDialog.Builder(this)
-                    .setTitle(TeksUI.t("Bukan proyek Create Aplikasi"))
-                    .setMessage(TeksUI.t("Berkas yang dipilih bukan proyek Create Aplikasi ")
+                    .setTitle(TeksUI.t("Bukan proyek Kautsar Builder"))
+                    .setMessage(TeksUI.t("Berkas yang dipilih bukan proyek Kautsar Builder ")
                             + TeksUI.t("(tidak ada berkas data proyek di dalamnya)."))
                     .setPositiveButton("OK", null)
                     .show();
-            announce(TeksUI.t("Berkas yang dipilih bukan proyek Create Aplikasi, tidak ada berkas data proyek di dalamnya."));
+            announce(TeksUI.t("Berkas yang dipilih bukan proyek Kautsar Builder, tidak ada berkas data proyek di dalamnya."));
             sementara.delete();
             return;
         }

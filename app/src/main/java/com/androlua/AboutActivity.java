@@ -11,16 +11,16 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 /**
- * Layar Tentang Alat Create Aplikasi dalam Java murni (Tahap 2E).
+ * Layar Tentang Alat Kautsar Builder dalam Java murni (Tahap 2E).
  *
- * Mereplikasi persis showTools() di main.lua: dialog "Tentang Alat" berisi
+ * Mereplikasi persis showTools(): dialog "Tentang Alat" berisi
  * teks panduan TENTANG. Di sini tampil sebagai layar (bukan dialog) supaya
  * bisa dibuka dari menu opsi semua layar Java: TextView yang sama (15sp,
  * bisa dipilih, padding 16/8) di dalam ScrollView, judul "Tentang Alat",
- * tombol "Tutup" (sama seperti tombol Tutup pada dialog Lua) untuk kembali.
+ * tombol "Tutup" untuk kembali.
  *
  * Isi teks panduan ditulis ulang dalam bahasa baku/formal gaya deskripsi
- * Play Store (restrukturisasi tanpa Lua, 2026-11-17): tanpa referensi Lua,
+ * Play Store:
  * jenis proyek hanya HTML / Situs Web / Java / Kotlin / Compose / Python, dan
  * Compose dapat dibangun lewat GitHub Actions atau di Termux (Gradle).
  * Python memakai runtime Chaquopy (SDK minimum 24) dan dapat dibangun di
@@ -38,17 +38,17 @@ public class AboutActivity extends Activity {
     }
 
     // Teks panduan lengkap, bahasa baku/formal gaya deskripsi Play Store
-    // (ditulis ulang dari TENTANG di main.lua; 209 baris, tanpa Lua).
+    // (ditulis ulang dari TENTANG; 209 baris).
     private static final String TENTANG =
-    "Selamat datang di Create Aplikasi by Al Kautsar"
+    "Selamat datang di Kautsar Builder"
     + "\n" +
-    "Create Aplikasi adalah aplikasi pembuat aplikasi Android yang berjalan langsung di ponsel, tanpa memerlukan laptop. Aplikasi ini memungkinkan siapa saja membuat aplikasi Android sendiri, termasuk pengguna yang baru belajar membuat aplikasi dan pengguna pembaca layar. Panduan lengkap penggunaan aplikasi ini tersedia di layar Tentang Alat ini."
+    "Kautsar Builder adalah aplikasi pembuat aplikasi Android yang berjalan langsung di ponsel, tanpa memerlukan laptop. Aplikasi ini memungkinkan siapa saja membuat aplikasi Android sendiri, termasuk pengguna yang baru belajar membuat aplikasi dan pengguna pembaca layar. Panduan lengkap penggunaan aplikasi ini tersedia di layar Tentang Alat ini."
     + "\n" +
     ""
     + "\n" +
     TeksUI.t("Apa aplikasi ini dan untuk siapa")
     + "\n" +
-    "Create Aplikasi adalah alat pembuat aplikasi Android yang berjalan di ponsel. Aplikasi ini ditujukan bagi siapa saja yang ingin membuat aplikasi Android sendiri, termasuk pemula dan pengguna pembaca layar. Aplikasi ini menyediakan editor kode, tombol Jalankan untuk menguji proyek, tombol Bangun untuk membuat APK, serta menu untuk menandatangani dan memasang APK."
+    "Kautsar Builder adalah alat pembuat aplikasi Android yang berjalan di ponsel. Aplikasi ini ditujukan bagi siapa saja yang ingin membuat aplikasi Android sendiri, termasuk pemula dan pengguna pembaca layar. Aplikasi ini menyediakan editor kode, tombol Jalankan untuk menguji proyek, tombol Bangun untuk membuat APK, serta menu untuk menandatangani dan memasang APK."
     + "\n" +
     ""
     + "\n" +
@@ -226,7 +226,7 @@ public class AboutActivity extends Activity {
     + "\n" +
     TeksUI.t("Bagikan dan Impor Proyek")
     + "\n" +
-    "Untuk berbagi proyek kepada teman: di Kelola Project, tahan lama nama proyek, lalu pilih Bagikan. Proyek dikirim sebagai ZIP melalui aplikasi berbagi (WhatsApp, Telegram, dan lain-lain). Untuk menerima proyek dari teman: buka menu di Kelola Project, pilih Impor proyek, lalu pilih berkas ZIP-nya. Berkas ZIP tersebut harus berisi berkas data proyek — apabila tidak ada, berkas ditolak dengan pesan yang jelas, karena berkas tersebut bukan proyek Create Aplikasi. Apabila nama proyek sudah ada, aplikasi akan menanyakan: Timpa proyek lama, atau simpan dengan Nama baru."
+    "Untuk berbagi proyek kepada teman: di Kelola Project, tahan lama nama proyek, lalu pilih Bagikan. Proyek dikirim sebagai ZIP melalui aplikasi berbagi (WhatsApp, Telegram, dan lain-lain). Untuk menerima proyek dari teman: buka menu di Kelola Project, pilih Impor proyek, lalu pilih berkas ZIP-nya. Berkas ZIP tersebut harus berisi berkas data proyek — apabila tidak ada, berkas ditolak dengan pesan yang jelas, karena berkas tersebut bukan proyek Kautsar Builder. Apabila nama proyek sudah ada, aplikasi akan menanyakan: Timpa proyek lama, atau simpan dengan Nama baru."
     + "\n" +
     ""
     + "\n" +
@@ -640,13 +640,7 @@ public class AboutActivity extends Activity {
     + "\n" +
     TeksUI.t("Pengaturan")
     + "\n" +
-    "Untuk mengatur aplikasi: buka menu Opsi di layar utama lalu tekan Pengaturan. Di dalamnya terdapat 12 kategori: Pengaturan GitHub (keamanan, tanda tangan pribadi, history build, dan token GitHub), Pengaturan Bangun APK Perangkat (simpan kata sandi keystore dan history build di perangkat), Tema (warna aplikasi), Tanda Tangan (buat keystore untuk tanda tangan pribadi dan centang anti tamper aplikasi hasil build), Folder Proyek (lokasi folder proyek), Bahasa dan Suara (bahasa antarmuka dan kecepatan suara Mode Suara), Ukuran Teks dan Tampilan (ukuran font editor), Build (SDK target bawaan dan pisah arsitektur bawaan untuk layar Buat Proyek), Notifikasi (bunyi saat build selesai), Cadangan Otomatis (jadwal cadangan proyek), Profil Pengembang (nama, nomor WhatsApp, dan rekening yang tampil di layar Donasi), serta Privasi dan Data (reset pengaturan dan hapus data aplikasi). Setiap kategori memiliki tombol Kembali ke Sebelumnya untuk kembali ke menu kategori. Pengaturan yang baru disimpan saja (belum diterapkan) ditulis keterangannya di layar dengan jujur."
-    + "\n" +
-    ""
-    + "\n" +
-    TeksUI.t("Donasi ke Pengembang")
-    + "\n" +
-    "Untuk berdonasi atau menyapa pengembang: tekan tombol Donasi ke Pengembang di layar utama, di samping tombol Tentang Alat. Di layar donasi terdapat tombol Salin Rekening BRI — tekan untuk menyalin nomor rekening pengembang, lalu tempel di aplikasi bank Anda. Terdapat juga bagian Sapa Pengembang di WhatsApp: isi nama dan kota asal, lalu tekan Kirim di WhatsApp — WhatsApp terbuka dengan pesan sapaan sudah terisi otomatis, tinggal tekan Kirim di WhatsApp lalu kembali ke aplikasi. WhatsApp tidak mengizinkan aplikasi lain mengirim pesan secara otomatis, sehingga pengiriman tetap dilakukan sendiri di WhatsApp."
+    "Untuk mengatur aplikasi: buka menu Opsi di layar utama lalu tekan Pengaturan. Di dalamnya terdapat 11 kategori: Pengaturan GitHub (keamanan, tanda tangan pribadi, history build, dan token GitHub), Pengaturan Bangun APK Perangkat (simpan kata sandi keystore dan history build di perangkat), Tema (warna aplikasi), Tanda Tangan (buat keystore untuk tanda tangan pribadi dan centang anti tamper aplikasi hasil build), Folder Proyek (lokasi folder proyek), Bahasa dan Suara (bahasa antarmuka dan kecepatan suara Mode Suara), Ukuran Teks dan Tampilan (ukuran font editor), Build (SDK target bawaan dan pisah arsitektur bawaan untuk layar Buat Proyek), Notifikasi (bunyi saat build selesai), Cadangan Otomatis (jadwal cadangan proyek), serta Privasi dan Data (reset pengaturan dan hapus data aplikasi). Setiap kategori memiliki tombol Kembali ke Sebelumnya untuk kembali ke menu kategori. Pengaturan yang baru disimpan saja (belum diterapkan) ditulis keterangannya di layar dengan jujur."
     + "\n" +
     ""
     + "\n" +
@@ -658,13 +652,13 @@ public class AboutActivity extends Activity {
     + "\n" +
     TeksUI.t("Analitik & Kualitas")
     + "\n" +
-    "Untuk melihat ringkasan penggunaan aplikasi dan laporan crash: tekan tombol Analitik & Kualitas di layar utama, di samping tombol Donasi ke Pengembang. Layar ini menampilkan berapa kali aplikasi dibuka, layar yang paling sering dibuka, jumlah crash, dan daftar crash terakhir beserta saran perbaikan singkat. Data ini hanya tersimpan di HP Anda dan tidak dikirim ke mana pun. Terdapat tombol Hapus Data Analitik dengan dialog konfirmasi untuk menghapus semua data tersebut. Layar terakhir hanya tercatat untuk layar utama dan layar ini."
+    "Untuk melihat ringkasan penggunaan aplikasi dan laporan crash: tekan tombol Analitik & Kualitas di layar utama. Layar ini menampilkan berapa kali aplikasi dibuka, layar yang paling sering dibuka, jumlah crash, dan daftar crash terakhir beserta saran perbaikan singkat. Data ini hanya tersimpan di HP Anda dan tidak dikirim ke mana pun. Terdapat tombol Hapus Data Analitik dengan dialog konfirmasi untuk menghapus semua data tersebut. Layar terakhir hanya tercatat untuk layar utama dan layar ini."
     + "\n" +
     ""
     + "\n" +
     "Penutup"
     + "\n" +
-    "Terima kasih sudah memakai Create Aplikasi. Semoga alat ini membantu Anda dan siapa saja yang ingin belajar membuat aplikasi Android dari ponsel. Apabila ada kendala, perbaiki langkah demi langkah dari panduan ini, dan jangan ragu untuk mencoba lagi."
+    "Terima kasih sudah memakai Kautsar Builder. Semoga alat ini membantu Anda dan siapa saja yang ingin belajar membuat aplikasi Android dari ponsel. Apabila ada kendala, perbaiki langkah demi langkah dari panduan ini, dan jangan ragu untuk mencoba lagi."
     + "\n" +
     ""
     + "\n" +
@@ -762,7 +756,7 @@ public class AboutActivity extends Activity {
         super.onResume();
         // Ganti bahasa langsung tanpa restart (Fitur 11).
         if (SegarBahasa.periksa(this)) return;
-        // Sama seperti onResume() di Lua: lanjutkan pemasangan APK yang
+        // Sama seperti onResume(): lanjutkan pemasangan APK yang
         // tertunda izinnya bila pengguna baru kembali dari Pengaturan.
         PasangHelper.lanjutkanPasangTertunda(this);
     }

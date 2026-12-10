@@ -17,7 +17,7 @@ import java.util.List;
  * kosong bawaan. Template diterapkan SETELAH proyek dibuat (BuatProyek),
  * dengan menimpa berkas utama proyek dengan kode awal template:
  * MainActivity.java untuk Java, MainActivity.kt untuk Kotlin/Compose,
- * dan index.html untuk HTML/Situs Web. (Lua sudah dihapus dari IDE.)
+ * dan index.html untuk HTML/Situs Web.
  *
  * Isi template disimpan sebagai konstanta String[] di bawah (dihasilkan dari
  * berkas sumber polos di template-sumber/ lewat gen-template-proyek.py —
@@ -98,9 +98,8 @@ public class TemplateProyek {
         "import android.widget.LinearLayout;",
         "import android.widget.TextView;",
         "",
-        "// Kalkulator — template siap pakai dari Create Aplikasi (Tahap 3C).",
+        "// Kalkulator — template siap pakai dari Kautsar Builder (Tahap 3C).",
         "// Dua angka + empat tombol operasi (tambah, kurang, kali, bagi).",
-        "// Dulu proyek Lua; kini proyek Java (Lua dihapus dari IDE).",
         "public class MainActivity extends Activity {",
         "    private EditText angka1;",
         "    private EditText angka2;",
@@ -204,7 +203,7 @@ public class TemplateProyek {
         "import java.io.InputStreamReader;",
         "import java.io.OutputStreamWriter;",
         "",
-        "// Catatan — template siap pakai dari Create Aplikasi (Tahap 3C).",
+        "// Catatan — template siap pakai dari Kautsar Builder (Tahap 3C).",
         "// Ketik catatan, tekan Simpan untuk menyimpan ke berkas di dalam aplikasi,",
         "// tekan Muat untuk membacanya lagi. Catatan tersimpan walaupun aplikasi",
         "// ditutup lalu dibuka lagi.",
@@ -321,7 +320,7 @@ public class TemplateProyek {
         "import android.widget.Toast",
         "import java.util.LinkedHashSet",
         "",
-        "// Daftar Tugas — template siap pakai dari Create Aplikasi (Tahap 3C).",
+        "// Daftar Tugas — template siap pakai dari Kautsar Builder (Tahap 3C).",
         "// Ketik tugas, tekan Tambah. Ketuk tugas di daftar untuk menghapusnya.",
         "// Daftar tersimpan di SharedPreferences, jadi tetap ada setelah aplikasi",
         "// ditutup lalu dibuka lagi.",
@@ -516,7 +515,7 @@ public class TemplateProyek {
         "<main>",
         "  <section>",
         "    <h2>Beranda</h2>",
-        "    <p>Ini adalah situs profil sederhana yang dibuat dengan Create Aplikasi. Ubah teks di berkas index.html, tentang.html, dan kontak.html sesuai kebutuhan Anda.</p>",
+        "    <p>Ini adalah situs profil sederhana yang dibuat dengan Kautsar Builder. Ubah teks di berkas index.html, tentang.html, dan kontak.html sesuai kebutuhan Anda.</p>",
         "  </section>",
         "  <section>",
         "    <h2>Tentang saya</h2>",
@@ -555,7 +554,7 @@ public class TemplateProyek {
         "import androidx.compose.ui.unit.dp",
         "import androidx.compose.ui.unit.sp",
         "",
-        "// Penghitung — template siap pakai dari Create Aplikasi (Tahap 3C).",
+        "// Penghitung — template siap pakai dari Kautsar Builder (Tahap 3C).",
         "// Tombol tambah dan kurang mengubah angka di layar, tombol Nol",
         "// mengembalikannya ke 0. Antarmuka dibuat dengan Jetpack Compose.",
         "class MainActivity : ComponentActivity() {",
@@ -731,8 +730,8 @@ public class TemplateProyek {
      * Membungkus badan onCreate template Java/Kotlin/Compose.
      * Tanpa lisensi: penanda dihapus, isi dibiarkan apa adanya.
      * Dengan lisensi: badan onCreate dibungkus tampilkanUtama() dan gerbang
-     * Lisensi dipasang di onCreate — sama persis seperti template di
-     * main.lua (Java memakai Runnable, Kotlin/Compose memakai lambda).
+     * Lisensi dipasang di onCreate — sama persis seperti template
+     * (Java memakai Runnable, Kotlin/Compose memakai lambda).
      */
     private static String bungkusBadan(String isi, String bahasa, boolean lisensi)
             throws Exception {

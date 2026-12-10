@@ -43,7 +43,7 @@ import java.util.List;
  * (c) menu proyek di ProjectsActivity ("Ganti Ikon") membuka activity ini
  * dengan EXTRA_DIR = folder proyek yang dipilih.
  *
- * 100% Java murni — main.lua TIDAK diubah. Mesin Lua TIDAK disentuh.
+ * 100% Java murni.
  * UI programatik (tanpa layout XML), mengikuti pola Activity Java lain
  * (JavaHomeActivity / CreateProjectActivity): judul diumumkan ke
  * aksesibilitas, tombol lebar penuh, Back kembali ke layar sebelumnya.
@@ -340,7 +340,7 @@ public class IconMakerActivity extends Activity {
     }
 
     /** Daftar nama proyek (folder di Download/project yang berisi init.lua),
-     *  murni Java — sama kriterianya dengan daftarProyek() di main.lua. */
+     *  murni Java — sama kriterianya dengan daftarProyek(). */
     private List<String> daftarNamaProyek() {
         List<String> hasil = new ArrayList<String>();
         try {

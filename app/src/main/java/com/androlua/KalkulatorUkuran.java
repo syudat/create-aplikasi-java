@@ -16,8 +16,7 @@ import java.util.List;
  * menjumlahkan ukuran berkas per kategori memakai MODEL PERKIRAAN
  * yang dinyatakan terbuka di bawah (bukan ukuran pasti):
  * - Kode Java/Kotlin: 12 byte DEX per baris kode + 300 byte per berkas
- *   (overhead kelas). Kode Lua: 1,0x ukuran sumber (bytecode hasil
- *   kompilasi kira-kira sebesar sumbernya).
+ *   (overhead kelas).
  * - Resource (res/): 0,6x ukuran (aapt2 memadatkan XML/gambar).
  * - Aset (assets/): 0,9x ukuran (sebagian besar disimpan apa adanya).
  * - Library native (.so) dan .jar: 1,0x ukuran (tidak dikompres).
@@ -99,10 +98,6 @@ public class KalkulatorUkuran {
                 barisKode += baris;
                 berkasKode++;
                 dex += (long) baris * 12 + 300;
-            } else if (namaKecil.endsWith(".lua")) {
-                dex += ukuran; // bytecode kira-kira sebesar sumber
-                barisKode += hitungBaris(f);
-                berkasKode++;
             } else if (jalan.contains("/res/")) {
                 res += (long) (ukuran * 0.6);
                 ukuranResAsli += ukuran;
@@ -122,7 +117,7 @@ public class KalkulatorUkuran {
         List<Rincian> rincian = new ArrayList<Rincian>();
         rincian.add(new Rincian(TeksUI.t("Kode (DEX)"), dex,
                 berkasKode + TeksUI.t(" berkas kode, ") + barisKode + " baris "
-                        + "(12 byte/baris + 300 byte/berkas; Lua 1,0x sumber)"));
+                        + "(12 byte/baris + 300 byte/berkas)"));
         rincian.add(new Rincian("Resource", res,
                 "0,6x ukuran res/ (aapt2 memadatkan XML/gambar)"));
         rincian.add(new Rincian("Aset", aset,
@@ -199,7 +194,7 @@ public class KalkulatorUkuran {
                 sb.append("suara besar — potong durasi atau turunkan kualitas (bitrate).\n");
             } else if (namaKecil.endsWith(".so") || namaKecil.endsWith(".jar")) {
                 sb.append("library besar — hapus ABI yang tidak dipakai (mis. hanya arm64-v8a).\n");
-            } else if (namaKecil.endsWith(".lua") || namaKecil.endsWith(".java")
+            } else if (namaKecil.endsWith(".java")
                     || namaKecil.endsWith(".kt")) {
                 sb.append("kode besar — pecah ke beberapa berkas atau hapus kode tak terpakai.\n");
             } else {

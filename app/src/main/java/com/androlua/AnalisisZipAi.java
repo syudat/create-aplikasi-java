@@ -63,7 +63,7 @@ public class AnalisisZipAi {
      */
     private static final String[] EKSTENSI_TEKS = {
         ".java", ".kt", ".kts", ".xml", ".gradle", ".properties",
-        ".lua", ".txt", ".md", ".json", ".html", ".htm", ".css", ".js"};
+        ".txt", ".md", ".json", ".html", ".htm", ".css", ".js"};
 
     /** Satu berkas teks dari ZIP (jalur persis seperti entri ZIP). */
     public static class BerkasTeks {

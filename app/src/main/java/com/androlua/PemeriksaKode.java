@@ -14,12 +14,11 @@ import java.util.regex.Pattern;
  *
  * Menganalisis kode proyek secara lokal (tanpa internet, tanpa model
  * AI sungguhan — pemeriksa berbasis pola, dan itu ditulis jujur di
- * layar). Tujuh pemeriksaan:
- * (1) variabel lokal tak terpakai (Lua), (2) fungsi/metode kosong,
- * (3) perulangan tanpa henti (while true tanpa break),
- * (4) teks hardcoded di setText (sebaiknya pakai strings.xml),
- * (5) izin/API berbahaya yang dipakai, (6) penanda TODO/FIXME/XXX,
- * (7) eksekusi dinamis/perintah shell (os.execute, Runtime.exec,
+ * layar). Enam pemeriksaan:
+ * (1) fungsi/metode kosong, (2) perulangan tanpa henti (while true tanpa break),
+ * (3) teks hardcoded di setText (sebaiknya pakai strings.xml),
+ * (4) izin/API berbahaya yang dipakai, (5) penanda TODO/FIXME/XXX,
+ * (6) eksekusi dinamis/perintah shell (os.execute, Runtime.exec,
  * loadstring).
  *
  * Setiap temuan berisi berkas + nomor baris + jenis + pesan + saran
@@ -85,7 +84,7 @@ public class PemeriksaKode {
     };
 
     /**
-     * Memeriksa semua berkas kode (.lua/.java/.kt) di proyek (lewati
+     * Memeriksa semua berkas kode (.java/.kt) di proyek (lewati
      * folder bin/ dan .git). Mengembalikan daftar temuan (bisa kosong
      * bila kode bersih).
      */
@@ -129,43 +128,14 @@ public class PemeriksaKode {
         String isi = bacaBerkas(f);
         if (isi == null) return;
         String rel = namaRelatif(akar, f);
-        boolean lua = f.getName().endsWith(".lua");
         String[] baris = isi.split("\n", -1);
-
-        // (1) Variabel lokal tak terpakai (Lua saja).
-        if (lua) {
-            Pattern pLocal = Pattern.compile("^\\s*local\\s+([A-Za-z_][A-Za-z0-9_]*)");
-            for (int i = 0; i < baris.length; i++) {
-                Matcher m = pLocal.matcher(baris[i]);
-                if (!m.find()) continue;
-                String nama = m.group(1);
-                if ("true".equals(nama) || "false".equals(nama) || "nil".equals(nama)) continue;
-                // "local function Nama()" adalah definisi fungsi, bukan
-                // variabel — ditangani pemeriksaan fungsi kosong, bukan di sini.
-                if ("function".equals(nama)) continue;
-                int hitung = 0;
-                Pattern pNama = Pattern.compile("\\b" + Pattern.quote(nama) + "\\b");
-                for (int j = 0; j < baris.length; j++) {
-                    Matcher mm = pNama.matcher(baris[j]);
-                    while (mm.find()) hitung++;
-                }
-                if (hitung <= 1) {
-                    hasil.add(new Masalah(rel, i + 1, NAMA_JENIS[0],
-                            "Variabel lokal \"" + nama + TeksUI.t("\" dideklarasikan tapi tidak dipakai."),
-                            TeksUI.t("Hapus deklarasinya bila memang tidak dibutuhkan.")));
-                }
-            }
-        }
-
-        // (2) Fungsi/metode kosong.
+        // (1) Fungsi/metode kosong.
         for (int i = 0; i < baris.length; i++) {
             String t = baris[i].trim();
-            boolean fungsiLua = lua && (t.startsWith("function ") || t.startsWith("local function ")
-                    || t.matches(".*=\\s*function\\s*\\(.*"));
-            boolean metodeJava = !lua && Pattern.compile(
+            boolean metodeJava = Pattern.compile(
                     ".*\\b(public|private|protected|void|int|String|boolean|fun)\\b.*"
                     + "\\(.*\\)\\s*\\{\\s*$").matcher(t).matches();
-            if (!fungsiLua && !metodeJava) continue;
+            if (!metodeJava) continue;
             int j = i + 1;
             while (j < baris.length) {
                 String u = baris[j].trim();
@@ -174,7 +144,7 @@ public class PemeriksaKode {
             }
             if (j < baris.length) {
                 String u = baris[j].trim();
-                if ("end".equals(u) || "}".equals(u)) {
+                if ("}".equals(u)) {
                     hasil.add(new Masalah(rel, i + 1, NAMA_JENIS[1],
                             TeksUI.t("Fungsi/metode kosong (tidak ada isi)."),
                             TeksUI.t("Isi fungsinya, atau hapus bila memang tidak dibutuhkan.")));
@@ -182,11 +152,10 @@ public class PemeriksaKode {
             }
         }
 
-        // (3) Perulangan tanpa henti: while true tanpa break di sisa berkas.
+        // (2) Perulangan tanpa henti: while true tanpa break di sisa berkas.
         for (int i = 0; i < baris.length; i++) {
             String t = baris[i].trim();
-            boolean loop = (lua && t.contains("while true do"))
-                    || (!lua && t.contains("while (true)"));
+            boolean loop = t.contains("while (true)");
             if (!loop) continue;
             boolean adaBreak = false;
             for (int j = i + 1; j < baris.length; j++) {
@@ -199,16 +168,16 @@ public class PemeriksaKode {
             }
         }
 
-        // (4)-(7) Pemeriksaan per baris.
+        // (3)-(6) Pemeriksaan per baris.
         for (int i = 0; i < baris.length; i++) {
             String t = baris[i];
-            // (4) Teks hardcoded di setText("...").
+            // (3) Teks hardcoded di setText("...").
             if (t.contains("setText(\"")) {
                 hasil.add(new Masalah(rel, i + 1, NAMA_JENIS[3],
                         TeksUI.t("Teks ditulis langsung di setText(\"...\")."),
                         "Pindahkan ke strings.xml (proyek Java) atau tabel terjemahan, supaya bisa diterjemahkan."));
             }
-            // (5) Izin/API berbahaya.
+            // (4) Izin/API berbahaya.
             for (int k = 0; k < API_BERBAHAYA.length; k++) {
                 if (t.contains(API_BERBAHAYA[k][0])) {
                     hasil.add(new Masalah(rel, i + 1, NAMA_JENIS[4],
@@ -218,13 +187,13 @@ public class PemeriksaKode {
                     break;
                 }
             }
-            // (6) Penanda TODO/FIXME/XXX.
+            // (5) Penanda TODO/FIXME/XXX.
             if (t.contains("TODO") || t.contains("FIXME") || t.contains("XXX")) {
                 hasil.add(new Masalah(rel, i + 1, NAMA_JENIS[5],
                         "Ada penanda TODO/FIXME/XXX — pekerjaan yang belum selesai.",
                         TeksUI.t("Selesaikan dulu sebelum membagikan aplikasi.")));
             }
-            // (7) Eksekusi dinamis/perintah shell.
+            // (6) Eksekusi dinamis/perintah shell.
             for (int k = 0; k < POLA_SHELL.length; k++) {
                 if (t.contains(POLA_SHELL[k])) {
                     hasil.add(new Masalah(rel, i + 1, NAMA_JENIS[6],
@@ -247,7 +216,7 @@ public class PemeriksaKode {
                 kumpulKode(f, keluar);
             } else {
                 String n = f.getName();
-                if (n.endsWith(".lua") || n.endsWith(".java") || n.endsWith(".kt")) {
+                if (n.endsWith(".java") || n.endsWith(".kt")) {
                     keluar.add(f);
                 }
             }

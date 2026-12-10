@@ -865,12 +865,12 @@ public class PabrikAAB {
             folder.mkdirs();
             String sandi = sandiAcak();
             byte[] p12 = Penandatangan.buatP12("bawaan", sandi,
-                    "Create Aplikasi", "", "", "", "", "", 25);
+                    "Kautsar Builder", "", "", "", "", "", 25);
             tulisBerkas(new File(folder, "kunci.p12"), p12);
             tulisBerkas(new File(folder, "sandi.txt"), sandi.getBytes("UTF-8"));
             tulisBerkas(new File(folder, "info.txt"),
                     ("Tanda tangan bawaan khusus proyek ini.\n"
-                            + "Dibuat otomatis oleh Create Aplikasi supaya tanda tangan "
+                            + "Dibuat otomatis oleh Kautsar Builder supaya tanda tangan "
                             + "bawaan proyek ini berbeda dari proyek lain.\n"
                             + "Jangan hapus folder ini: tanpa kunci ini, APK baru "
                             + "tidak bisa menimpa APK lama proyek yang sama.\n").getBytes("UTF-8"));

@@ -22,7 +22,7 @@ import java.util.List;
  *
  * Pilih proyek, lalu tambahkan kode berbagi sungguhan ke aplikasi hasil
  * untuk 3 platform (WhatsApp, Facebook, Telegram). Kode disisipkan ke
- * berkas utama proyek (main.lua / MainActivity.java / MainActivity.kt /
+ * berkas utama proyek (MainActivity.java / MainActivity.kt /
  * index.html) dan bisa langsung dipakai saat aplikasi dijalankan.
  * Tombol "Uji Berbagi" membuka chooser berbagi dari IDE dengan teks
  * contoh, supaya pengguna bisa merasakan alurnya sebelum membangun.

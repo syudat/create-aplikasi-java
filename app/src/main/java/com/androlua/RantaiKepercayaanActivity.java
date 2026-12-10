@@ -202,7 +202,7 @@ public class RantaiKepercayaanActivity extends Activity {
             }
             String sandiBaru = sandiAcak();
             byte[] p12Baru = Penandatangan.buatP12("bawaan", sandiBaru,
-                    TeksUI.t("Create Aplikasi"), "", "", "", "", "", 25);
+                    TeksUI.t("Kautsar Builder"), "", "", "", "", "", 25);
             RantaiKepercayaan.KunciMasuk baru =
                     RantaiKepercayaan.muatKunciP12(p12Baru, sandiBaru);
             if (baru == null) {

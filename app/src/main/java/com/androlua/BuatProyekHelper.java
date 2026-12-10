@@ -12,10 +12,8 @@ import java.util.Locale;
  * tipe, skrip kosong, tanpa pisah arsitektur, tanpa tanda tangan,
  * hanya izin INTERNET, tanpa lisensi).
  *
- * Ronde 3: jembatan Lua buatProyek dihapus bersama mesin Lua; pembuatan
- * proyek kini murni Java lewat BuatProyek.buat. Tipe "lua" dari pemanggil
- * lama dipetakan ke "java" (keputusan pengguna 2026-11-17: fitur pembuat
- * proyek Lua diubah jadi membuat proyek Java).
+ * Pembuatan proyek murni Java lewat BuatProyek.buat. Tipe "lua" dari pemanggil
+ * lama dipetakan ke "java".
  *
  * Metode paketDariNama() dan namaUnik() murni Java supaya bisa diuji
  * ulang di JRE; buat() memakai API Android (Activity + Toast).
@@ -72,12 +70,11 @@ public class BuatProyekHelper {
      * Membuat proyek lewat BuatProyek Java murni, lalu menerapkan template
      * bila templateId bukan null/"kosong". Mengembalikan folder proyek
      * (jalur absolut) bila berhasil, null bila gagal (pesan galat sudah
-     * ditampilkan lewat toast). Tipe "lua" dipetakan ke "java" (Lua dihapus).
+     * ditampilkan lewat toast). Tipe "lua" dipetakan ke "java".
      */
     public static String buat(Activity ctx, String nama, String tipe, String templateId) {
         String namaUnik = namaUnik(new File(root()), nama);
         String paket = paketDariNama(namaUnik);
-        // Ronde 3: Lua dihapus — proyek Lua lama diubah jadi proyek Java.
         if ("lua".equals(tipe)) tipe = "java";
         TemplateDasar.Param param = new TemplateDasar.Param();
         param.name = namaUnik;

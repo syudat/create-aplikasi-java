@@ -366,7 +366,7 @@ public class AutopsiCrash {
      * Kode sumber penangkap crash (PenangkapCrashApp, subclass
      * Application) untuk paket tertentu. Mandiri: hanya memakai API
      * Android + java.*. Saat aplikasi hasil build crash, handler ini
-     * menulis log berformat sama seperti CrashHandler Create Aplikasi
+     * menulis log berformat sama seperti CrashHandler Kautsar Builder
      * (baris pertama "ID Crash: CR-...") ke folder crash di
      * penyimpanan eksternal aplikasi DAN mencoba salinan ke folder
      * Download publik — lalu meneruskan ke handler bawaan supaya
@@ -391,7 +391,7 @@ public class AutopsiCrash {
         b.append("import java.util.Date;\n");
         b.append("import java.util.Locale;\n");
         b.append("import java.util.Random;\n\n");
-        b.append("/** Penangkap crash yang disuntikkan Create Aplikasi ke proyek.\n");
+        b.append("/** Penangkap crash yang disuntikkan Kautsar Builder ke proyek.\n");
         b.append(" * Menulis log crash aplikasi hasil build (format ID Crash CR-...)\n");
         b.append(" * supaya Autopsi Crash di IDE bisa membaca dan menambalnya.\n");
         b.append(" * Dibangkitkan oleh AutopsiCrash.suntikkanPenangkap; jangan diubah\n");

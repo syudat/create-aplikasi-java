@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
@@ -20,13 +21,12 @@ import android.widget.Toast;
 import java.io.File;
 
 /**
- * Layar home Create Aplikasi dalam Java murni (Tahap 2A fondasi port Java).
+ * Layar home Kautsar Builder dalam Java murni (Tahap 2A fondasi port Java).
  *
  * Activity ini adalah LAUNCHER aplikasi. Back di home keluar dari aplikasi
- * (finishAffinity). Ronde 3: mesin Lua + Welcome dihapus — tidak ada lagi
- * boot aset Lua atau host jembatan Lua; semua fitur di bawah ini Java murni.
+ * (finishAffinity). Semua fitur di bawah ini Java murni.
  *
- * Menampilkan persis seperti showHome() di main.lua: judul aplikasi,
+ * Menampilkan persis seperti showHome(): judul aplikasi,
  * pemberitahuan izin di atas bila belum ada akses penyimpanan (dengan tombol
  * "Berikan Izin Penyimpanan"), lalu tombol Buat Project, Kelola Project,
  * Buat Keystore, Pembuat Ikon (Tahap 3A), Mode Suara,
@@ -66,19 +66,18 @@ import java.io.File;
  * tombol Kalkulator Ukuran APK membuka UkuranApkActivity (Java murni, Tahap 3I),
  * tombol Pembuat Video Demo membuka VideoDemoActivity (Java murni, Tahap 3I).
  *
- * Menu opsi (Tahap 2E, sama seperti onCreateOptionsMenu di main.lua untuk
+ * Menu opsi (Tahap 2E, sama seperti onCreateOptionsMenu untuk
  * layar home/projects): Buat proyek, Muat ulang, Pengaturan GitHub, Izin
  * penyimpanan, Izin pasang APK, Tentang. Pengaturan GitHub memakai dialog
- * GithubSettings (Java murni, berkas token yang sama dengan Lua);
+ * GithubSettings (Java murni, berkas token yang sama);
  * Izin pasang APK memakai PasangHelper (Java murni).
  *
- * Izin penyimpanan diimplementasi murni di Java (tanpa Lua), mengikuti
- * hasAccess() / pesanIzinPenyimpanan() / requestAccess() di main.lua.
- * Ronde 3: mesin Lua DIHAPUS — libluajava.so dan runtime Lua tidak ada lagi;
- * proyek Lua lama dibuka lewat aplikasi Create Aplikasi Lua Manager.
+ * Izin penyimpanan diimplementasi murni di Java, mengikuti
+ * hasAccess() / pesanIzinPenyimpanan() / requestAccess().
+ * Proyek Lua lama disembunyikan dari daftar.
  */
 public class JavaHomeActivity extends Activity {
-    private static final String APP_NAME = "Create Aplikasi by Al Kautsar";
+    private static final String APP_NAME = "Kautsar Builder";
     private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
             + "/Download/project";
     private static final int MINTA_IZIN = 1;
@@ -525,14 +524,7 @@ public class JavaHomeActivity extends Activity {
                 bukaTentang();
             }
         });
-        // Batch pasca-v2: Donasi ke Pengembang, di samping Tentang Alat.
-        button(r, t("Donasi ke Pengembang"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaDonasi();
-            }
-        });
-        // Analitik + App Quality Insights: di samping Donasi ke Pengembang.
+        // Analitik + App Quality Insights.
         button(r, t("Analitik & Kualitas"), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -546,6 +538,21 @@ public class JavaHomeActivity extends Activity {
         AnalitikActivity.catatLayar(this, t("Layar Utama"));
         // Log crash: tampilkan log pembukaan sebelumnya yang berakhir crash.
         tampilkanLogCrashTerakhir();
+        try {
+            com.androlua.update.PembantuPembaruan.periksaDanTampilkan(this);
+        } catch (Throwable ignored) {
+        }
+        tampilkanToastDeveloperSekali();
+    }
+
+    private void tampilkanToastDeveloperSekali() {
+        try {
+            SharedPreferences pref = getSharedPreferences(PengaturanActivity.NAMA_PREF, MODE_PRIVATE);
+            if (pref.getBoolean("toast_developer_ditampilkan", false)) return;
+            pref.edit().putBoolean("toast_developer_ditampilkan", true).apply();
+            Toast.makeText(this, "developer by Al Kautsar", Toast.LENGTH_LONG).show();
+        } catch (Throwable ignored) {
+        }
     }
 
     @Override
@@ -564,14 +571,11 @@ public class JavaHomeActivity extends Activity {
             return;
         }
         // Pengguna mungkin baru memberi izin di Pengaturan lalu kembali ke sini:
-        // perbarui pemberitahuan seperti onResume() di Lua yang memanggil ulang
-        // showHome() saat screen == "home".
+        // perbarui pemberitahuan.
         perbaruiIzin();
-        // Sama seperti onResume() di Lua: lanjutkan pemasangan APK yang
+        // Sama seperti onResume(): lanjutkan pemasangan APK yang
         // tertunda izinnya bila pengguna baru kembali dari Pengaturan.
         PasangHelper.lanjutkanPasangTertunda(this);
-        // Ronde 3: tidak ada lagi boot Welcome / mesin Lua — home ini
-        // adalah launcher Java murni.
     }
 
     @Override
@@ -1248,7 +1252,7 @@ public class JavaHomeActivity extends Activity {
 
     // Tahap 2B: layar Buat Proyek sudah Java murni (CreateProjectActivity).
     // Tidak finish() supaya tombol Back dari sana kembali ke home ini,
-    // seperti onKeyDown di Lua (layar create -> home).
+    // seperti onKeyDown (layar create -> home).
     private void bukaBuatProyek() {
         try {
             startActivity(new Intent(this, CreateProjectActivity.class));
@@ -1260,7 +1264,7 @@ public class JavaHomeActivity extends Activity {
 
     // Tahap 2C: layar Kelola Project sudah Java murni (ProjectsActivity).
     // Tidak finish() supaya tombol Back dari sana kembali ke home ini,
-    // seperti onKeyDown di Lua (layar projects -> home).
+    // seperti onKeyDown (layar projects -> home).
     private void bukaKelolaProyek() {
         try {
             startActivity(new Intent(this, ProjectsActivity.class));
@@ -1273,7 +1277,7 @@ public class JavaHomeActivity extends Activity {
     // Ronde 3: Ekstensi JAWS dihapus (keputusan pengguna 2026-11-17 00:03).
     // Tahap 2E: layar Buat Keystore sudah Java murni (KeystoreActivity).
     // Tidak finish() supaya tombol Back dari sana kembali ke home ini,
-    // seperti onKeyDown di Lua (layar keystore -> home).
+    // seperti onKeyDown (layar keystore -> home).
     private void bukaKeystore() {
         try {
             startActivity(new Intent(this, KeystoreActivity.class));
@@ -1294,21 +1298,12 @@ public class JavaHomeActivity extends Activity {
         }
     }
 
-    // Batch pasca-v2: Pengaturan + Donasi ke Pengembang.
+    // Batch pasca-v2: Pengaturan.
     private void bukaPengaturan() {
         try {
             startActivity(new Intent(this, PengaturanActivity.class));
         } catch (Throwable t) {
             Toast.makeText(this, t("Gagal membuka Pengaturan: ") + t.getMessage(),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    private void bukaDonasi() {
-        try {
-            startActivity(new Intent(this, DonasiActivity.class));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal membuka Donasi: ") + t.getMessage(),
                     Toast.LENGTH_SHORT).show();
         }
     }
@@ -1532,9 +1527,7 @@ public class JavaHomeActivity extends Activity {
         }
     }
 
-    // Ronde 3: metode tampilkanLayar() dihapus — tombol home membuka
-    // Activity Java murni; jembatan Lua tampilkanLayar() di main.lua
-    // ikut dihapus bersama mesin Lua.
+    // Metode tampilkanLayar() dihapus — tombol home membuka Activity Java murni.
     private void announce(String text) {
         try {
             getWindow().getDecorView().announceForAccessibility(text);

@@ -110,13 +110,13 @@ public class BangunKotlin {
         } catch (IOException e) {
             // FileNotFoundException dari AssetManager hanya berisi nama aset,
             // sehingga pengguna tidak tahu maksudnya; jelaskan langsung.
-            throw new IOException(TeksUI.t("Compiler Kotlin tidak ditemukan di aplikasi (alat/kotlin-compiler-dex.jar hilang). Coba pasang ulang aplikasi Create Aplikasi."), e);
+            throw new IOException(TeksUI.t("Compiler Kotlin tidak ditemukan di aplikasi (alat/kotlin-compiler-dex.jar hilang). Coba pasang ulang aplikasi Kautsar Builder."), e);
         }
         // Berkas compiler seharusnya ~56 MB; bila jauh lebih kecil, hasil
         // ekstraknya terpotong/rusak dan DexClassLoader akan gagal samar.
         if (kotlinDexJar.length() < 10L * 1024 * 1024)
             throw new IOException(TeksUI.t("Compiler Kotlin rusak (alat/kotlin-compiler-dex.jar hanya ")
-                    + kotlinDexJar.length() + TeksUI.t(" bita, seharusnya sekitar 56 MB). Coba pasang ulang aplikasi Create Aplikasi."));
+                    + kotlinDexJar.length() + TeksUI.t(" bita, seharusnya sekitar 56 MB). Coba pasang ulang aplikasi Kautsar Builder."));
         File stdlibJar = ekstrakAset("alat/kotlin-stdlib-1.9.24.jar", new File(cache, "kotlin-stdlib-1.9.24.jar"));
         File scriptJar = ekstrakAset("alat/kotlin-script-runtime-1.9.24.jar", new File(cache, "kotlin-script-runtime-1.9.24.jar"));
         File ecjJar = ekstrakAset("alat/ecj-dex.jar", new File(cache, "ecj-dex.jar"));
@@ -131,7 +131,7 @@ public class BangunKotlin {
             // melempar IOException berbahasa Inggris yang samar bagi pengguna.
             kotlinCl = buatDexClassLoader(kotlinDexJar.getPath(), odex, induk);
         } catch (Exception e) {
-            throw new IOException(TeksUI.t("Compiler Kotlin rusak/tidak bisa dimuat (kotlin-compiler-dex.jar mungkin rusak). Coba pasang ulang aplikasi Create Aplikasi."), e);
+            throw new IOException(TeksUI.t("Compiler Kotlin rusak/tidak bisa dimuat (kotlin-compiler-dex.jar mungkin rusak). Coba pasang ulang aplikasi Kautsar Builder."), e);
         }
         Object eclCl = buatDexClassLoader(ecjJar.getPath() + File.pathSeparator + stubJar.getPath(), odex, induk);
         Object r8Cl = buatDexClassLoader(r8Jar, odex, induk);
@@ -282,7 +282,7 @@ public class BangunKotlin {
         try {
             cCompiler = loadClass(kotlinCl, "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler");
         } catch (Exception e) {
-            throw new IOException(TeksUI.t("Compiler Kotlin rusak (kelas K2JVMCompiler tidak ditemukan di kotlin-compiler-dex.jar). Coba pasang ulang aplikasi Create Aplikasi."), e);
+            throw new IOException(TeksUI.t("Compiler Kotlin rusak (kelas K2JVMCompiler tidak ditemukan di kotlin-compiler-dex.jar). Coba pasang ulang aplikasi Kautsar Builder."), e);
         }
         Object compiler = cCompiler.getDeclaredConstructor().newInstance();
 
@@ -310,8 +310,8 @@ public class BangunKotlin {
         try {
             threadIni.setContextClassLoader((ClassLoader) kotlinCl);
             System.setErr(errBaru);
-            Method mExec = cCompiler.getMethod("exec", String[].class);
-            exitCode = mExec.invoke(compiler, (Object) args.toArray(new String[0]));
+            Method mExec = cCompiler.getMethod("exec", PrintStream.class, String[].class);
+            exitCode = mExec.invoke(compiler, errBaru, (Object) args.toArray(new String[0]));
         } catch (java.lang.reflect.InvocationTargetException ite) {
             Throwable penyebab = ite.getCause();
             if (penyebab != null) {

@@ -266,7 +266,7 @@ public class TerminalService extends Service {
             NotificationChannel ch = new NotificationChannel(
                     CHANNEL_ID, TeksUI.t("Terminal tetap hidup"),
                     NotificationManager.IMPORTANCE_LOW);
-            ch.setDescription(TeksUI.t("Menampilkan bahwa shell Terminal Create Aplikasi masih berjalan."));
+            ch.setDescription(TeksUI.t("Menampilkan bahwa shell Terminal Kautsar Builder masih berjalan."));
             nm.createNotificationChannel(ch);
         } catch (Throwable ignored) {
         }
@@ -283,7 +283,7 @@ public class TerminalService extends Service {
         } else {
             b = new Notification.Builder(this);
         }
-        return b.setContentTitle(TeksUI.t("Terminal Create Aplikasi"))
+        return b.setContentTitle(TeksUI.t("Terminal Kautsar Builder"))
                 .setContentText("Shell tetap berjalan. Ketuk untuk kembali ke Terminal.")
                 .setSmallIcon(android.R.drawable.ic_menu_info_details)
                 .setContentIntent(pi)

@@ -190,7 +190,7 @@ public class KeamananOtomatis {
         String nama = f.getName();
         boolean manifest = "AndroidManifest.xml".equals(nama);
         boolean initLua = "init.lua".equals(nama);
-        boolean kode = nama.endsWith(".lua") || nama.endsWith(".java")
+        boolean kode = nama.endsWith(".java")
                 || nama.endsWith(".kt") || nama.endsWith(".xml")
                 || nama.endsWith(".html") || nama.endsWith(".js");
         if (!kode && !manifest && !initLua) return;
@@ -347,7 +347,7 @@ public class KeamananOtomatis {
                 kumpulBerkas(f, keluar);
             } else {
                 String n = f.getName();
-                if (n.endsWith(".lua") || n.endsWith(".java") || n.endsWith(".kt")
+                if (n.endsWith(".java") || n.endsWith(".kt")
                         || n.endsWith(".xml") || n.endsWith(".html") || n.endsWith(".js")) {
                     keluar.add(f);
                 }

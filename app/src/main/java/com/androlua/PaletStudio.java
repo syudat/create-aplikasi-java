@@ -1,7 +1,7 @@
 package com.androlua;
 
 /**
- * Palet gaya "Android Studio" untuk IDE Create Aplikasi — TEMA TERANG.
+ * Palet gaya "Android Studio" untuk IDE Kautsar Builder — TEMA TERANG.
  *
  * Alasan memilih tema terang (bukan Darcula gelap): tema aplikasi di
  * styles.xml adalah Theme.DeviceDefault.Light, jadi semua widget sistem

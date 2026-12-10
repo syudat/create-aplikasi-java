@@ -9,10 +9,9 @@ import android.widget.Toast;
 import java.io.File;
 
 /**
- * Ekspor proyek menjadi ZIP (port Java dari jembatan eksporProyekJava +
- * eksporProyek di main.lua).
+ * Ekspor proyek menjadi ZIP.
  *
- * Perilaku sama persis dengan Lua: EksporProyek.ekspor(dir) membuat ZIP di
+ * EksporProyek.ekspor(dir) membuat ZIP di
  * Download/project/&lt;NamaProyek&gt;.zip (tanpa folder bin/); bila gagal
  * muncul toast; bila berhasil muncul dialog selesai lengkap dengan jalur,
  * ukuran, dan tombol Bagikan (Intent ACTION_SEND, application/zip,

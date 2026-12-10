@@ -11,13 +11,9 @@ import android.os.Build;
 import java.util.Locale;
 
 /**
- * Application Java murni (Ronde 3).
+ * Application Java murni.
  *
- * Menggantikan LuaApplication: hanya CrashHandler + pencatatan pembukaan
- * aplikasi (Analitik, lokal di HP). Semua inisialisasi direktori AndroLua
- * (luaExtDir, localDir, odexDir, libDir, luaMdDir, luaCpath, luaLpath),
- * getUriForPath/getUriForFile, dan getSharedPreferences milik mesin Lua
- * dibuang bersama LuaApplication — tidak ada lagi kode Lua.
+ * Hanya CrashHandler + pencatatan pembukaan aplikasi (Analitik, lokal di HP).
  */
 public class Aplikasi extends Application {
 
@@ -50,7 +46,7 @@ public class Aplikasi extends Application {
     }
 
     /**
-     * Hash SHA-256 sertifikat penanda tangan resmi Create Aplikasi
+     * Hash SHA-256 sertifikat penanda tangan resmi Kautsar Builder
      * (keystore yang tersimpan di repo, alias debugkey). Dipakai oleh
      * pemeriksaan anti-tamper IDE di bawah.
      */

@@ -32,7 +32,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * APK Installer milik Create Aplikasi.
+ * APK Installer milik Kautsar Builder.
  *
  * Didaftarkan sebagai penangan berkas APK (intent filter
  * application/vnd.android.package-archive) sehingga muncul di dialog

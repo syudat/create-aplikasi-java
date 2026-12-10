@@ -6,26 +6,22 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Daftar berkas proyek untuk EditorActivity (port Java dari jembatan
- * daftarBerkas di main.lua, Tahap 2C).
+ * Daftar berkas proyek untuk EditorActivity.
  *
  * Mengembalikan SATU string: baris 1 = tipe proyek, baris 2.. = jalur
  * relatif berkas (urutan kumpulBerkas; berkas pertama = yang dibuka
- * otomatis). Logika sama persis dengan Lua: jenis proyek dibaca dari
- * init.lua (InfoProyek.tipe, bawaan "java"), ekstensi yang boleh dibuka
+ * otomatis). Jenis proyek dibaca dari init.lua (InfoProyek.tipe, bawaan "java"), ekstensi yang boleh dibuka
  * disaring per jenis proyek (TIPE_EXT), berkas dikumpulkan rekursif
  * (folder "bin" dilewati), urutan abjad tanpa memperhatikan huruf
- * besar/kecil (listDir di Lua).
+ * besar/kecil.
  *
- * Ronde 3: jembatan Lua daftarBerkas dihapus bersama mesin Lua.
- * Jenis "lua" tidak ada lagi (proyek Lua lama disembunyikan dari daftar
- * dan dibuka lewat Lua Manager); tipe tak dikenal memakai ekstensi Java.
+ * Jenis "lua" tidak ada lagi (proyek Lua lama disembunyikan dari daftar); tipe tak dikenal memakai ekstensi Java.
  *
  * Murni Java (java.io, tanpa API Android) supaya bisa diuji ulang di JRE.
  */
 public class DaftarBerkas {
 
-    /** Daftar berkas proyek (format sama seperti jembatan Lua). */
+    /** Daftar berkas proyek. */
     public static String daftar(File dirProyek) {
         String tipe = InfoProyek.tipe(dirProyek);
         List<String> semua = new ArrayList<String>();
@@ -54,7 +50,7 @@ public class DaftarBerkas {
             return nama.endsWith(".py") || nama.endsWith(".java")
                     || nama.endsWith(".xml");
         }
-        // java + tipe tak dikenal (termasuk proyek Lua lama): .java/.xml.
+        // java + tipe tak dikenal: .java/.xml.
         return nama.endsWith(".java") || nama.endsWith(".xml");
     }
 

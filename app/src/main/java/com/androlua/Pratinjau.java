@@ -18,9 +18,9 @@ import java.util.zip.ZipOutputStream;
  * Pratinjau Langsung ke HP Teman (Tahap 3D).
  *
  * Membuat paket pratinjau KECIL dari satu proyek: hanya berkas utama
- * (main.lua / index.html / MainActivity.java|kt) + BACA-SAYA.txt berisi
+ * (index.html / MainActivity.java|kt) + BACA-SAYA.txt berisi
  * petunjuk + info.txt. Teman yang menerima bisa langsung membuka
- * pratinjau: halaman HTML dibuka di browser, kode Lua/Java/Kotlin
+ * pratinjau: halaman HTML dibuka di browser, kode Java/Kotlin
  * dibaca sebagai teks.
  *
  * Murni Java (java.io/java.util.zip, tanpa API Android) supaya bisa
@@ -63,10 +63,10 @@ public class Pratinjau {
         return null;
     }
 
-    /** Jenis proyek dari init.lua ("lua" bila tidak tertulis). */
+    /** Jenis proyek dari init.lua ("java" bila tidak tertulis). */
     public static String bacaTipe(File dirProyek) {
         String tipe = bacaKunci(dirProyek, "tipe");
-        if (tipe == null || tipe.isEmpty()) return "lua";
+        if (tipe == null || tipe.isEmpty()) return "java";
         return tipe;
     }
 
@@ -75,9 +75,6 @@ public class Pratinjau {
         String tipe = bacaTipe(dirProyek);
         if ("html".equals(tipe) || "situs".equals(tipe)) {
             return "app/src/main/assets/index.html";
-        }
-        if ("lua".equals(tipe)) {
-            return "main.lua";
         }
         if ("python".equals(tipe)) {
             return "app/src/main/python/main.py";
@@ -135,22 +132,17 @@ public class Pratinjau {
     /** Isi BACA-SAYA.txt: petunjuk membuka pratinjau di HP teman. */
     static String isiBacaSaya(String nama, String tipe, String namaBerkasUtama) {
         StringBuilder sb = new StringBuilder();
-        sb.append(TeksUI.t("Pratinjau proyek \"")).append(nama).append("\" dari Create Aplikasi.\n\n");
+        sb.append(TeksUI.t("Pratinjau proyek \"")).append(nama).append("\" dari Kautsar Builder.\n\n");
         if ("html".equals(tipe) || "situs".equals(tipe)) {
             sb.append(TeksUI.t("Cara membuka: ketuk berkas ")).append(namaBerkasUtama)
                     .append(" — halaman akan terbuka di browser HP Anda.\n");
-        } else if ("lua".equals(tipe)) {
-            sb.append(TeksUI.t("Cara membuka: berkas ")).append(namaBerkasUtama)
-                    .append(TeksUI.t(" adalah kode Lua — buka sebagai teks untuk membacanya. "))
-                    .append(TeksUI.t("Untuk menjalankannya, buka proyek ini di aplikasi "))
-                    .append("Create Aplikasi.\n");
         } else {
             sb.append(TeksUI.t("Cara membuka: berkas ")).append(namaBerkasUtama)
                     .append(TeksUI.t(" adalah kode sumber ")).append(labelTipe(tipe))
                     .append(TeksUI.t(" — buka sebagai teks untuk membacanya. Untuk membangun "))
-                    .append("aplikasinya, buka proyek ini di aplikasi Create Aplikasi.\n");
+                    .append("aplikasinya, buka proyek ini di aplikasi Kautsar Builder.\n");
         }
-        sb.append("\nDikirim dari Create Aplikasi by Al Kautsar.\n");
+        sb.append("\nDikirim dari Kautsar Builder.\n");
         return sb.toString();
     }
 
@@ -170,7 +162,6 @@ public class Pratinjau {
     }
 
     private static String labelTipe(String tipe) {
-        if ("lua".equals(tipe)) return "Lua";
         if ("html".equals(tipe)) return "HTML";
         if ("situs".equals(tipe)) return "Situs Web";
         if ("java".equals(tipe)) return "Java";

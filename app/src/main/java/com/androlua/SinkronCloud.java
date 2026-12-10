@@ -68,7 +68,7 @@ public class SinkronCloud {
         Respon kirim(String metode, String url, String token, String tubuh) throws IOException;
     }
 
-    /** Pengirim HTTP bawaan (HttpURLConnection, seperti kirimPermintaanGitHub di Lua). */
+    /** Pengirim HTTP bawaan (HttpURLConnection). */
     public static class PengirimHttpBawaan implements PengirimHttp {
         @Override
         public Respon kirim(String metode, String url, String token, String tubuh) throws IOException {

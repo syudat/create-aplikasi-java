@@ -514,7 +514,7 @@ public class ServerMikro {
         b.append("import java.util.List;\n");
         b.append("import java.util.Locale;\n");
         b.append("import java.util.Map;\n\n");
-        b.append("/** Server mikro yang dibundel Create Aplikasi ke proyek.\n");
+        b.append("/** Server mikro yang dibundel Kautsar Builder ke proyek.\n");
         b.append(" * Berjalan di dalam aplikasi hasil build: membuka ServerSocket\n");
         b.append(" * dan menjawab rute dari aset server-mikro-rute.txt. Alamatnya\n");
         b.append(" * tampil di layar ini. Dibangkitkan oleh ServerMikro.bundelKeProyek;\n");

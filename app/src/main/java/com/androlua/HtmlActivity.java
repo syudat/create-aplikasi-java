@@ -11,7 +11,7 @@ import android.webkit.WebViewClient;
 
 /**
  * Activity utama untuk proyek jenis HTML: memuat berkas HTML/CSS/JavaScript proyek
- * (disalin ke assets/ saat dibangun, persis seperti main.lua untuk proyek Lua) ke dalam
+ * (disalin ke assets/ saat dibangun) ke dalam
  * WebView dengan JavaScript, penyimpanan DOM, dan akses berkas lokal diaktifkan.
  */
 public class HtmlActivity extends Activity {

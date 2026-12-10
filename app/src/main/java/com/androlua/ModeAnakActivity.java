@@ -228,7 +228,7 @@ public class ModeAnakActivity extends Activity {
         String tipe;
         String templateId = null;
         if ("game".equals(t.sumber)) {
-            tipe = "lua";
+            tipe = "java";
         } else {
             TemplateProyek.Info info = TemplateProyek.cari(t.id);
             if (info == null) {

@@ -19,8 +19,7 @@ import java.util.List;
 /**
  * Layar Analitik & Kualitas — App Quality Insights (Pro #6 + AS #5).
  *
- * Dibuka dari tombol "Analitik & Kualitas" di layar utama (di samping
- * tombol "Donasi ke Pengembang"). Isi layar, semuanya teks yang bisa
+ * Dibuka dari tombol "Analitik & Kualitas" di layar utama. Isi layar, semuanya teks yang bisa
  * dibaca Jieshuo:
  *
  * (1) Ringkasan: berapa kali aplikasi dibuka, layar yang paling sering
@@ -40,7 +39,7 @@ import java.util.List;
  * bisa diuji JRE); Activity ini hanya membaca SharedPreferences,
  * menampilkan teks, dan menangani tombol.
  *
- * UI dibuat programatik (tanpa layout XML), mengikuti pola DonasiActivity
+ * UI dibuat programatik (tanpa layout XML), mengikuti pola JavaHomeActivity
  * dan helper GayaStudio (tema terang ala Android Studio, Tahap 3J).
  */
 public class AnalitikActivity extends Activity {

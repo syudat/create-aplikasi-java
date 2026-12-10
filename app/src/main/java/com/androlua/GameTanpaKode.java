@@ -13,8 +13,7 @@ import java.io.OutputStreamWriter;
  * menimpa MainActivity.java proyek Java yang sudah dibuat (lewat
  * BuatProyekHelper.buat di GameActivity) dengan kode game.
  *
- * Ronde 3: Lua dihapus — game yang dulu ditulis sebagai main.lua kini
- * ditulis sebagai MainActivity.java (pola TemplateProyek ISI_KALKULATOR_JAVA:
+ * Game ditulis sebagai MainActivity.java (pola TemplateProyek ISI_KALKULATOR_JAVA:
  * Activity Java murni, UI programatik, OnClickListener anonim). Isi game
  * disimpan sebagai konstanta String[] di bawah. Placeholder di sumber:
  * {{PAKET}} (nama paket proyek), {{NAMA}} (nama game),
@@ -84,7 +83,7 @@ public class GameTanpaKode {
         "import android.widget.LinearLayout;",
         "import android.widget.TextView;",
         "",
-        "// Tebak Angka — game tanpa kode dari Create Aplikasi (Tahap 3E).",
+        "// Tebak Angka — game tanpa kode dari Kautsar Builder (Tahap 3E).",
         "// Tebak angka rahasia. Setiap level, rentang angkanya membesar.",
         "// Pengaturan dari IDE: {{JUMLAH}} = jumlah level, {{PESAN_MENANG}} = pesan menang.",
         "public class MainActivity extends Activity {",
@@ -200,7 +199,7 @@ public class GameTanpaKode {
         "import android.widget.LinearLayout;",
         "import android.widget.TextView;",
         "",
-        "// Kuis — game tanpa kode dari Create Aplikasi (Tahap 3E).",
+        "// Kuis — game tanpa kode dari Kautsar Builder (Tahap 3E).",
         "// Jawab soal pilihan ganda. Pengaturan dari IDE: {{JUMLAH}} = jumlah soal",
         "// (maksimal 10, diambil dari awal daftar), {{PESAN_MENANG}} = pesan menang.",
         "public class MainActivity extends Activity {",
@@ -330,7 +329,7 @@ public class GameTanpaKode {
         "import android.widget.LinearLayout;",
         "import android.widget.TextView;",
         "",
-        "// Tangkap Bintang — game tanpa kode dari Create Aplikasi (Tahap 3E).",
+        "// Tangkap Bintang — game tanpa kode dari Kautsar Builder (Tahap 3E).",
         "// Ketuk bintang yang berpindah-pindah. Pengaturan dari IDE: {{JUMLAH}} =",
         "// jumlah bintang yang harus ditangkap, {{PESAN_MENANG}} = pesan menang.",
         "public class MainActivity extends Activity {",

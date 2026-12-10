@@ -12,12 +12,10 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Pemeriksa berkas resource proyek sebelum build (port Java dari
- * periksaResourceProyek + kumpulRes + KATA_KUNCI_JAVA di main.lua).
+ * Pemeriksa berkas resource proyek sebelum build.
  *
  * Mengembalikan null bila OK, atau pesan berbahasa Indonesia yang menyebut
- * nama berkas + sebab + cara memperbaikinya (sama persis dengan Lua,
- * termasuk urutan pemeriksaan: (d) subfolder dulu untuk semua entri,
+ * nama berkas + sebab + cara memperbaikinya (urutan pemeriksaan: (d) subfolder dulu untuk semua entri,
  * lalu (a)/(f)/(b)/(c)/(e) per berkas dalam urutan kumpulRes).
  *
  * Murni java.io/java.util (tanpa API Android) supaya bisa diuji ulang
@@ -35,7 +33,7 @@ public class PeriksaResource {
     private static final Set<String> GAMBAR_OK = new HashSet<String>(Arrays.asList(
             "png", "webp", "jpg", "jpeg", "gif"));
 
-    /** Kata kunci Java (sama seperti KATA_KUNCI_JAVA di main.lua). */
+    /** Kata kunci Java. */
     private static final Set<String> KATA_KUNCI_JAVA = new HashSet<String>(Arrays.asList(
             "abstract", "assert", "boolean", "break", "byte", "case", "catch",
             "char", "class", "const", "continue", "default", "do", "double",
@@ -59,7 +57,7 @@ public class PeriksaResource {
 
     /**
      * Periksa res/ proyek. Null bila OK; pesan kesalahan (Indonesia) bila
-     * ada masalah — hanya masalah PERTAMA yang dikembalikan, seperti Lua.
+     * ada masalah — hanya masalah PERTAMA yang dikembalikan.
      */
     public static String periksa(File dirProyek) {
         if (dirProyek == null) return null;
@@ -159,12 +157,12 @@ public class PeriksaResource {
         return null;
     }
 
-    /** Kumpulkan semua entri (berkas dan folder) di bawah dir secara rekursif (sama seperti kumpulRes di Lua). */
+    /** Kumpulkan semua entri (berkas dan folder) di bawah dir secara rekursif. */
     private static void kumpul(File dir, String prefix, List<Entri> out) {
         File jalan = prefix.length() == 0 ? dir : new File(dir, prefix);
         File[] daftar = jalan.listFiles();
         if (daftar == null) return;
-        // Sama seperti listDir di Lua: urut abjad tanpa membedakan huruf besar/kecil.
+        // Urut abjad tanpa membedakan huruf besar/kecil.
         Arrays.sort(daftar, new Comparator<File>() {
             @Override
             public int compare(File a, File b) {
@@ -184,7 +182,7 @@ public class PeriksaResource {
         }
     }
 
-    /** Huruf kecil di awal teks (pola Lua ^([a-z]+)); "" bila tidak ada. */
+    /** Huruf kecil di awal teks (pola ^([a-z]+)); "" bila tidak ada. */
     static String awalHuruf(String teks) {
         if (teks == null) return "";
         int i = 0;
@@ -192,7 +190,7 @@ public class PeriksaResource {
         return teks.substring(0, i);
     }
 
-    /** Nama dasar berkas: buang akhiran ".9.png" lalu buang ekstensi terakhir (sama seperti Lua). */
+    /** Nama dasar berkas: buang akhiran ".9.png" lalu buang ekstensi terakhir. */
     static String dasarNama(String nama) {
         String d = nama;
         if (d.endsWith(".9.png")) d = d.substring(0, d.length() - ".9.png".length());
@@ -208,7 +206,7 @@ public class PeriksaResource {
         return nama.substring(titik + 1);
     }
 
-    /** Nama berkas sah menurut aturan aapt (pola Lua ^[a-z_][a-z0-9_.]*$, tanpa "..", tanpa titik di akhir, ekstensi huruf kecil). */
+    /** Nama berkas sah menurut aturan aapt (pola ^[a-z_][a-z0-9_.]*$, tanpa "..", tanpa titik di akhir, ekstensi huruf kecil). */
     static boolean namaSah(String nama, String ekst, String ekstKecil) {
         if (!nama.matches("[a-z_][a-z0-9_.]*")) return false;
         if (nama.indexOf("..") >= 0) return false;
@@ -217,7 +215,7 @@ public class PeriksaResource {
         return true;
     }
 
-    /** Saran nama pengganti (sama seperti Lua: huruf kecil, spasi/hubung jadi _, buang karakter lain, rapikan _). */
+    /** Saran nama pengganti (huruf kecil, spasi/hubung jadi _, buang karakter lain, rapikan _). */
     static String saranNama(String nama, String ekstKecil) {
         String saran = nama.toLowerCase();
         saran = saran.replaceAll("[\\s-]+", "_");
@@ -232,7 +230,7 @@ public class PeriksaResource {
         return saran;
     }
 
-    /** Magic bytes cocok dengan ekstensi gambar (PNG/JPG/WEBP/GIF, sama seperti Lua). */
+    /** Magic bytes cocok dengan ekstensi gambar (PNG/JPG/WEBP/GIF). */
     static boolean cocokMagic(byte[] data, String ekstKecil) {
         if ("png".equals(ekstKecil)) {
             return data.length >= 4 && (data[0] & 0xFF) == 0x89

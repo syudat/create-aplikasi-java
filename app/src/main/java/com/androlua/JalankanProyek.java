@@ -6,22 +6,16 @@ import android.widget.Toast;
 import java.io.File;
 
 /**
- * Menjalankan proyek (port Java dari jembatan jalankanProyek + runProject
- * di main.lua).
+ * Menjalankan proyek (port Java dari jembatan jalankanProyek + runProject).
  *
- * Perilaku sama persis dengan Lua:
+ * Perilaku:
  * - HTML/Situs Web: buka HtmlActivity sebagai pratinjau, memakai berkas
  *   "app/src/main/assets/index.html" bila ada, kalau tidak "index.html"
- *   (jembatan Lua selalu menyetel curFile = nil dulu, jadi berkas yang
- *   sedang dibuka di editor TIDAK dipakai sebagai pratinjau).
+ *   (berkas yang sedang dibuka di editor TIDAK dipakai sebagai pratinjau).
  * - Java/Kotlin/Compose: toast bahwa proyek belum bisa dipratinjau
- *   langsung, tekan "Bangun" untuk membuat APK. (Untuk Compose, Lua lama
- *   mencoba newActivity(main.lua) yang tidak ada lalu toast "Gagal
- *   menjalankan"; pesan baru ini hasil akhirnya sama — tidak bisa
- *   dipratinjau, bangun dulu — tapi lebih jelas.)
- * - Lua (proyek lama yang sudah ada di HP): mesin Lua dihapus (Ronde 3);
- *   pengguna diarahkan membuka proyek Lua lewat aplikasi
- *   Create Aplikasi Lua Manager.
+ *   langsung, tekan "Bangun" untuk membuat APK. (Untuk Compose, pesan
+ *   baru ini hasil akhirnya sama — tidak bisa dipratinjau, bangun dulu —
+ *   tapi lebih jelas.)
  */
 public class JalankanProyek {
 
@@ -44,11 +38,6 @@ public class JalankanProyek {
                 || "python".equals(tipe)) {
             toast(activity, TeksUI.t("Proyek ") + tipe + TeksUI.t(" belum bisa dipratinjau langsung. ")
                     + TeksUI.t("Tekan \"Bangun\" untuk membuat APK, lalu pasang untuk mencoba."));
-        } else {
-            // Ronde 3: mesin Lua dihapus — proyek Lua lama dibuka lewat
-            // aplikasi Create Aplikasi Lua Manager, bukan dari sini.
-            toast(activity, TeksUI.t("Proyek Lua dibuka lewat aplikasi ")
-                    + TeksUI.t("Create Aplikasi Lua Manager."));
         }
     }
 

@@ -23,14 +23,13 @@ import android.widget.Toast;
 import java.io.File;
 
 /**
- * Layar Pengaturan Create Aplikasi dalam Java murni (Batch pasca-v2).
+ * Layar Pengaturan Kautsar Builder dalam Java murni (Batch pasca-v2).
  *
  * Dibuka dari menu Opsi di JavaHomeActivity ("Pengaturan"). Semua nilai
  * disimpan di SharedPreferences "pengaturan" (MODE_PRIVATE) dengan kunci
  * yang didefinisikan di bawah — kunci dan nilai bawaan dipakai juga oleh
  * layar lain (CreateProjectActivity membaca Build, EditorActivity membaca
- * ukuran font, ModeSuaraActivity membaca kecepatan suara, DonasiActivity
- * membaca Profil Pengembang lewat InfoPengembang).
+ * ukuran font, ModeSuaraActivity membaca kecepatan suara).
  *
  * JUJUR: tidak semua pengaturan langsung diterapkan. Yang hanya tersimpan
  * (Bahasa, Bunyi Build, Cadangan Otomatis, Folder Proyek) ditulis
@@ -39,7 +38,7 @@ import java.io.File;
  * (membuka dialog GithubSettings), Tanda Tangan (membuka KeystoreActivity),
  * Kecepatan Suara (dipakai ModeSuaraActivity), Ukuran Font Editor (dipakai
  * EditorActivity), Build (dipakai CreateProjectActivity sebagai nilai awal),
- * Profil Pengembang (dipakai DonasiActivity), Reset/Hapus Data (aksi nyata).
+ * Reset/Hapus Data (aksi nyata).
  *
  * UI dibuat programatik (tanpa layout XML), mengikuti pola JavaHomeActivity
  * dan helper GayaStudio (tema terang ala Android Studio, Tahap 3J).
@@ -55,9 +54,6 @@ public class PengaturanActivity extends Activity {
     public static final String KUNCI_BUNYI_BUILD = "bunyi_build_selesai";
     public static final String KUNCI_CADANGAN = "cadangan_otomatis";
     public static final String KUNCI_FOLDER_PROYEK = "folder_proyek";
-    public static final String KUNCI_PROFIL_NAMA = "profil_nama";
-    public static final String KUNCI_PROFIL_WA = "profil_wa";
-    public static final String KUNCI_PROFIL_REKENING = "profil_rekening";
 
     // Reorganisasi pengaturan 2026-11-17 (kategori GitHub / Bangun / Tema).
     /** GitHub: enkripsi keamanan aplikasi saat build (bawaan: aktif). */
@@ -75,7 +71,7 @@ public class PengaturanActivity extends Activity {
     /** Anti tamper aplikasi hasil build (bawaan: mati). Diatur di kategori Tanda Tangan. */
     public static final String KUNCI_ANTI_TAMPER = "anti_tamper";
 
-    /** Keamanan GitHub aktif? (bawaan true = skrip Lua hasil build dienkripsi). */
+    /** Keamanan GitHub aktif? (bawaan true = skrip hasil build dienkripsi). */
     public static boolean keamananGithub(Context ctx) {
         try {
             return baca(ctx).getBoolean(KUNCI_GITHUB_KEAMANAN, true);
@@ -228,9 +224,6 @@ public class PengaturanActivity extends Activity {
     private TextView nilaiCadangan;
     private TextView nilaiFolder;
     private EditText eTarget;
-    private EditText eNamaProfil;
-    private EditText eWaProfil;
-    private EditText eRekeningProfil;
     private EditText eTokenGithub;
 
     /** Kategori yang sedang dibuka; null = menu kategori. */
@@ -271,9 +264,6 @@ public class PengaturanActivity extends Activity {
         nilaiCadangan = null;
         nilaiFolder = null;
         eTarget = null;
-        eNamaProfil = null;
-        eWaProfil = null;
-        eRekeningProfil = null;
         eTokenGithub = null;
     }
 
@@ -313,8 +303,6 @@ public class PengaturanActivity extends Activity {
                 t("Bunyi saat build selesai."));
         tombolKategori(t("Cadangan Otomatis"), "cadangan",
                 t("Jadwal cadangan proyek."));
-        tombolKategori(t("Profil Pengembang"), "profil",
-                t("Nama, nomor WhatsApp, dan rekening di layar Donasi."));
         tombolKategori(t("Privasi dan Data"), "privasi",
                 t("Reset pengaturan dan hapus data aplikasi."));
 
@@ -398,8 +386,6 @@ public class PengaturanActivity extends Activity {
             bagianNotifikasi();
         } else if ("cadangan".equals(id)) {
             bagianCadangan();
-        } else if ("profil".equals(id)) {
-            bagianProfil();
         } else if ("privasi".equals(id)) {
             bagianPrivasi();
         } else {
@@ -423,7 +409,6 @@ public class PengaturanActivity extends Activity {
         if ("build".equals(id)) return t("Build");
         if ("notifikasi".equals(id)) return t("Notifikasi");
         if ("cadangan".equals(id)) return t("Cadangan Otomatis");
-        if ("profil".equals(id)) return t("Profil Pengembang");
         if ("privasi".equals(id)) return t("Privasi dan Data");
         return t("Pengaturan");
     }
@@ -630,9 +615,9 @@ public class PengaturanActivity extends Activity {
         kotakCentang(t("Keamanan (enkripsi keamanan aplikasi)"),
                 pref.getBoolean(KUNCI_GITHUB_KEAMANAN, true),
                 KUNCI_GITHUB_KEAMANAN);
-        labelKecil(t("Dicentang: skrip Lua aplikasi hasil build dienkripsi ")
+        labelKecil(t("Dicentang: skrip aplikasi hasil build dienkripsi ")
                 + t("sehingga tidak langsung bisa dibaca orang lain. ")
-                + t("Bila dimatikan, skrip Lua aplikasi hasil build tidak ")
+                + t("Bila dimatikan, skrip aplikasi hasil build tidak ")
                 + t("dienkripsi dan bisa dibaca dari APK."));
 
         // 2) Tanda tangan pribadi (bawaan proyek baru).
@@ -1114,56 +1099,6 @@ public class PengaturanActivity extends Activity {
 
     // ------------------------------------------------------------- bagian 9
 
-    private void bagianProfil() {
-        judul(t("Profil Pengembang"));
-        labelKecil(t("Nama, nomor WhatsApp, dan rekening yang tampil di layar ")
-                + t("Donasi ke Pengembang. Bila diisi di sini, data ini yang ")
-                + TeksUI.t("dipakai (menggantikan data bawaan)."));
-        label(t("Nama pengembang"));
-        eNamaProfil = new EditText(this);
-        GayaStudio.edit(eNamaProfil);
-        eNamaProfil.setHint(TeksUI.t("Contoh: Al Kautsar"));
-        eNamaProfil.setTextSize(14);
-        eNamaProfil.setSingleLine(true);
-        eNamaProfil.setText(pref.getString(KUNCI_PROFIL_NAMA, ""));
-        root.addView(eNamaProfil, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        label(t("Nomor WhatsApp pengembang"));
-        eWaProfil = new EditText(this);
-        GayaStudio.edit(eWaProfil);
-        eWaProfil.setHint("Diawali kode negara tanpa +, contoh: 628123456789");
-        eWaProfil.setTextSize(14);
-        eWaProfil.setSingleLine(true);
-        eWaProfil.setInputType(InputType.TYPE_CLASS_PHONE);
-        eWaProfil.setText(pref.getString(KUNCI_PROFIL_WA, ""));
-        root.addView(eWaProfil, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        label(t("Rekening BRI pengembang"));
-        eRekeningProfil = new EditText(this);
-        GayaStudio.edit(eRekeningProfil);
-        eRekeningProfil.setHint("Nomor rekening BRI, hanya angka");
-        eRekeningProfil.setTextSize(14);
-        eRekeningProfil.setSingleLine(true);
-        eRekeningProfil.setInputType(InputType.TYPE_CLASS_NUMBER);
-        eRekeningProfil.setText(pref.getString(KUNCI_PROFIL_REKENING, ""));
-        root.addView(eRekeningProfil, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        button(t("Simpan Profil Pengembang"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                simpan(KUNCI_PROFIL_NAMA, eNamaProfil.getText().toString().trim());
-                simpan(KUNCI_PROFIL_WA, eWaProfil.getText().toString().trim()
-                        .replaceAll("[\\s\\-]", "").replace("+", ""));
-                simpan(KUNCI_PROFIL_REKENING, eRekeningProfil.getText().toString().trim()
-                        .replaceAll("[\\s\\-]", ""));
-                toast(t("Profil pengembang tersimpan"));
-                announce(t("Profil pengembang tersimpan") + ".");
-            }
-        });
-    }
-
-    // ------------------------------------------------------------ bagian 10
-
     private void bagianPrivasi() {
         judul(t("Privasi dan Data"));
         labelKecil(t("Reset hanya menghapus pengaturan di layar ini. Hapus data ")
@@ -1180,9 +1115,6 @@ public class PengaturanActivity extends Activity {
                             public void onClick(DialogInterface dialog, int which) {
                                 pref.edit().clear().apply();
                                 if (eTarget != null) eTarget.setText("33");
-                                if (eNamaProfil != null) eNamaProfil.setText("");
-                                if (eWaProfil != null) eWaProfil.setText("");
-                                if (eRekeningProfil != null) eRekeningProfil.setText("");
                                 muatUlangNilai();
                                 toast(t("Pengaturan sudah direset"));
                                 announce(t("Pengaturan sudah direset") + ".");
@@ -1221,9 +1153,6 @@ public class PengaturanActivity extends Activity {
         } catch (Throwable ignored) {
         }
         if (eTarget != null) eTarget.setText("33");
-        if (eNamaProfil != null) eNamaProfil.setText("");
-        if (eWaProfil != null) eWaProfil.setText("");
-        if (eRekeningProfil != null) eRekeningProfil.setText("");
         muatUlangNilai();
         toast("Data aplikasi sudah dihapus (proyek tidak ikut dihapus)");
         announce(t("Data aplikasi sudah dihapus."));

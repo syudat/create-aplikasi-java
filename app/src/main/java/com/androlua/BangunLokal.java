@@ -45,14 +45,10 @@ public class BangunLokal {
     }
 
     /** Aset khusus IDE yang tidak ikut ke APK hasil. */
-    private static final String[] BUANG_ASET = {"help.lua", "layout.lua", "logcat.lua", "luadoc.lua", "luadoc",
-            "javaapi", "layouthelper", "projectinfo", "plugin", "project", "garuda", "alat", "alat_editor.lua",
-            "main.lua", "init.lua", "engine.zip", "bangun-proyek.yml",
-            // Perbaikan pasca-penyerahan (mesin Lua di APK proyek):
-            // autotheme.lua hanya dipakai berkas bantu IDE; permission.lua
-            // hanya data picker izin layar Buat Proyek; keys/ = keystore
-            // penandatangan IDE; play/undo/redo.png = ikon toolbar editor.
-            "autotheme.lua", "permission.lua", "keys", "play.png", "undo.png", "redo.png"};
+    private static final String[] BUANG_ASET = {"javaapi", "layouthelper", "projectinfo", "plugin", "project", "garuda", "alat",
+            "init.lua", "engine.zip", "bangun-proyek.yml",
+            // keys/ = keystore penandatangan IDE; play/undo/redo.png = ikon toolbar editor.
+            "keys", "play.png", "undo.png", "redo.png"};
 
     private static final String PNG_1X1 =
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
@@ -138,7 +134,7 @@ public class BangunLokal {
 
     private static class Info {
         String appname, appver, pkg;
-        String tipe = "java"; // "java" | "kotlin" | "html" | "situs" | "compose" | "python" (Lua dihapus)
+        String tipe = "java"; // "java" | "kotlin" | "html" | "situs" | "compose" | "python"
         int code = 1, min = 21, target = 36;
         List<String> perms = new ArrayList<String>();
         // Komponen tambahan (mis. <service> keyboard) dari AndroidManifest.xml
@@ -149,8 +145,7 @@ public class BangunLokal {
     /** Nama kelas Activity peluncur di dalam manifest, sesuai jenis proyek. */
     static String aktivitasUtama(String tipe, String pkg) {
         // Semua jenis proyek (HTML/Situs Web/Java/Kotlin/Compose) memakai
-        // MainActivity di paket proyek. Ronde 3: fallback "com.androlua.Main"
-        // (mesin Lua) dihapus — tidak ada lagi proyek Lua.
+        // MainActivity di paket proyek.
         // Konvensi V1 proyek Java: kelas "<packagename>.MainActivity" (lihat BangunJava).
         return pkg + ".MainActivity";
     }
@@ -186,8 +181,8 @@ public class BangunLokal {
         // Izin: untuk Java/HTML/Kotlin dibaca dari AndroidManifest.xml di
         // app/src/main/ (di samping folder java, seperti proyek Android pada
         // umumnya); untuk proyek lama yang manifest-nya masih di root proyek
-        // (di samping folder app/), dibaca dari sana; untuk proyek Lua dan
-        // proyek lama tanpa manifest, tetap dari user_permission di init.lua.
+        // (di samping folder app/), dibaca dari sana; untuk proyek lama tanpa
+        // manifest, tetap dari user_permission di init.lua.
         // Nama "android.permission.X" dinormalkan ke "X" supaya buatManifest()
         // (khususnya pengecualian ACCESSIBILITY_SERVICE) tetap seperti semula.
         if (i.tipe.equals("java") || i.tipe.equals("html") || i.tipe.equals("situs") || i.tipe.equals("kotlin")
@@ -615,7 +610,7 @@ public class BangunLokal {
         ekstrakZipAset("alat/compose/compose-res.zip", dirRes);
         File[] paket = dirRes.listFiles();
         if (paket == null || paket.length == 0)
-            throw new IOException(TeksUI.t("Resource pustaka Compose tidak ditemukan (alat/compose/compose-res.zip kosong). Coba pasang ulang aplikasi Create Aplikasi."));
+            throw new IOException(TeksUI.t("Resource pustaka Compose tidak ditemukan (alat/compose/compose-res.zip kosong). Coba pasang ulang aplikasi Kautsar Builder."));
         java.util.Arrays.sort(paket);
         List<String> tambahan = new ArrayList<String>();
         int dihitung = 0;
@@ -623,7 +618,7 @@ public class BangunLokal {
             if (!p.isDirectory()) continue;
             File resDir = new File(p, "res");
             if (!resDir.isDirectory()) continue;
-            File flat = new File(work, "compose-" + p.getName() + ".flat");
+            File flat = new File(work, "compose-" + p.getName() + ".zip");
             jalankanAapt2(lib, aapt2, "compile", "--dir", resDir.getPath(), "-o", flat.getPath());
             tambahan.add("-R");
             tambahan.add(flat.getPath());
@@ -632,7 +627,7 @@ public class BangunLokal {
             dihitung++;
         }
         if (dihitung == 0)
-            throw new IOException(TeksUI.t("Resource pustaka Compose tidak ditemukan (alat/compose/compose-res.zip tidak berisi folder paket). Coba pasang ulang aplikasi Create Aplikasi."));
+            throw new IOException(TeksUI.t("Resource pustaka Compose tidak ditemukan (alat/compose/compose-res.zip tidak berisi folder paket). Coba pasang ulang aplikasi Kautsar Builder."));
         log.append(TeksUI.t("Resource pustaka Compose: ")).append(dihitung).append(TeksUI.t(" paket digabung ke aapt2 link.") + "\n");
         return tambahan;
     }
@@ -676,8 +671,6 @@ public class BangunLokal {
         Count cnt = new Count(new java.io.BufferedOutputStream(new FileOutputStream(out), 65536));
         ZipOutputStream zos = new ZipOutputStream(cnt);
         Set<String> ditulis = new HashSet<String>();
-        // Ronde 3: mesin Lua dihapus — tidak ada lagi proyek Lua, jadi
-        // library native Lua (.so) tidak pernah disalin dan runtime Lua
         // (import.lua) selalu dibuang supaya APK hasil lebih kecil.
         buang.add("import.lua");
         try {
@@ -706,7 +699,7 @@ public class BangunLokal {
                 }
             }
 
-            // berkas proyek -> assets/ (skrip Lua/layout dienkripsi, lihat Kripto)
+            // berkas proyek -> assets/ (init.lua dienkripsi, lihat Kripto)
             byte[] kunci = Kripto.kunciAcak();
             tambah(zos, cnt, "assets/kuncilua.bin", kunci, false);
             ditulis.add("assets/kuncilua.bin");
@@ -714,7 +707,7 @@ public class BangunLokal {
             kumpul(projectDir, "", proyek);
             for (Map.Entry<String, File> e : proyek.entrySet()) {
                 String kunciRel = e.getKey();
-                // Struktur baru Java/HTML/Kotlin (Lua dibiarkan datar):
+                // Struktur baru Java/HTML/Kotlin:
                 //   app/src/main/assets/*  -> assets/* (mis. index.html untuk HtmlActivity)
                 //   app/src/main/java|kotlin/*, AndroidManifest.xml -> dilewati
                 //     (salinan di app/src/main/ maupun di root proyek;
@@ -733,7 +726,7 @@ public class BangunLokal {
                         || kunciRel.startsWith("tanda-tangan-bawaan/")) continue;
                 // Python: kode .py di app/src/main/python/ sudah di-zip ke
                 // assets/chaquopy/app.imy oleh BangunPython — jangan salin
-                // mentah-mentah ke assets/ (juga jangan enkripsi seperti .lua).
+                // mentah-mentah ke assets/ (tanpa enkripsi).
                 if (kunciRel.startsWith("app/src/main/python/")
                         || kunciRel.endsWith(".py")) continue;
                 String name;
@@ -786,10 +779,9 @@ public class BangunLokal {
                         .append(TeksUI.t(" pustaka native") + "\n");
             }
 
-            // Ronde 3: kunci lama IDE (kuncilua.bin) tidak ada lagi — aset Lua
-            // mesin IDE sudah dihapus, jadi tidak ada lagi aset kerangka
-            // .lua/.aly yang perlu dibongkar lalu dikunci ulang. Enkripsi
-            // init.lua/skrip proyek pengguna (kunci baru per build, di atas)
+            // Kunci lama IDE tidak ada lagi — tidak ada lagi aset kerangka
+            // yang perlu dibongkar lalu dikunci ulang. Enkripsi
+            // init.lua proyek pengguna (kunci baru per build, di atas)
             // tetap dipertahankan.
 
             // kerangka: dex, lib/, aset mesin (resources.arsc dan res/ TIDAK
@@ -806,9 +798,8 @@ public class BangunLokal {
                 // karena R.layout.activity_main tidak ketemu.
                 if (n.equals("resources.arsc") || n.startsWith("res/")) continue;
                 if (n.startsWith("lib/")) {
-                    // Ronde 3: mesin Lua dihapus — tidak ada lagi proyek yang
-                    // memuat library native, jadi semua entri lib/ dilewati
-                    // supaya APK hasil lebih kecil (perilaku lama proyek non-Lua).
+                    // Tidak ada lagi proyek yang memuat library native, jadi
+                    // semua entri lib/ dilewati supaya APK hasil lebih kecil.
                     continue;
                 }
                 if (n.startsWith("assets/")) {

@@ -25,8 +25,8 @@ import java.util.Locale;
  * baris baru di dalam isi diganti supaya satu aksi tetap satu baris.
  *
  * Murni java.io/java.util (tanpa API Android) supaya bisa diuji ulang
- * di JRE biasa. Pemutaran ulang yang sebenarnya (membuka Activity,
- * memanggil jembatan Lua) ada di PerekamAksiActivity, bukan di sini.
+ * di JRE biasa. Pemutaran ulang yang sebenarnya (membuka Activity)
+ * ada di PerekamAksiActivity, bukan di sini.
  */
 public class PerekamAksi {
 
@@ -176,7 +176,7 @@ public class PerekamAksi {
         }
         if ("buat".equals(a.jenis)) {
             return TeksUI.t("Dapat diputar: membuat proyek ") + a.target
-                    + " (jenis " + (a.detail.isEmpty() ? "lua" : a.detail) + ").";
+                    + " (jenis " + (a.detail.isEmpty() ? "java" : a.detail) + ").";
         }
         if ("simpan".equals(a.jenis)) {
             return TeksUI.t("Manual: membuka editor proyek ") + a.target

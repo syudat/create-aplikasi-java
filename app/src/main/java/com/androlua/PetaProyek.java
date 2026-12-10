@@ -71,7 +71,6 @@ public class PetaProyek {
     public static String jenisDariNama(String nama) {
         if (nama == null) return "lain";
         String n = nama.toLowerCase(Locale.US);
-        if (n.endsWith(".lua")) return "lua";
         if (n.endsWith(".java")) return "java";
         if (n.endsWith(".kt")) return "kotlin";
         if (n.endsWith(".xml")) return "xml";

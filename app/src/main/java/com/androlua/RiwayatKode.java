@@ -38,7 +38,7 @@ import java.util.zip.ZipOutputStream;
  * Pemulihan SELALU merekam titik cadangan dari keadaan saat ini dulu,
  * jadi tidak ada pemulihan yang menghapus tanpa cadangan.
  *
- * Yang dilacak: berkas sumber .java/.kt/.xml/.lua/.py/.html. Folder
+ * Yang dilacak: berkas sumber .java/.kt/.xml/.py/.html. Folder
  * bin/ (hasil build), .riwayat/ (arsip titik waktu sendiri), dan .git/
  * (repo Git lokal) tidak ikut direkam. Berkas lain (gambar, suara)
  * tidak ikut — titik waktu hanya soal kode.
@@ -60,7 +60,7 @@ public class RiwayatKode {
     public static final String LABEL_CADANGAN_PULIH = "cadangan-sebelum-pulih";
 
     /** Ekstensi berkas sumber yang dilacak. */
-    private static final String[] EKSTENSI = {".java", ".kt", ".xml", ".lua", ".py", ".html"};
+    private static final String[] EKSTENSI = {".java", ".kt", ".xml", ".py", ".html"};
 
     /** Nama folder yang tidak pernah direkam/disalin. */
     private static final String[] ABAIKAN_DIR = {"bin", ".riwayat", ".git"};
@@ -311,7 +311,7 @@ public class RiwayatKode {
 
     /**
      * Daftar nama fungsi di satu berkas sumber, dari isinya (teks).
-     * Java/Kotlin: baris "… nama(…) {"; Lua: "function nama("; Python:
+     * Java/Kotlin: baris "… nama(…) {"; Python:
      * "def nama(". XML/HTML tidak punya fungsi. Heuristik sederhana —
      * baris if/for/while/switch, komentar, dan pemanggilan (ada '=' di
      * depan '(') dilewati.
@@ -320,26 +320,14 @@ public class RiwayatKode {
         List<String> hasil = new ArrayList<String>();
         if (jalan == null || isi == null) return hasil;
         String kecil = jalan.toLowerCase(Locale.US);
-        boolean lua = kecil.endsWith(".lua");
         boolean py = kecil.endsWith(".py");
         boolean kode = kecil.endsWith(".java") || kecil.endsWith(".kt");
-        if (!lua && !py && !kode) return hasil;
+        if (!py && !kode) return hasil;
         for (String barisMentah : isi.split("\n", -1)) {
             String baris = barisMentah.trim();
             if (baris.length() == 0) continue;
             String nama = null;
-            if (lua) {
-                Matcher m = Pattern.compile(
-                        "^(?:local\\s+)?function\\s+([A-Za-z_][A-Za-z0-9_.:]*)\\s*\\(")
-                        .matcher(baris);
-                if (m.find()) nama = m.group(1);
-                if (nama == null) {
-                    Matcher m2 = Pattern.compile(
-                            "^([A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*function\\s*\\(")
-                            .matcher(baris);
-                    if (m2.find()) nama = m2.group(1);
-                }
-            } else if (py) {
+            if (py) {
                 Matcher m = Pattern.compile("^def\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*\\(")
                         .matcher(baris);
                 if (m.find()) nama = m.group(1);

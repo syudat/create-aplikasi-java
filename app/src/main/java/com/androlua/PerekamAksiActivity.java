@@ -27,7 +27,7 @@ import java.util.List;
  * ekspor/cadangkan/buat/simpan) beserta rencananya, dan tombol
  * "Putar Ulang" yang menjalankan kembali aksi yang bisa diotomatisasi:
  * cadangkan dan buat dijalankan di tempat; jalankan/bangun/ekspor
- * didelegasikan ke jembatan Lua lalu layar Main ditampilkan (pemutaran
+ * didelegasikan lalu layar Main ditampilkan (pemutaran
  * berhenti di situ supaya dialognya terlihat); buka/simpan membuka
  * editor proyek lalu pemutaran berhenti. Aksi yang tidak bisa otomatis
  * (mis. hapus) dilewati dan dilaporkan. Laporan hasil ditampilkan di
@@ -253,7 +253,7 @@ public class PerekamAksiActivity extends Activity {
             return "";
         }
         if ("buat".equals(a.jenis)) {
-            String tipe = a.detail == null || a.detail.isEmpty() ? "lua" : a.detail;
+            String tipe = a.detail == null || a.detail.isEmpty() ? "java" : a.detail;
             String dibuat = BuatProyekHelper.buat(this, a.target, tipe, "kosong");
             if (dibuat == null || dibuat.isEmpty()) return TeksUI.t("Gagal membuat proyek");
             return "";

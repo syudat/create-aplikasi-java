@@ -173,7 +173,7 @@ public class BackendOtomatis {
     /** Isi BACA-SAYA.txt untuk proyek backend. */
     public static String bacaSayaUntuk(Jenis j) {
         StringBuilder sb = new StringBuilder();
-        sb.append("Backend ").append(j.nama).append(" (dibuat oleh Create Aplikasi)\n\n");
+        sb.append("Backend ").append(j.nama).append(" (dibuat oleh Kautsar Builder)\n\n");
         sb.append(j.penjelasan).append("\n\n");
         sb.append("CARA KERJA\n");
         sb.append("Halaman index.html adalah backend-nya: formulir menyimpan data, daftar menampilkan data.\n");

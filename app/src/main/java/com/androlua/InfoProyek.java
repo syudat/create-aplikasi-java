@@ -13,7 +13,7 @@ import java.util.List;
  * Pembantu baca info proyek dari init.lua (Tahap 3F).
  *
  * Dipakai layar-layar baru (Tema, Animasi, Cloud, Backend) untuk memilih
- * proyek tanpa lewat jembatan Lua: cukup memindai folder Download/project
+ * proyek: cukup memindai folder Download/project
  * dan membaca kunci init.lua. Format init.lua: kunci="nilai" atau
  * kunci=true/false, dengan komentar Lua (-- ...) di belakang nilai.
  *
@@ -50,10 +50,9 @@ public class InfoProyek {
     }
 
     /**
-     * Daftar proyek dalam format yang sama dengan jembatan Lua daftarProyek
-     * (restrukturisasi tanpa Lua): satu baris per proyek
+     * Daftar proyek dalam format: satu baris per proyek
      * "nama|packagename|appver|tipe", dipisah "\n". Nilai yang tidak terbaca
-     * diganti "?" (sama seperti Lua); tipe yang tidak terbaca = "java".
+     * diganti "?"; tipe yang tidak terbaca = "java".
      * Membaca init.lua sebagai teks (tanpa menjalankan Lua).
      * Proyek Lua tidak ikut (disembunyikan di daftarNama).
      */
@@ -75,7 +74,7 @@ public class InfoProyek {
         return sb.toString();
     }
 
-    /** Jenis proyek (java/html/situs/kotlin/compose/python); "java" bila tidak terbaca (Lua dihapus). */
+    /** Jenis proyek (java/html/situs/kotlin/compose/python); "java" bila tidak terbaca. */
     public static String tipe(File dirProyek) {
         return bacaKunci(dirProyek, "tipe", "java");
     }

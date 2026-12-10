@@ -18,13 +18,10 @@ import java.util.zip.ZipOutputStream;
 import static java.io.File.separator;
 
 /**
- * Utilitas berkas/zip murni Java (Ronde 3).
+ * Utilitas berkas/zip murni Java.
  *
- * Dipindahkan dari LuaUtil (mesin Lua dihapus): hanya metode yang masih
- * dipakai kode hidup — zip/unZip dipakai ZipUtil (dipakai MultiDexExtractor),
- * rmDir dipakai Enhancer (cglib). Metode LuaUtil lain (captureScreen,
- * readAsset, copyFile, getFileMD5, ...) hanya dipakai kode Lua dan ikut
- * dihapus bersama LuaUtil.
+ * Hanya metode yang masih dipakai kode hidup — zip/unZip dipakai ZipUtil (dipakai MultiDexExtractor),
+ * rmDir dipakai Enhancer (cglib).
  *
  * Murni Java (java.io) supaya bisa diuji ulang di JRE.
  */

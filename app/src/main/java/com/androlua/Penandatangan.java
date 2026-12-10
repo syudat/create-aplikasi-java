@@ -264,11 +264,11 @@ public class Penandatangan {
                                 folder.mkdirs();
                                 sandiProyek = sandiAcak();
                                 BangunLokal.tulis(berkasP12, buatP12("bawaan", sandiProyek,
-                                        TeksUI.t("Create Aplikasi"), "", "", "", "", "", 25));
+                                        TeksUI.t("Kautsar Builder"), "", "", "", "", "", 25));
                                 BangunLokal.tulis(berkasSandi, sandiProyek.getBytes("UTF-8"));
                                 BangunLokal.tulis(new File(folder, "info.txt"),
                                         ("Tanda tangan bawaan khusus proyek ini.\n"
-                                                + TeksUI.t("Dibuat otomatis oleh Create Aplikasi supaya tanda tangan ")
+                                                + TeksUI.t("Dibuat otomatis oleh Kautsar Builder supaya tanda tangan ")
                                                 + "bawaan proyek ini berbeda dari proyek lain.\n"
                                                 + TeksUI.t("Jangan hapus folder ini: tanpa kunci ini, APK baru ")
                                                 + "tidak bisa menimpa APK lama proyek yang sama.\n")

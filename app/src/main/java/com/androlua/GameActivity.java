@@ -22,7 +22,7 @@ import java.util.List;
  *
  * Pilih jenis game (Tebak Angka / Kuis / Tangkap Bintang), isi nama game,
  * jumlah (level/soal/bintang), dan pesan menang, lalu tekan Buat Game.
- * IDE membuat proyek game Lua sungguhan yang bisa langsung dijalankan
+ * IDE membuat proyek game Java sungguhan yang bisa langsung dijalankan
  * dan dibangun — tanpa menulis satu baris kode pun.
  */
 public class GameActivity extends Activity {
@@ -46,7 +46,7 @@ public class GameActivity extends Activity {
         heading(r, TeksUI.t("Pembuat Game"), 20);
         label(r, TeksUI.t("Buat game tanpa menulis kode: pilih jenis game, isi nama ")
                 + TeksUI.t("dan pengaturannya, lalu tekan Buat Game. Game dibuat ")
-                + TeksUI.t("sebagai proyek Lua dan bisa langsung dijalankan di ")
+                + TeksUI.t("sebagai proyek Java dan bisa langsung dijalankan di ")
                 + TeksUI.t("Kelola Project."), false);
 
         label(r, TeksUI.t("Jenis game:"), false);
@@ -142,9 +142,7 @@ public class GameActivity extends Activity {
         String pesan = ePesan.getText().toString().trim();
         if (pesan.length() == 0) pesan = TeksUI.t("Selamat, kamu menang!");
 
-        // Ronde 3: Lua dihapus — game tanpa kode kini membuat proyek Java
-        // (keputusan pengguna 2026-11-17 00:22). GameTanpaKode menulis
-        // MainActivity.java, bukan main.lua lagi.
+        // Game tanpa kode membuat proyek Java (keputusan pengguna 2026-11-17 00:22).
         String dir = BuatProyekHelper.buat(this, nama, "java", "kosong");
         if (dir == null) return;
         String galat = GameTanpaKode.terapkanGame(new File(dir), info.id, nama, jumlah, pesan);

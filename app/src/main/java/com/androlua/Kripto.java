@@ -6,7 +6,7 @@ import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 
 /**
- * Enkripsi berkas .lua/.aly yang dikemas ke dalam APK (baik aplikasi ini sendiri maupun aplikasi
+ * Enkripsi berkas init.lua yang dikemas ke dalam APK (baik aplikasi ini sendiri maupun aplikasi
  * yang dibangun dengannya), supaya isinya tidak langsung terbaca bila seseorang membuka APK dan
  * melihat ke folder assets. Skema: AES-256-CBC, kunci acak 32 byte per build (disimpan sebagai
  * entri "assets/kuncilua.bin" di dalam APK), IV acak 16 byte per berkas, ditandai awalan 4 byte "AES1".

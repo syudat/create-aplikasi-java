@@ -13,16 +13,14 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Pembuat proyek baru (port Java dari createProject + jembatan buatProyek
- * di main.lua). Menghasilkan folder + berkas proyek untuk tipe Java, Kotlin,
- * HTML, Situs Web, Compose, dan Python. Tipe Lua SUDAH DIHAPUS (keputusan final
- * al kautsar 2026-11-17 00:16: Lua tidak dipakai lagi).
- * Mengembalikan "OK:&lt;folder&gt;" bila berhasil, "GAGAL:&lt;pesan&gt;" bila gagal
- * (format sama seperti jembatan Lua, supaya pemanggil tidak berubah).
+ * Pembuat proyek baru.
+ * Menghasilkan folder + berkas proyek untuk tipe Java, Kotlin,
+ * HTML, Situs Web, Compose, dan Python.
+ * Mengembalikan "OK:&lt;folder&gt;" bila berhasil, "GAGAL:&lt;pesan&gt;" bila gagal.
  */
 public class BuatProyek {
 
-    /** PNG 1x1 transparan untuk icon.png bawaan (sama seperti main.lua). */
+    /** PNG 1x1 transparan untuk icon.png bawaan. */
     public static final String PNG_1X1_B64 =
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
 
@@ -30,7 +28,7 @@ public class BuatProyek {
     private static final String AKSARA_SEED =
             "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
 
-    /** Folder proyek: Download/project (sama seperti ROOT di main.lua). */
+    /** Folder proyek: Download/project. */
     public static File folderProyek() {
         return new File(Environment.getExternalStorageDirectory(), "Download/project");
     }
@@ -109,7 +107,7 @@ public class BuatProyek {
 
     /**
      * Buat proyek baru dari parameter. Tipe harus java/kotlin/html/situs/
-     * compose/python (bukan lua). Kembalikan "OK:&lt;folder&gt;" atau "GAGAL:&lt;pesan&gt;".
+     * compose/python. Kembalikan "OK:&lt;folder&gt;" atau "GAGAL:&lt;pesan&gt;".
      */
     public static String buat(Param p, File akar) {
         File dir = new File(akar, p.name);

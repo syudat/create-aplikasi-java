@@ -44,7 +44,7 @@ public class NotifikasiDebug {
             NotificationChannel ch = new NotificationChannel(
                     CHANNEL_ID, TeksUI.t("Debugging nirkabel"),
                     NotificationManager.IMPORTANCE_LOW);
-            ch.setDescription(TeksUI.t("Status debugging nirkabel Create Aplikasi."));
+            ch.setDescription(TeksUI.t("Status debugging nirkabel Kautsar Builder."));
             nm.createNotificationChannel(ch);
         } catch (Throwable ignored) {
         }

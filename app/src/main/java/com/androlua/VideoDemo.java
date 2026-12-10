@@ -72,7 +72,7 @@ public class VideoDemo {
                 TeksUI.t("Fitur kedua: bagian ini yang paling saya suka dari ") + nama + ".",
                 TeksUI.t("tangkapan layar fitur 2")));
         hasil.add(new Adegan("Penutup", 3,
-                TeksUI.t("Terima kasih sudah menonton. ") + nama + TeksUI.t(" dibuat dengan Create Aplikasi."),
+                TeksUI.t("Terima kasih sudah menonton. ") + nama + TeksUI.t(" dibuat dengan Kautsar Builder."),
                 TeksUI.t("ikon aplikasi")));
         return hasil;
     }

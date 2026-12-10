@@ -19,7 +19,7 @@ import novan.terminal.Env;
 /**
  * Pemasang lingkungan Termux (bootstrap) untuk Terminal Kautsar.
  *
- * Terminal di Create Aplikasi sebelumnya hanya memakai shell sistem
+ * Terminal di Kautsar Builder sebelumnya hanya memakai shell sistem
  * Android (/system/bin/sh) karena folder prefix aplikasi masih
  * kosong — tidak ada bash, pkg, apt, atau dpkg. Kelas ini mengunduh
  * bootstrap Termux resmi (per ABI), mengekstraknya ke prefix

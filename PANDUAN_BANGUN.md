@@ -36,7 +36,7 @@ Catatan: repo privat memakai kuota menit GitHub Actions gratis (2000 menit/bulan
 Pilih **Bangun > Bangun di perangkat (offline)**. Aplikasi merakit dan menandatangani APK sendiri:
 - `aapt2` (arm64 dan armv7) disertakan sebagai pustaka native aplikasi; pustaka pendukungnya ada di `app/src/main/jniLibs/{arm64-v8a,armeabi-v7a}`
   (disiapkan dengan `tools/siapkan_jnilibs.py` dari paket alat Termux).
-- Kerangka APK = APK Create Aplikasi by Al Kautsar yang terpasang (dex, pustaka native, resources.arsc).
+- Kerangka APK = APK Kautsar Builder yang terpasang (dex, pustaka native, resources.arsc).
 - Tanda tangan memakai pustaka apksig dan kunci debug bawaan (`assets/alat/debug.pk8` + `debug.der`).
 - Hasil: `<proyek>/bin/<nama.paket>.apk`, log: `<proyek>/bin/log-build.txt`.
 Batas: HP ARM saja, 64-bit (arm64-v8a) dan 32-bit (armeabi-v7a); x86/emulator tidak didukung. Memperbarui aplikasi yang sudah terpasang membutuhkan kunci yang sama (semua APK dari aplikasi ini memakai kunci bawaan yang sama).

@@ -27,8 +27,8 @@ import java.util.Locale;
  * Penerjemah Kode (Tahap 3H) — menerjemahkan kode antar bahasa secara
  * lokal (aturan pola, tanpa internet) memakai PenerjemahKode.
  *
- * Alur: pilih proyek -> pilih berkas sumber (.lua/.java/.kt) -> pilih
- * arah (Lua->Java, Java->Lua, Java->Kotlin) -> Terjemahkan -> hasil
+ * Alur: pilih proyek -> pilih berkas sumber (.java) -> pilih
+ * arah (Java->Kotlin) -> Terjemahkan -> hasil
  * ditampilkan beserta laporan pola yang tidak bisa diterjemahkan ->
  * "Simpan hasil" menulis berkas BARU (nama-terjemahan.<ext>) di folder
  * yang sama; berkas asli TIDAK PERNAH ditimpa.
@@ -42,7 +42,7 @@ public class PenerjemahKodeActivity extends Activity {
 
     private File dirProyek;
     private File berkasSumber;
-    private String arah = PenerjemahKode.LUA_JAVA;
+    private String arah = PenerjemahKode.JAVA_KOTLIN;
     private String kodeSumber = "";
     private PenerjemahKode.Hasil hasilTerjemah;
 
@@ -181,7 +181,7 @@ public class PenerjemahKodeActivity extends Activity {
         }
         final List<File> berkas = cariBerkasKode(dirProyek);
         if (berkas.isEmpty()) {
-            Toast.makeText(this, TeksUI.t("Tidak ada berkas .lua/.java/.kt di proyek ini."),
+            Toast.makeText(this, TeksUI.t("Tidak ada berkas .java di proyek ini"),
                     Toast.LENGTH_SHORT).show();
             announce(TeksUI.t("Tidak ada berkas kode di proyek ini."));
             return;
@@ -206,12 +206,8 @@ public class PenerjemahKodeActivity extends Activity {
                         btnSimpan.setEnabled(false);
                         // Arah bawaan mengikuti ekstensi sumber.
                         String nama = berkasSumber.getName().toLowerCase(Locale.ROOT);
-                        if (nama.endsWith(".lua")) {
-                            arah = PenerjemahKode.LUA_JAVA;
-                        } else if (nama.endsWith(".java")) {
+                        if (nama.endsWith(".java")) {
                             arah = PenerjemahKode.JAVA_KOTLIN;
-                        } else if (nama.endsWith(".kt")) {
-                            arah = PenerjemahKode.JAVA_LUA;
                         }
                         perbaruiArah();
                         announce(TeksUI.t("Berkas dipilih: ") + item[which]);
@@ -291,7 +287,7 @@ public class PenerjemahKodeActivity extends Activity {
         }
     }
 
-    /** Cari berkas .lua/.java/.kt di dalam proyek (rekursif, maks 100). */
+    /** Cari berkas .java di dalam proyek (rekursif, maks 100). */
     private static List<File> cariBerkasKode(File dir) {
         List<File> hasil = new ArrayList<>();
         cariRekursif(dir, hasil);
@@ -311,7 +307,7 @@ public class PenerjemahKodeActivity extends Activity {
                 }
             } else {
                 String n = f.getName().toLowerCase(Locale.ROOT);
-                if (n.endsWith(".lua") || n.endsWith(".java") || n.endsWith(".kt")) {
+                if (n.endsWith(".java")) {
                     hasil.add(f);
                 }
             }

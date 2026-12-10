@@ -33,7 +33,7 @@ import java.util.Map;
  * di tablet memakai qualifier lebar layar (values-sw600dp), bukan
  * deteksi perangkat saat jalan. Sinkronisasi pustaka bekerja lewat
  * berkas di penyimpanan yang sama (luring, tanpa server): proyek
- * yang tokennya diubah di luar Create Aplikasi, atau yang
+ * yang tokennya diubah di luar Kautsar Builder, atau yang
  * token-studio.txt-nya dihapus tangan, tidak ikut tersinkron sampai
  * ia memakai set itu lagi.
  */
@@ -352,7 +352,7 @@ public class StudioDesain {
 
     private static boolean tulisSemuaPustaka(File dirBersama, Map<String, Token> semua) {
         StringBuilder b = new StringBuilder();
-        b.append("# Pustaka token desain Create Aplikasi — satu set per bagian.\n");
+        b.append("# Pustaka token desain Kautsar Builder — satu set per bagian.\n");
         b.append("# Diubah lewat Studio Sistem Desain; jangan sunting tangan bila tidak perlu.\n");
         for (Map.Entry<String, Token> e : semua.entrySet()) {
             Token t = e.getValue();

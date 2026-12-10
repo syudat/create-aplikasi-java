@@ -63,7 +63,7 @@
     <application
         android:name="com.androlua.Aplikasi"
         android:icon="@drawable/icon"
-        android:label="Create Aplikasi by Al Kautsar"
+        android:label="Kautsar Builder"
         android:largeHeap="true"
         android:persistent="true"
         android:resizeableActivity="true"
@@ -74,7 +74,7 @@
         <activity
             android:name="com.androlua.HtmlActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Create Aplikasi by Al Kautsar"
+            android:label="Kautsar Builder"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
@@ -86,7 +86,7 @@
         <activity
             android:name="com.androlua.JavaHomeActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Create Aplikasi by Al Kautsar"
+            android:label="Kautsar Builder"
             android:theme="@style/app_theme"
             android:exported="true">
             <intent-filter>
@@ -94,6 +94,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name="com.androlua.update.MainActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:label="Pembaruan"
+            android:theme="@style/app_theme"
+            android:exported="false" />
         <activity
             android:name="com.androlua.CreateProjectActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
@@ -134,12 +140,6 @@
             android:name="com.androlua.PengaturanActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:label="Pengaturan"
-            android:theme="@style/app_theme"
-            android:exported="false" />
-        <activity
-            android:name="com.androlua.DonasiActivity"
-            android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Donasi ke Pengembang"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity

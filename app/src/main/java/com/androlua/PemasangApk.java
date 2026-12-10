@@ -17,7 +17,7 @@ import java.io.File;
  * Android 8 (API 26) ke atas: izin REQUEST_INSTALL_PACKAGES saja tidak cukup.
  * Pengguna harus mengaktifkan "Izinkan dari sumber ini" di Pengaturan untuk
  * aplikasi ini. Itu tidak bisa diminta lewat dialog izin biasa, harus dibuka
- * lewat Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES. Alurnya di main.lua:
+ * lewat Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES. Alurnya:
  *   bisaPasang() == false  -> tampilkan dialog -> mintaIzinPasang()
  *   setelah pengguna mengaktifkannya dan kembali, tekan "Pasang" lagi.
  *

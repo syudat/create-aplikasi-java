@@ -23,8 +23,7 @@ import java.util.List;
  * IDE membaca teks di strings.xml, layout, dan kode, menerjemahkannya
  * dengan kamus bawaan di dalam HP (tanpa internet, tanpa biaya), lalu
  * menulis values-&lt;bahasa&gt;/strings.xml (bila ada strings.xml),
- * tabel terjemahan-&lt;bahasa&gt;.lua (proyek Lua), dan laporan
- * terjemahan-&lt;bahasa&gt;.txt. Kata yang tidak ada di kamus dibiarkan
+ * dan laporan terjemahan-&lt;bahasa&gt;.txt. Kata yang tidak ada di kamus dibiarkan
  * apa adanya dan dilaporkan dengan jujur.
  */
 public class TerjemahActivity extends Activity {

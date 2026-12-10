@@ -48,15 +48,14 @@ public class Belajar {
     public static final Pelajaran[] SEMUA = {
         new Pelajaran("proyek-pertama", "1. Membuat proyek pertama",
                 "Proyek adalah wadah aplikasimu. Dari menu utama, tekan Buat Project, "
-                + "isi nama aplikasi dan nama paket, pilih jenis (Lua paling mudah untuk "
+                + "isi nama aplikasi dan nama paket, pilih jenis (Java paling mudah untuk "
                 + "pemula), lalu tekan Buat Proyek. Proyekmu tersimpan di folder "
                 + "Download/project dan bisa dibuka lagi di Kelola Project.",
                 "Buat satu proyek apa saja (jenis apa pun) lewat Buat Project."),
         new Pelajaran("tambah-tombol", "2. Menambah tombol",
-                "Tombol adalah cara pengguna menyentuh aplikasimu. Di proyek Lua, "
-                + "tombol dibuat dengan Button(activity) lalu ditambah ke layar dengan "
-                + "addView, dan aksinya ditulis di tombol.onClick. Di proyek Java, "
-                + "tombol dibuat dengan new Button(this). Coba template Kalkulator "
+                "Tombol adalah cara pengguna menyentuh aplikasimu. "
+                + "Di proyek Java, tombol dibuat dengan new Button(this). "
+                + "Coba template Kalkulator "
                 + "di Buat Project — di dalamnya sudah ada empat tombol operasi.",
                 "Buat proyek Kalkulator dari template, atau tambahkan satu tombol "
                 + "ke proyekmu sendiri."),
@@ -247,7 +246,7 @@ public class Belajar {
                 kumpulKode(f, keluar);
             } else {
                 String n = f.getName();
-                if (n.endsWith(".lua") || n.endsWith(".java") || n.endsWith(".kt")
+                if (n.endsWith(".java") || n.endsWith(".kt")
                         || n.endsWith(".xml") || n.endsWith(".html")) {
                     keluar.add(f);
                 }

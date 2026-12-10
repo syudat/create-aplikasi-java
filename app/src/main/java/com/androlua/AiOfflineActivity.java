@@ -190,7 +190,7 @@ public class AiOfflineActivity extends Activity {
         File dir = new File(ROOT + "/" + nama);
         String tipe = InfoProyek.tipe(dir);
         List<AiOffline.SaranNama> semua = new ArrayList<AiOffline.SaranNama>();
-        kumpulKode(dir, semua, "lua".equals(tipe));
+        kumpulKode(dir, semua);
         if (semua.isEmpty()) {
             tampilkan(TeksUI.t("Tidak ada nama variabel 1-2 huruf di proyek ") + nama + ".",
                     TeksUI.t("Tidak ada saran nama variabel."));
@@ -206,7 +206,7 @@ public class AiOfflineActivity extends Activity {
         tampilkan(sb.toString(), semua.size() + TeksUI.t(" saran nama variabel ditemukan."));
     }
 
-    private void kumpulKode(File dir, List<AiOffline.SaranNama> keluar, boolean lua) {
+    private void kumpulKode(File dir, List<AiOffline.SaranNama> keluar) {
         if (dir == null || !dir.isDirectory()) return;
         File[] daftar = dir.listFiles();
         if (daftar == null) return;
@@ -214,15 +214,14 @@ public class AiOfflineActivity extends Activity {
             File f = daftar[i];
             if (f.isDirectory()) {
                 if ("bin".equals(f.getName()) || ".git".equals(f.getName())) continue;
-                kumpulKode(f, keluar, lua);
+                kumpulKode(f, keluar);
             } else {
                 String n = f.getName();
-                boolean cocok = lua ? n.endsWith(".lua")
-                        : (n.endsWith(".java") || n.endsWith(".kt"));
+                boolean cocok = n.endsWith(".java") || n.endsWith(".kt");
                 if (!cocok) continue;
                 String isi = baca(f);
                 if (isi == null) continue;
-                List<AiOffline.SaranNama> saran = AiOffline.saranNamaVariabel(isi, lua);
+                List<AiOffline.SaranNama> saran = AiOffline.saranNamaVariabel(isi);
                 for (int j = 0; j < saran.size(); j++) {
                     AiOffline.SaranNama s = saran.get(j);
                     keluar.add(new AiOffline.SaranNama(namaRelatif(dir, f),

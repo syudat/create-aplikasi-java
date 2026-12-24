@@ -77,13 +77,21 @@ import java.io.File;
  * Proyek Lua lama disembunyikan dari daftar.
  */
 public class JavaHomeActivity extends Activity {
-    private static final String APP_NAME = "Kautsar Builder";
+    private static final String APP_NAME = "Kausar APK Builder Plus";
     private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
             + "/Download/project";
     private static final int MINTA_IZIN = 1;
+    private static final String[] NAMA_TAB = {
+            "Beranda", "Pengaturan", "Tema Aplikasi"
+    };
 
     private TextView noticeLabel;
     private Button noticeButton;
+    private LinearLayout isiTab;
+    private LinearLayout halamanBeranda;
+    private LinearLayout daftarProyekBeranda;
+    private final Button[] tombolTab = new Button[NAMA_TAB.length];
+    private int tabAktif = 0;
     /** Kode bahasa efektif layar ini (Tahap tampilan A, 2026-11-23). */
     private String kodeBahasa = "id";
 
@@ -106,14 +114,54 @@ public class JavaHomeActivity extends Activity {
                 java.util.Locale.getDefault().getLanguage());
         TeksUI.kodeAktif = kodeBahasa;
 
-        ScrollView sv = new ScrollView(this);
-        LinearLayout r = newRoot();
-        sv.addView(r);
-        setContentView(sv);
+        if (savedInstanceState != null) {
+            tabAktif = savedInstanceState.getInt("tab_aktif", 0);
+            if (tabAktif < 0 || tabAktif >= NAMA_TAB.length) tabAktif = 0;
+        }
 
-        heading(r, APP_NAME, 22);
-        // Nama pengembang di samping judul (perintah al kautsar 2026-11-23).
-        label(r, "Developer by al kautsar", true);
+        LinearLayout shell = newRoot();
+        setContentView(shell);
+        heading(shell, APP_NAME, 22);
+        label(shell, "Versi 1.0", true);
+        label(shell, "Developer by Alkausar", true);
+
+        LinearLayout barisTab = new LinearLayout(this);
+        barisTab.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams lpBarisTab = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpBarisTab.topMargin = dp(8);
+        shell.addView(barisTab, lpBarisTab);
+        for (int i = 0; i < NAMA_TAB.length; i++) {
+            final int tab = i;
+            Button b = new Button(this);
+            b.setText(NAMA_TAB[i]);
+            b.setContentDescription("Tab " + NAMA_TAB[i]);
+            GayaStudio.tombol(b);
+            b.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    tampilkanTab(tab);
+                }
+            });
+            LinearLayout.LayoutParams lpTab = new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            if (i > 0) lpTab.leftMargin = dp(4);
+            if (i < NAMA_TAB.length - 1) lpTab.rightMargin = dp(4);
+            barisTab.addView(b, lpTab);
+            tombolTab[i] = b;
+        }
+
+        ScrollView sv = new ScrollView(this);
+        isiTab = new LinearLayout(this);
+        isiTab.setOrientation(LinearLayout.VERTICAL);
+        sv.addView(isiTab);
+        shell.addView(sv, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        LinearLayout r = newRoot();
+        halamanBeranda = r;
+        heading(r, "Beranda", 20);
+        label(r, "Daftar proyek dan semua fitur pembuat aplikasi ada di halaman ini.", true);
 
         noticeLabel = label(r, t("Aplikasi perlu ") + pesanIzinPenyimpanan()
                 + t(" untuk menyimpan project di folder Download/project."), false);
@@ -124,13 +172,27 @@ public class JavaHomeActivity extends Activity {
             }
         });
 
+        heading(r, "Daftar Proyek", 16);
+        label(r, "Ketuk nama proyek untuk membuka editor. Tahan lama untuk membuka pengelolaan proyek.", true);
+        daftarProyekBeranda = new LinearLayout(this);
+        daftarProyekBeranda.setOrientation(LinearLayout.VERTICAL);
+        r.addView(daftarProyekBeranda, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        button(r, "Muat Ulang Daftar Proyek", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                perbaruiIzin();
+                muatDaftarProyekBeranda();
+                announce("Daftar proyek dimuat ulang.");
+            }
+        });
         button(r, t("Buat Project"), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 bukaBuatProyek();
             }
         });
-        button(r, t("Kelola Project"), new View.OnClickListener() {
+        button(r, "Kelola, Impor, Ekspor, dan Analisis Proyek", new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 bukaKelolaProyek();
@@ -199,7 +261,7 @@ public class JavaHomeActivity extends Activity {
             }
         });
         // Tahap 3J: kelompok visual menu utama (urutan tombol tidak berubah).
-        heading(r, t("Cloud, Tema & Lainnya"), 16);
+        heading(r, "Cloud dan Lainnya", 16);
         button(r, t("Sinkronisasi Cloud"), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -210,12 +272,6 @@ public class JavaHomeActivity extends Activity {
             @Override
             public void onClick(View v) {
                 bukaBackend();
-            }
-        });
-        button(r, t("Desainer Tema"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaTema();
             }
         });
         button(r, t("Pembuat Animasi"), new View.OnClickListener() {
@@ -496,20 +552,6 @@ public class JavaHomeActivity extends Activity {
                 bukaArsitekturProyek();
             }
         });
-        // Kelompok Pengaturan (koreksi 2026-11-24): Pengaturan AI dan
-        // Konektor berdampingan di sini, bukan sesudah Pemantau Kinerja.
-        heading(r, t("Pengaturan"), 16);
-        barisDuaTombol(r, t("Pengaturan AI"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaPengaturanAi();
-            }
-        }, t("Konektor"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaKonektor();
-            }
-        });
         // Tahap 3J: kelompok visual menu utama (urutan tombol tidak berubah).
         heading(r, t("Alat"), 16);
         button(r, t("Terminal"), new View.OnClickListener() {
@@ -533,7 +575,9 @@ public class JavaHomeActivity extends Activity {
         });
 
         perbaruiIzin();
-        announce(APP_NAME);
+        muatDaftarProyekBeranda();
+        tampilkanTab(tabAktif);
+        announce(APP_NAME + ", versi 1.0, tab " + NAMA_TAB[tabAktif]);
         // Analitik: catat kunjungan layar utama (sekali per onCreate).
         AnalitikActivity.catatLayar(this, t("Layar Utama"));
         // Log crash: tampilkan log pembukaan sebelumnya yang berakhir crash.
@@ -556,6 +600,269 @@ public class JavaHomeActivity extends Activity {
     }
 
     @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt("tab_aktif", tabAktif);
+    }
+
+    /** Tampilkan satu dari tiga tab utama Plus: Beranda, Pengaturan, Tema Aplikasi. */
+    private void tampilkanTab(int tab) {
+        if (tab < 0 || tab >= NAMA_TAB.length) tab = 0;
+        tabAktif = tab;
+        if (isiTab == null) return;
+        isiTab.removeAllViews();
+        if (tab == 0) {
+            if (halamanBeranda != null) isiTab.addView(halamanBeranda);
+            muatDaftarProyekBeranda();
+        } else if (tab == 1) {
+            isiTab.addView(bangunHalamanPengaturan());
+        } else {
+            isiTab.addView(bangunHalamanTemaAplikasi());
+        }
+        for (int i = 0; i < tombolTab.length; i++) {
+            if (tombolTab[i] == null) continue;
+            boolean aktif = i == tab;
+            tombolTab[i].setSelected(aktif);
+            tombolTab[i].setContentDescription("Tab " + NAMA_TAB[i]
+                    + (aktif ? ", sedang dipilih" : ""));
+        }
+        setTitle(APP_NAME + " - " + NAMA_TAB[tab]);
+        announce("Tab " + NAMA_TAB[tab]);
+    }
+
+    /** Isi tab Pengaturan: semua kategori dan layar pengaturan lama. */
+    private LinearLayout bangunHalamanPengaturan() {
+        LinearLayout r = newRoot();
+        heading(r, "Pengaturan", 20);
+        label(r, "Pengaturan aplikasi, AI, kunci API, bahasa, dan pembaruan.", true);
+
+        button(r, "Semua Pengaturan", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                bukaPengaturan();
+            }
+        });
+        button(r, "Pengaturan AI", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                bukaPengaturanAi();
+            }
+        });
+        button(r, "Kelola Kunci API", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                bukaKelolaKunciApi();
+            }
+        });
+        button(r, "Konektor", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                bukaKonektor();
+            }
+        });
+        tambahTombolKategoriPengaturan(r, "Pengaturan GitHub", "github");
+        tambahTombolKategoriPengaturan(r, "Pengaturan Bangun APK Perangkat", "bangun");
+        tambahTombolKategoriPengaturan(r, "Tanda Tangan", "tandatangan");
+        tambahTombolKategoriPengaturan(r, "Folder Proyek", "folder");
+        tambahTombolKategoriPengaturan(r, "Bahasa dan Suara", "bahasa");
+        button(r, "Pilih Bahasa Aplikasi", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                bukaBahasaAplikasi();
+            }
+        });
+        tambahTombolKategoriPengaturan(r, "Ukuran Teks dan Tampilan", "font");
+        tambahTombolKategoriPengaturan(r, "Build", "build");
+        tambahTombolKategoriPengaturan(r, "Notifikasi", "notifikasi");
+        tambahTombolKategoriPengaturan(r, "Cadangan Otomatis", "cadangan");
+        tambahTombolKategoriPengaturan(r, "Privasi dan Data", "privasi");
+        button(r, "Pembaruan Aplikasi", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                bukaPembaruanAplikasi();
+            }
+        });
+        return r;
+    }
+
+    private void tambahTombolKategoriPengaturan(LinearLayout parent, String teks,
+            final String kategori) {
+        button(parent, teks, new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                bukaKategoriPengaturan(kategori);
+            }
+        });
+    }
+
+    private void bukaKategoriPengaturan(String kategori) {
+        try {
+            Intent it = new Intent(this, PengaturanActivity.class);
+            it.putExtra(PengaturanActivity.EXTRA_KATEGORI, kategori);
+            startActivity(it);
+        } catch (Throwable e) {
+            Toast.makeText(this, "Gagal membuka pengaturan: " + e.getMessage(),
+                    Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void bukaKelolaKunciApi() {
+        try {
+            startActivity(new Intent(this, KelolaKunciActivity.class));
+            announce("Kelola Kunci API dibuka.");
+        } catch (Throwable e) {
+            Toast.makeText(this, "Gagal membuka Kelola Kunci API: " + e.getMessage(),
+                    Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void bukaBahasaAplikasi() {
+        try {
+            startActivity(new Intent(this, BahasaActivity.class));
+            announce("Pilih Bahasa Aplikasi dibuka.");
+        } catch (Throwable e) {
+            Toast.makeText(this, "Gagal membuka pemilih bahasa: " + e.getMessage(),
+                    Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void bukaPembaruanAplikasi() {
+        try {
+            startActivity(new Intent(this, com.androlua.update.MainActivity.class));
+            announce("Pembaruan Aplikasi dibuka.");
+        } catch (Throwable e) {
+            Toast.makeText(this, "Gagal membuka pembaruan: " + e.getMessage(),
+                    Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    /** Isi tab Tema Aplikasi: aksen aplikasi lama plus desainer tema proyek. */
+    private LinearLayout bangunHalamanTemaAplikasi() {
+        LinearLayout r = newRoot();
+        heading(r, "Tema Aplikasi", 20);
+        String temaKini = PengaturanActivity.temaAplikasi(this);
+        label(r, "Tema saat ini: " + PaletStudio.namaTema(temaKini), false);
+        label(r, "Pilih warna aksen aplikasi. Pilihan langsung tersimpan dan dipakai.", true);
+        for (int i = 0; i < PaletStudio.SEMUA_TEMA.length; i++) {
+            final PaletStudio.TemaAksen tema = PaletStudio.SEMUA_TEMA[i];
+            boolean aktif = tema.id.equals(temaKini);
+            Button b = button(r, "Tema " + tema.nama + (aktif ? ", sedang dipakai" : ""),
+                    new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            pilihTemaAplikasi(tema.id);
+                        }
+                    });
+            b.setSelected(aktif);
+            b.setContentDescription("Tema " + tema.nama
+                    + (aktif ? ", sedang dipakai" : ""));
+        }
+        heading(r, "Tema Proyek", 16);
+        label(r, "Atur tema aplikasi hasil buatan pengguna.", true);
+        button(r, "Desainer Tema Proyek", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                bukaTema();
+            }
+        });
+        button(r, "Studio Sistem Desain", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                bukaStudioDesain();
+            }
+        });
+        return r;
+    }
+
+    private void pilihTemaAplikasi(String idTema) {
+        try {
+            PengaturanActivity.baca(this).edit()
+                    .putString(PengaturanActivity.KUNCI_TEMA, idTema)
+                    .apply();
+            PaletStudio.terapkanTema(idTema);
+            Toast.makeText(this, "Tema tersimpan: " + PaletStudio.namaTema(idTema),
+                    Toast.LENGTH_SHORT).show();
+            announce("Tema tersimpan: " + PaletStudio.namaTema(idTema));
+            recreate();
+        } catch (Throwable e) {
+            Toast.makeText(this, "Gagal menyimpan tema: " + e.getMessage(),
+                    Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    /** Daftar proyek langsung di Beranda, memakai pembaca proyek lama. */
+    private void muatDaftarProyekBeranda() {
+        if (daftarProyekBeranda == null) return;
+        daftarProyekBeranda.removeAllViews();
+        String hasil = "";
+        try {
+            hasil = InfoProyek.daftar(new File(ROOT));
+        } catch (Throwable e) {
+            label(daftarProyekBeranda,
+                    "Gagal memuat daftar proyek: " + e.getMessage(), true);
+            return;
+        }
+        int jumlah = 0;
+        if (hasil != null && !hasil.isEmpty()) {
+            for (String baris : hasil.split("\n")) {
+                if (baris == null || baris.isEmpty()) continue;
+                String[] p = baris.split("\\|", -1);
+                final String nama = p.length > 0 ? p[0] : "";
+                if (nama.isEmpty()) continue;
+                String paket = p.length > 1 ? p[1] : "?";
+                String versi = p.length > 2 ? p[2] : "?";
+                String tipe = p.length > 3 && !p[3].isEmpty() ? p[3] : "java";
+                String teks = "Proyek " + nama + "\n" + paket + " - versi " + versi
+                        + " - " + labelTipeProyek(tipe);
+                Button b = button(daftarProyekBeranda, teks, new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        bukaEditorProyekBeranda(nama);
+                    }
+                });
+                b.setContentDescription("Proyek " + nama + ", " + labelTipeProyek(tipe)
+                        + ", versi " + versi + ". Ketuk untuk membuka editor.");
+                b.setOnLongClickListener(new View.OnLongClickListener() {
+                    @Override
+                    public boolean onLongClick(View v) {
+                        bukaKelolaProyek();
+                        return true;
+                    }
+                });
+                jumlah++;
+            }
+        }
+        if (jumlah == 0) {
+            label(daftarProyekBeranda,
+                    "Belum ada proyek. Tekan Buat Project untuk membuat proyek baru.", true);
+        }
+    }
+
+    private String labelTipeProyek(String tipe) {
+        if ("html".equals(tipe)) return "HTML";
+        if ("situs".equals(tipe)) return "Situs Web";
+        if ("java".equals(tipe)) return "Java";
+        if ("kotlin".equals(tipe)) return "Kotlin";
+        if ("compose".equals(tipe)) return "Compose";
+        if ("python".equals(tipe)) return "Python";
+        return tipe;
+    }
+
+    private void bukaEditorProyekBeranda(String nama) {
+        try {
+            Intent it = new Intent(this, EditorActivity.class);
+            it.putExtra(EditorActivity.EXTRA_DIR, ROOT + "/" + nama);
+            startActivity(it);
+            PerekamAksi.catat(new File(getFilesDir(), PerekamAksi.NAMA_BERKAS),
+                    "buka", nama, "");
+            announce("Editor proyek " + nama + " dibuka.");
+        } catch (Throwable e) {
+            Toast.makeText(this, "Gagal membuka editor: " + e.getMessage(),
+                    Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         // Perbaikan 2026-11-24 (laporan al kautsar: ganti bahasa tidak
@@ -573,6 +880,7 @@ public class JavaHomeActivity extends Activity {
         // Pengguna mungkin baru memberi izin di Pengaturan lalu kembali ke sini:
         // perbarui pemberitahuan.
         perbaruiIzin();
+        muatDaftarProyekBeranda();
         // Sama seperti onResume(): lanjutkan pemasangan APK yang
         // tertunda izinnya bila pengguna baru kembali dari Pengaturan.
         PasangHelper.lanjutkanPasangTertunda(this);
@@ -580,7 +888,11 @@ public class JavaHomeActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        // Back di home keluar dari aplikasi (bukan menampilkan layar lain).
+        // Dari Pengaturan/Tema kembali ke Beranda; dari Beranda keluar.
+        if (tabAktif != 0) {
+            tampilkanTab(0);
+            return;
+        }
         finishAffinity();
     }
 
@@ -603,8 +915,9 @@ public class JavaHomeActivity extends Activity {
         String t = String.valueOf(item.getTitle());
         if (TeksUI.t("Muat ulang").equals(t)) {
             perbaruiIzin();
+            muatDaftarProyekBeranda();
         } else if (TeksUI.teks(kodeBahasa, t("Pengaturan")).equals(t)) {
-            bukaPengaturan();
+            tampilkanTab(1);
         } else {
             return super.onOptionsItemSelected(item);
         }

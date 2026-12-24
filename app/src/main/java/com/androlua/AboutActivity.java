@@ -40,15 +40,15 @@ public class AboutActivity extends Activity {
     // Teks panduan lengkap, bahasa baku/formal gaya deskripsi Play Store
     // (ditulis ulang dari TENTANG; 209 baris).
     private static final String TENTANG =
-    "Selamat datang di Kautsar Builder"
+    "Selamat datang di Kausar APK Builder Plus"
     + "\n" +
-    "Kautsar Builder adalah aplikasi pembuat aplikasi Android yang berjalan langsung di ponsel, tanpa memerlukan laptop. Aplikasi ini memungkinkan siapa saja membuat aplikasi Android sendiri, termasuk pengguna yang baru belajar membuat aplikasi dan pengguna pembaca layar. Panduan lengkap penggunaan aplikasi ini tersedia di layar Tentang Alat ini."
+    "Kausar APK Builder Plus adalah aplikasi pembuat aplikasi Android yang berjalan langsung di ponsel, tanpa memerlukan laptop. Aplikasi ini memungkinkan siapa saja membuat aplikasi Android sendiri, termasuk pengguna yang baru belajar membuat aplikasi dan pengguna pembaca layar. Panduan lengkap penggunaan aplikasi ini tersedia di layar Tentang Alat ini."
     + "\n" +
     ""
     + "\n" +
     TeksUI.t("Apa aplikasi ini dan untuk siapa")
     + "\n" +
-    "Kautsar Builder adalah alat pembuat aplikasi Android yang berjalan di ponsel. Aplikasi ini ditujukan bagi siapa saja yang ingin membuat aplikasi Android sendiri, termasuk pemula dan pengguna pembaca layar. Aplikasi ini menyediakan editor kode, tombol Jalankan untuk menguji proyek, tombol Bangun untuk membuat APK, serta menu untuk menandatangani dan memasang APK."
+    "Kausar APK Builder Plus adalah alat pembuat aplikasi Android yang berjalan di ponsel. Aplikasi ini ditujukan bagi siapa saja yang ingin membuat aplikasi Android sendiri, termasuk pemula dan pengguna pembaca layar. Aplikasi ini menyediakan editor kode, tombol Jalankan untuk menguji proyek, tombol Bangun untuk membuat APK, serta menu untuk menandatangani dan memasang APK."
     + "\n" +
     ""
     + "\n" +

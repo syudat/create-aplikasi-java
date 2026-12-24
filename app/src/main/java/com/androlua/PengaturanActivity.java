@@ -44,6 +44,8 @@ import java.io.File;
  * dan helper GayaStudio (tema terang ala Android Studio, Tahap 3J).
  */
 public class PengaturanActivity extends Activity {
+    /** Kategori awal dari tab Pengaturan Kausar APK Builder Plus. */
+    public static final String EXTRA_KATEGORI = "kategori_awal";
     public static final String NAMA_PREF = "pengaturan";
 
     public static final String KUNCI_BAHASA = "bahasa";
@@ -241,7 +243,13 @@ public class PengaturanActivity extends Activity {
         pref = getSharedPreferences(NAMA_PREF, MODE_PRIVATE);
         // Terapkan tema aplikasi yang tersimpan (reorganisasi pengaturan 2026-11-17).
         PaletStudio.terapkanTema(temaAplikasi(this));
-        tampilkanMenuKategori();
+        String kategoriAwal = getIntent() == null ? null
+                : getIntent().getStringExtra(EXTRA_KATEGORI);
+        if (kategoriAwal != null && !kategoriAwal.isEmpty()) {
+            tampilkanKategori(kategoriAwal);
+        } else {
+            tampilkanMenuKategori();
+        }
     }
 
     @Override
@@ -287,8 +295,6 @@ public class PengaturanActivity extends Activity {
                 t("Penyedia AI untuk pembuatan aplikasi (online menyusul; saat ini masih AI lokal)"));
         tombolKategori(t("Pengaturan Bangun APK Perangkat"), "bangun",
                 t("Simpan kata sandi keystore dan history build di perangkat."));
-        tombolKategori(t("Tema"), "tema",
-                t("Warna aplikasi (aksen tombol)."));
         tombolKategori(t("Tanda Tangan"), "tandatangan",
                 t("Buat keystore untuk tanda tangan pribadi."));
         tombolKategori(t("Folder Proyek"), "folder",

@@ -2,8 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     package="com.androlua"
-    android:versionCode="5800"
-    android:versionName="5.8">
+    android:versionCode="1"
+    android:versionName="1.0">
     <uses-feature
         android:name="android.hardware.telephony"
         android:required="false" />
@@ -63,7 +63,7 @@
     <application
         android:name="com.androlua.Aplikasi"
         android:icon="@drawable/icon"
-        android:label="Kautsar Builder"
+        android:label="Kausar APK Builder Plus"
         android:largeHeap="true"
         android:persistent="true"
         android:resizeableActivity="true"
@@ -74,7 +74,7 @@
         <activity
             android:name="com.androlua.HtmlActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Kautsar Builder"
+            android:label="Kausar APK Builder Plus"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
@@ -86,7 +86,7 @@
         <activity
             android:name="com.androlua.JavaHomeActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Kautsar Builder"
+            android:label="Kausar APK Builder Plus"
             android:theme="@style/app_theme"
             android:exported="true">
             <intent-filter>
@@ -217,7 +217,7 @@
         <activity
             android:name="com.androlua.TemaActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Desainer Tema"
+            android:label="Tema Aplikasi"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity

@@ -185,7 +185,7 @@ public class BangunCompose {
             // induk (parent) dari URLClassLoader -Xplugin. Bila plugin
             // tidak ada di sini, kotlinc jalan tanpa plugin Compose.
             kotlinCl = buatDexClassLoader(
-                    kotlinDexJar.getPath() + File.pathSeparator + pluginDexJar.getPath(), odex, induk);
+                    kotlinDexJar.getPath() + File.pathSeparator + pluginDexJar.getPath(), odex, String.class.getClassLoader());
         } catch (Exception e) {
             throw new IOException(TeksUI.t("Compiler Kotlin / plugin Compose rusak atau tidak bisa dimuat. Coba pasang ulang aplikasi Kautsar Builder."), e);
         }

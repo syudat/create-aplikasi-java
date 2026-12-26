@@ -129,7 +129,7 @@ public class BangunKotlin {
         try {
             // DexClassLoader memvalidasi dex saat dibuat; dex yang rusak
             // melempar IOException berbahasa Inggris yang samar bagi pengguna.
-            kotlinCl = buatDexClassLoader(kotlinDexJar.getPath(), odex, induk);
+            kotlinCl = buatDexClassLoader(kotlinDexJar.getPath(), odex, String.class.getClassLoader());
         } catch (Exception e) {
             throw new IOException(TeksUI.t("Compiler Kotlin rusak/tidak bisa dimuat (kotlin-compiler-dex.jar mungkin rusak). Coba pasang ulang aplikasi Kautsar Builder."), e);
         }

@@ -12,6 +12,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintStream;
 import java.lang.reflect.Method;
+import java.net.URL;
+import java.util.Collections;
+import java.util.Enumeration;
+import java.util.jar.JarFile;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -449,7 +453,26 @@ public class BangunCompose {
 
 
     private static Object buatDexClassLoaderAnakDulu(String dexPath, File odex, ClassLoader induk) {
+        final String[] jalurDex = dexPath.split(java.io.File.pathSeparator);
         return new DexClassLoader(dexPath, odex.getPath(), null, induk) {
+            @Override public URL getResource(String nama) {
+                URL u = findResource(nama);
+                if (u != null) return u;
+                for (String jalur : jalurDex) {
+                    try {
+                        JarFile jf = new JarFile(jalur);
+                        boolean ada = jf.getEntry(nama) != null;
+                        jf.close();
+                        if (ada) return new URL("jar:file:" + jalur + "!/" + nama);
+                    } catch (Exception ignored) {}
+                }
+                return super.getResource(nama);
+            }
+            @Override public Enumeration<URL> getResources(String nama) throws java.io.IOException {
+                URL u = getResource(nama);
+                if (u != null) return Collections.enumeration(Collections.singletonList(u));
+                return super.getResources(nama);
+            }
             @Override protected Class<?> loadClass(String nama, boolean resolve) throws ClassNotFoundException {
                 if (nama.startsWith("kotlin.") || nama.startsWith("org.jetbrains.")) {
                     synchronized (this) {

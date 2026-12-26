@@ -5,7 +5,7 @@ SDKM=$(ls -d "$SDK"/cmdline-tools/*/bin/sdkmanager | head -n1)
 yes | "$SDKM" --licenses > /dev/null 2>&1 || true
 "$SDKM" "emulator" "system-images;android-29;default;x86_64" || exit 0
 export PATH="$SDK/emulator:$SDK/platform-tools:$PATH"
-echo no | avdmanager create avd -n uji -k "system-images;android-29;default;x86_64" -d pixel_4 --force || exit 0
+echo no | "$SDK"/cmdline-tools/latest/bin/avdmanager create avd -n uji -k "system-images;android-29;default;x86_64" -d pixel_4 --force || exit 0
 emulator -avd uji -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot &
 adb wait-for-device
 for i in $(seq 1 120); do

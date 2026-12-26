@@ -18,6 +18,7 @@
         android:name="com.androlua.Aplikasi"
         android:icon="@drawable/icon"
         android:label="{{LABEL}}"
+        android:extractNativeLibs="true"
         android:largeHeap="true"
         android:persistent="true"
         android:resizeableActivity="true"

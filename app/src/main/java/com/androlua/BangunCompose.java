@@ -1,6 +1,7 @@
 package com.androlua;
 
 import android.content.Context;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -131,6 +132,13 @@ public class BangunCompose {
     // ------------------------------------------------------------------ alur utama
 
     private List<byte[]> jalankan() throws Exception {
+        // Compiler Kotlin DEX 038 hanya bisa dimuat Android 8.0 (API 26)
+        // ke atas; di bawah itu DexClassLoader gagal samar, jadi beri
+        // pesan jelas. Jalur Java/HTML/Situs/Python tidak terpengaruh.
+        if (Build.VERSION.SDK_INT < 26)
+            throw new IOException("Build Compose butuh Android 8.0 (API 26) ke atas; "
+                    + "perangkat ini Android API " + Build.VERSION.SDK_INT
+                    + ". Gunakan proyek Java, HTML, Situs Web, atau Python di perangkat ini.");
         if (!new File(ctx.getApplicationInfo().nativeLibraryDir).isDirectory())
             throw new IOException(TeksUI.t("Direktori native tidak ditemukan"));
 

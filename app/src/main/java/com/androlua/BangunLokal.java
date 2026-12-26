@@ -753,24 +753,29 @@ public class BangunLokal {
             }
 
             // Python (Chaquopy): salin runtime ke APK hasil — aset ke
-            // assets/chaquopy/ dan pustaka native ke lib/<abi>/. Semua
-            // ditulis STORED (tanpa kompresi): berkas .imy WAJIB stored
-            // supaya AssetFinder Chaquopy bisa seek cepat (lihat Common.
-            // assetZip di runtime Chaquopy), dan .so di lib/ WAJIB stored
-            // supaya System.loadLibrary bisa memuatnya. Berkas proyek
-            // menang bila namanya sama (ditulis.add).
+            // assets/chaquopy/ dan pustaka native ke lib/<abi>/. Berkas
+            // .imy WAJIB STORED supaya AssetFinder Chaquopy bisa seek
+            // cepat (lihat Common.assetZip di runtime Chaquopy). Berkas
+            // .so dan .pem DIKOMPRES: .so di lib/ diekstrak pemasang
+            // Android (extractNativeLibs=true di manifest hasil) dan
+            // .so bootstrap-native diekstrak Chaquopy lewat AssetManager
+            // yang membuka kompresi secara transparan. Tanpa kompresi
+            // runtime dua ABI saja 31 MB sehingga APK contoh Python
+            // membengkak sampai 49 MB. Berkas proyek menang bila namanya
+            // sama (ditulis.add).
             if (dirPython != null) {
                 File dirChaquopy = new File(dirPython, "chaquopy");
                 for (String rel : BangunPython.daftarBerkas(dirChaquopy, "")) {
                     String name = "assets/chaquopy/" + rel;
                     if (!ditulis.add(name)) continue;
-                    tambah(zos, cnt, name, baca(new File(dirChaquopy, rel)), false);
+                    tambah(zos, cnt, name, baca(new File(dirChaquopy, rel)),
+                            rel.endsWith(".so") || rel.endsWith(".pem"));
                 }
                 File dirLibPy = new File(dirPython, "lib");
                 for (String rel : BangunPython.daftarBerkas(dirLibPy, "")) {
                     String name = "lib/" + rel;
                     if (!ditulis.add(name)) continue;
-                    tambah(zos, cnt, name, baca(new File(dirLibPy, rel)), false);
+                    tambah(zos, cnt, name, baca(new File(dirLibPy, rel)), true);
                 }
                 log.append(TeksUI.t("Runtime Python disalin ke APK: "))
                         .append(BangunPython.daftarBerkas(dirChaquopy, "").size())

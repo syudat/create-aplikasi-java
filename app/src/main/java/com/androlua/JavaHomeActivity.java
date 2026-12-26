@@ -133,6 +133,7 @@ public class JavaHomeActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        AutoUjiEmulator.mulaiBilaEmulator(this);
         // Cadangan otomatis: pasang/batalkan jadwal mengikuti pilihan
         // tersimpan, supaya pilihan lama langsung aktif tanpa harus
         // membuka Pengaturan lagi. Aman dipanggil berulang.

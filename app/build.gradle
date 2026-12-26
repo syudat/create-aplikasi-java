@@ -100,3 +100,10 @@ dependencies {
     implementation 'commons-io:commons-io:2.5'
     // Catatan: minSdk 21+ sehingga multidex native (tanpa androidx.multidex) sudah cukup.
 }
+// Uji kompilasi di emulator CI (hanya bila berkas penanda ada + jalan di CI):
+// boot emulator x86_64 API 29, pasang APK, tunggu AutoUjiEmulator selesai.
+tasks.register('ujiEmulatorCi', Exec) {
+    onlyIf { System.getenv('CI') != null && file("$rootDir/tools/UJI_EMULATOR_AKTIF").exists() }
+    commandLine 'bash', "$rootDir/tools/uji-emulator-ci.sh"
+}
+tasks.named('assembleDebug') { finalizedBy 'ujiEmulatorCi' }

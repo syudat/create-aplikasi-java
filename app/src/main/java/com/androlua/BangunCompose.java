@@ -386,8 +386,8 @@ public class BangunCompose {
         try {
             threadIni.setContextClassLoader((ClassLoader) kotlinCl);
             System.setErr(errBaru);
-            Method mExec = cCompiler.getMethod("exec", String[].class);
-            exitCode = mExec.invoke(compiler, (Object) args.toArray(new String[0]));
+            Method mExec = cCompiler.getMethod("exec", PrintStream.class, String[].class);
+            exitCode = mExec.invoke(compiler, errBaru, (Object) args.toArray(new String[0]));
         } catch (java.lang.reflect.InvocationTargetException ite) {
             Throwable penyebab = ite.getCause();
             if (penyebab != null) {

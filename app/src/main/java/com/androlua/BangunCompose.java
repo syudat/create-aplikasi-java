@@ -1,6 +1,7 @@
 package com.androlua;
 
 import android.content.Context;
+import dalvik.system.DexClassLoader;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -184,8 +185,8 @@ public class BangunCompose {
             // ini, karena ServiceLoaderLite memuatnya lewat delegasi ke
             // induk (parent) dari URLClassLoader -Xplugin. Bila plugin
             // tidak ada di sini, kotlinc jalan tanpa plugin Compose.
-            kotlinCl = buatDexClassLoader(
-                    kotlinDexJar.getPath() + File.pathSeparator + pluginDexJar.getPath(), odex, String.class.getClassLoader());
+            kotlinCl = buatDexClassLoaderAnakDulu(
+                    kotlinDexJar.getPath() + File.pathSeparator + pluginDexJar.getPath(), odex, induk);
         } catch (Exception e) {
             throw new IOException(TeksUI.t("Compiler Kotlin / plugin Compose rusak atau tidak bisa dimuat. Coba pasang ulang aplikasi Kautsar Builder."), e);
         }
@@ -444,6 +445,26 @@ public class BangunCompose {
         Class<?> c = Class.forName("dalvik.system.DexClassLoader");
         return c.getConstructor(String.class, String.class, String.class, ClassLoader.class)
                 .newInstance(dexPath, odex.getPath(), null, induk);
+    }
+
+
+    private static Object buatDexClassLoaderAnakDulu(String dexPath, File odex, ClassLoader induk) {
+        return new DexClassLoader(dexPath, odex.getPath(), null, induk) {
+            @Override protected Class<?> loadClass(String nama, boolean resolve) throws ClassNotFoundException {
+                if (nama.startsWith("kotlin.") || nama.startsWith("org.jetbrains.")) {
+                    synchronized (getClassLoadingLock(nama)) {
+                        Class<?> c = findLoadedClass(nama);
+                        if (c == null) {
+                            try { c = findClass(nama); }
+                            catch (ClassNotFoundException e) { c = super.loadClass(nama, false); }
+                        }
+                        if (resolve) resolveClass(c);
+                        return c;
+                    }
+                }
+                return super.loadClass(nama, resolve);
+            }
+        };
     }
 
     private static Class<?> loadClass(Object dexClassLoader, String nama) throws Exception {

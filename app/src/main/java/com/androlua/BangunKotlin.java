@@ -1,6 +1,7 @@
 package com.androlua;
 
 import android.content.Context;
+import dalvik.system.DexClassLoader;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -129,7 +130,7 @@ public class BangunKotlin {
         try {
             // DexClassLoader memvalidasi dex saat dibuat; dex yang rusak
             // melempar IOException berbahasa Inggris yang samar bagi pengguna.
-            kotlinCl = buatDexClassLoader(kotlinDexJar.getPath(), odex, String.class.getClassLoader());
+            kotlinCl = buatDexClassLoaderAnakDulu(kotlinDexJar.getPath(), odex, induk);
         } catch (Exception e) {
             throw new IOException(TeksUI.t("Compiler Kotlin rusak/tidak bisa dimuat (kotlin-compiler-dex.jar mungkin rusak). Coba pasang ulang aplikasi Kautsar Builder."), e);
         }
@@ -369,6 +370,26 @@ public class BangunKotlin {
         Class<?> c = Class.forName("dalvik.system.DexClassLoader");
         return c.getConstructor(String.class, String.class, String.class, ClassLoader.class)
                 .newInstance(dexPath, odex.getPath(), null, induk);
+    }
+
+
+    private static Object buatDexClassLoaderAnakDulu(String dexPath, File odex, ClassLoader induk) {
+        return new DexClassLoader(dexPath, odex.getPath(), null, induk) {
+            @Override protected Class<?> loadClass(String nama, boolean resolve) throws ClassNotFoundException {
+                if (nama.startsWith("kotlin.") || nama.startsWith("org.jetbrains.")) {
+                    synchronized (getClassLoadingLock(nama)) {
+                        Class<?> c = findLoadedClass(nama);
+                        if (c == null) {
+                            try { c = findClass(nama); }
+                            catch (ClassNotFoundException e) { c = super.loadClass(nama, false); }
+                        }
+                        if (resolve) resolveClass(c);
+                        return c;
+                    }
+                }
+                return super.loadClass(nama, resolve);
+            }
+        };
     }
 
     private static Class<?> loadClass(Object dexClassLoader, String nama) throws Exception {

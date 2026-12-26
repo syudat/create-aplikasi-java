@@ -802,8 +802,10 @@ public class ProjectsActivity extends Activity {
             nama = namaDariUri(uri);
         }
         if (nama == null || nama.isEmpty()) nama = TeksUI.t("Proyek");
+        // Berkas sementara TIDAK dihapus di sini: dialog Timpa/Nama baru
+        // berjalan asinkron dan ZIP masih dibutuhkan saat pilihan
+        // diklik. Penghapusan dilakukan selesaikanImpor/batal.
         imporZipKeProyek(sementara, nama, "diimpor");
-        sementara.delete();
     }
 
     private String namaDariUri(Uri uri) {
@@ -856,7 +858,12 @@ public class ProjectsActivity extends Activity {
                         mintaNamaBaru(zip, nama, kataKerja);
                     }
                 })
-                .setNegativeButton(TeksUI.t("Batal"), null)
+                .setNegativeButton(TeksUI.t("Batal"), new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        hapusZipSementara(zip);
+                    }
+                })
                 .show();
         announce(TeksUI.t("Proyek ") + nama + TeksUI.t(" sudah ada. Timpa proyek lama, atau simpan dengan nama baru?"));
     }
@@ -886,12 +893,31 @@ public class ProjectsActivity extends Activity {
                         selesaikanImpor(zip, tujuan, kataKerja);
                     }
                 })
-                .setNegativeButton(TeksUI.t("Batal"), null)
+                .setNegativeButton(TeksUI.t("Batal"), new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        hapusZipSementara(zip);
+                    }
+                })
                 .show();
+    }
+
+    // Hanya ZIP salinan sementara di cache yang dihapus; berkas
+    // cadangan asli pengguna (Pulihkan) tidak disentuh.
+    private void hapusZipSementara(File zip) {
+        try {
+            if (zip != null && getCacheDir() != null
+                    && zip.getCanonicalPath().startsWith(
+                            getCacheDir().getCanonicalPath())) {
+                zip.delete();
+            }
+        } catch (Throwable ignored) {
+        }
     }
 
     private void selesaikanImpor(File zip, File tujuan, String kataKerja) {
         String galat = ArsipProyek.ekstrakZip(zip, tujuan);
+        hapusZipSementara(zip);
         if (galat != null) {
             toast(galat);
             return;

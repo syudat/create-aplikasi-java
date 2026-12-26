@@ -63,8 +63,10 @@ import java.util.List;
 public class ProjectsActivity extends Activity {
     /** Kata kunci pencarian awal (dari perintah suara "cari proyek <nama>"). */
     public static final String EXTRA_CARI = "cari";
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif (Pengaturan > Folder Proyek; bawaan Download/project). */
+    private String root() {
+        return FolderProyek.jalur(this);
+    }
     private static final String DIR_BACKUP = Environment.getExternalStorageDirectory().getPath()
             + "/Download/backup";
     // Kunci Indonesia mentah; terjemahan diterapkan saat ditampilkan
@@ -72,9 +74,9 @@ public class ProjectsActivity extends Activity {
     // berdasarkan INDEKS, bukan membandingkan teks, supaya menu tetap
     // berfungsi di semua bahasa.
     private static final String[] MENU_PROYEK = {
-        "Buka", "Jalankan", "Bangun proyek", "Ekspor ZIP", "Ganti Ikon",
+        "Buka", "Jalankan", TeksUI.t("Bangun proyek"), "Ekspor ZIP", "Ganti Ikon",
         "Cadangkan", "Bagikan", "Pratinjau ke HP Teman", "Uji Otomatis", "Hapus",
-        "Bangun di Terminal", "Ubah Arsitektur", "Analisis dengan AI"
+        "Bangun di Terminal", "Ubah Arsitektur", TeksUI.t("Analisis dengan AI")
     };
     private static final String[] FILTER_LABELS = {
         "Semua", "HTML", "Situs Web", "Java", "Kotlin", "Compose", "Python"
@@ -120,7 +122,7 @@ public class ProjectsActivity extends Activity {
         // Tahap 3C (Pencarian & Filter): kotak pencarian + penyaring jenis.
         cariEdit = new EditText(this);
         GayaStudio.edit(cariEdit);
-        cariEdit.setHint("Cari proyek berdasarkan nama...");
+        cariEdit.setHint(TeksUI.t("Cari proyek berdasarkan nama..."));
         cariEdit.setSingleLine(true);
         cariEdit.addTextChangedListener(new TextWatcher() {
             @Override
@@ -162,7 +164,7 @@ public class ProjectsActivity extends Activity {
         root.addView(filterSpinner, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        label(root, TeksUI.t("Folder project: Download/project"), true);
+        label(root, TeksUI.t("Folder project: ") + root(), true);
         labelKosong = label(root, "", true);
         labelKosong.setVisibility(View.GONE);
 
@@ -240,7 +242,7 @@ public class ProjectsActivity extends Activity {
             try {
                 startActivity(new Intent(this, CreateProjectActivity.class));
             } catch (Throwable e) {
-                toast("Gagal membuka Buat Proyek: " + e.getMessage());
+                toast(TeksUI.t("Gagal membuka Buat Proyek: ") + e.getMessage());
             }
         } else if (TeksUI.t("Muat ulang").equals(t)) {
             muatDaftar();
@@ -254,7 +256,7 @@ public class ProjectsActivity extends Activity {
             try {
                 startActivity(new Intent(this, AboutActivity.class));
             } catch (Throwable e) {
-                toast("Gagal membuka Tentang Alat: " + e.getMessage());
+                toast(TeksUI.t("Gagal membuka Tentang Alat: ") + e.getMessage());
             }
         } else if (TeksUI.t("Pulihkan cadangan").equals(t)) {
             pulihkanCadangan();
@@ -382,9 +384,9 @@ public class ProjectsActivity extends Activity {
         // mengembalikan format ("nama|packagename|appver|tipe" per baris).
         String hasil = "";
         try {
-            hasil = InfoProyek.daftar(new File(ROOT));
+            hasil = InfoProyek.daftar(new File(root()));
         } catch (Throwable t) {
-            toast("Gagal memuat daftar proyek: " + t.getMessage());
+            toast(TeksUI.t("Gagal memuat daftar proyek: ") + t.getMessage());
         }
         // Format: satu baris per proyek "nama|packagename|appver|tipe"
         // (proyek tanpa kolom ke-4 dianggap Java).
@@ -424,10 +426,10 @@ public class ProjectsActivity extends Activity {
         }
         adapter.notifyDataSetChanged();
         if (semua.isEmpty()) {
-            labelKosong.setText("Belum ada project. Tekan tombol buat project untuk membuat project baru.");
+            labelKosong.setText(TeksUI.t("Belum ada project. Tekan tombol buat project untuk membuat project baru."));
             labelKosong.setVisibility(View.VISIBLE);
         } else if (tampil.isEmpty()) {
-            labelKosong.setText("Tidak ada proyek yang cocok dengan pencarian atau filter.");
+            labelKosong.setText(TeksUI.t("Tidak ada proyek yang cocok dengan pencarian atau filter."));
             labelKosong.setVisibility(View.VISIBLE);
         } else {
             labelKosong.setVisibility(View.GONE);
@@ -449,7 +451,7 @@ public class ProjectsActivity extends Activity {
     private void bukaEditor(String name) {
         try {
             Intent it = new Intent(this, EditorActivity.class);
-            it.putExtra(EditorActivity.EXTRA_DIR, ROOT + "/" + name);
+            it.putExtra(EditorActivity.EXTRA_DIR, root() + "/" + name);
             startActivity(it);
             // Tahap 3F (Perekam Aksi): catat pembukaan proyek (untuk putar ulang).
             PerekamAksi.catat(new File(getFilesDir(), PerekamAksi.NAMA_BERKAS),
@@ -474,7 +476,7 @@ public class ProjectsActivity extends Activity {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         if (which < 0 || which >= MENU_PROYEK.length) return;
-                        String dir = ROOT + "/" + name;
+                        String dir = root() + "/" + name;
                         // Pilihan dijalankan berdasarkan indeks MENU_PROYEK
                         // (urutan sama dengan menuProyekTampil), bukan teks,
                         // supaya berfungsi di semua bahasa.
@@ -608,7 +610,7 @@ public class ProjectsActivity extends Activity {
     private void analisisDenganAi(String dir, String name) {
         String jalurZip = EksporProyek.ekspor(dir);
         if (jalurZip == null || jalurZip.isEmpty()) {
-            toast("Gagal membuat ZIP proyek. Periksa izin penyimpanan.");
+            toast(TeksUI.t("Gagal membuat ZIP proyek. Periksa izin penyimpanan."));
             return;
         }
         try {
@@ -629,10 +631,10 @@ public class ProjectsActivity extends Activity {
     // + BACA-SAYA.txt + info.txt) lalu kirim lewat Intent berbagi
     // (ACTION_SEND, application/zip, FileProvider) — bisa ke WA/Telegram.
     private void pratinjauProyek(String name) {
-        File paket = Pratinjau.buatPaket(new File(ROOT + "/" + name),
-                new File(ROOT));
+        File paket = Pratinjau.buatPaket(new File(root() + "/" + name),
+                new File(root()));
         if (paket == null) {
-            toast("Gagal membuat paket pratinjau. Periksa isi proyek.");
+            toast(TeksUI.t("Gagal membuat paket pratinjau. Periksa isi proyek."));
             return;
         }
         try {
@@ -657,7 +659,7 @@ public class ProjectsActivity extends Activity {
     // di-scroll dan diumumkan ke Jieshuo.
     private void ujiOtomatis(String name) {
         java.util.List<UjiOtomatis.Hasil> hasil =
-                UjiOtomatis.uji(new File(ROOT + "/" + name));
+                UjiOtomatis.uji(new File(root() + "/" + name));
         String lap = UjiOtomatis.laporan(hasil);
         TextView tv = new TextView(this);
         tv.setText(lap);
@@ -679,7 +681,7 @@ public class ProjectsActivity extends Activity {
     // Cadangkan: ZIP proyek (format sama dengan Ekspor ZIP) ke
     // Download/backup/<Nama>-<tanggal>.zip.
     private void cadangkanProyek(String name) {
-        File hasil = ArsipProyek.buatCadangan(new File(ROOT + "/" + name),
+        File hasil = ArsipProyek.buatCadangan(new File(root() + "/" + name),
                 new File(DIR_BACKUP));
         if (hasil != null) {
             toast("Cadangan tersimpan: " + hasil.getAbsolutePath());
@@ -689,16 +691,16 @@ public class ProjectsActivity extends Activity {
             PerekamAksi.catat(new File(getFilesDir(), PerekamAksi.NAMA_BERKAS),
                     "cadangkan", name, "");
         } else {
-            toast("Gagal membuat cadangan. Periksa izin penyimpanan.");
+            toast(TeksUI.t("Gagal membuat cadangan. Periksa izin penyimpanan."));
         }
     }
 
     // Bagikan: ZIP proyek (Ekspor ZIP) lalu kirim lewat Intent berbagi
     // (ACTION_SEND, application/zip, FileProvider) — bisa ke WA/Telegram/dll.
     private void bagikanProyek(String name) {
-        String jalurZip = EksporProyek.ekspor(ROOT + "/" + name);
+        String jalurZip = EksporProyek.ekspor(root() + "/" + name);
         if (jalurZip == null || jalurZip.isEmpty()) {
-            toast("Gagal membuat ZIP proyek. Periksa izin penyimpanan.");
+            toast(TeksUI.t("Gagal membuat ZIP proyek. Periksa izin penyimpanan."));
             return;
         }
         try {
@@ -719,7 +721,7 @@ public class ProjectsActivity extends Activity {
     private void pulihkanCadangan() {
         final List<File> cadangan = ArsipProyek.daftarCadangan(new File(DIR_BACKUP));
         if (cadangan.isEmpty()) {
-            toast("Belum ada cadangan di Download/backup.");
+            toast(TeksUI.t("Belum ada cadangan di Download/backup."));
             return;
         }
         String[] nama = new String[cadangan.size()];
@@ -744,7 +746,7 @@ public class ProjectsActivity extends Activity {
                     .setTitle(TeksUI.t("Bukan cadangan proyek"))
                     .setMessage(TeksUI.t("Berkas ") + zip.getName()
                             + TeksUI.t(" bukan proyek Kautsar Builder (tidak ada berkas data proyek di dalamnya)."))
-                    .setPositiveButton("OK", null)
+                    .setPositiveButton(TeksUI.t("OK"), null)
                     .show();
             announce(TeksUI.t("Berkas ini bukan proyek Kautsar Builder, tidak ada berkas data proyek di dalamnya."));
             return;
@@ -766,7 +768,7 @@ public class ProjectsActivity extends Activity {
             startActivityForResult(Intent.createChooser(it, TeksUI.t("Pilih ZIP proyek")),
                     MINTA_IMPOR);
         } catch (Throwable t) {
-            toast("Gagal membuka pemilih berkas: " + t.getMessage());
+            toast(TeksUI.t("Gagal membuka pemilih berkas: ") + t.getMessage());
         }
     }
 
@@ -789,7 +791,7 @@ public class ProjectsActivity extends Activity {
                     .setTitle(TeksUI.t("Bukan proyek Kautsar Builder"))
                     .setMessage(TeksUI.t("Berkas yang dipilih bukan proyek Kautsar Builder ")
                             + TeksUI.t("(tidak ada berkas data proyek di dalamnya)."))
-                    .setPositiveButton("OK", null)
+                    .setPositiveButton(TeksUI.t("OK"), null)
                     .show();
             announce(TeksUI.t("Berkas yang dipilih bukan proyek Kautsar Builder, tidak ada berkas data proyek di dalamnya."));
             sementara.delete();
@@ -832,7 +834,7 @@ public class ProjectsActivity extends Activity {
     // Ekstrak ZIP ke Download/project/<nama>, dengan dialog bila nama sudah
     // ada: Timpa / Nama baru / Batal. Dipakai Pulihkan dan Impor.
     private void imporZipKeProyek(final File zip, final String nama, final String kataKerja) {
-        final File tujuan = new File(ROOT + "/" + nama);
+        final File tujuan = new File(root() + "/" + nama);
         if (!tujuan.exists()) {
             selesaikanImpor(zip, tujuan, kataKerja);
             return;
@@ -868,15 +870,15 @@ public class ProjectsActivity extends Activity {
                 .setTitle(TeksUI.t("Nama baru"))
                 .setMessage(TeksUI.t("Tulis nama baru untuk proyek ini:"))
                 .setView(eNama)
-                .setPositiveButton("OK", new DialogInterface.OnClickListener() {
+                .setPositiveButton(TeksUI.t("OK"), new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         String baru = eNama.getText().toString().trim();
                         if (!ArsipProyek.namaProyekValid(baru)) {
-                            toast("Nama tidak valid. Nama tidak boleh memuat karakter / \\ : * ? \" < > |");
+                            toast(TeksUI.t("Nama tidak valid. Nama tidak boleh memuat karakter / \\ : * ? \" < > |"));
                             return;
                         }
-                        File tujuan = new File(ROOT + "/" + baru);
+                        File tujuan = new File(root() + "/" + baru);
                         if (tujuan.exists()) {
                             toast("Proyek \"" + baru + TeksUI.t("\" sudah ada."));
                             return;
@@ -907,7 +909,7 @@ public class ProjectsActivity extends Activity {
                 .setPositiveButton(TeksUI.t("Hapus"), new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
-                        hapusRekursif(new File(ROOT + "/" + name));
+                        hapusRekursif(new File(root() + "/" + name));
                         toast("Proyek dihapus");
                         muatDaftar();
                     }

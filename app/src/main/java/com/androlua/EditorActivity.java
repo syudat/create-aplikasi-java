@@ -70,7 +70,7 @@ public class EditorActivity extends Activity {
         super.onCreate(savedInstanceState);
         dir = getIntent().getStringExtra(EXTRA_DIR);
         if (dir == null || dir.isEmpty() || !(new File(dir).isDirectory())) {
-            toast("Folder proyek tidak ditemukan");
+            toast(TeksUI.t("Folder proyek tidak ditemukan"));
             finish();
             return;
         }
@@ -109,7 +109,7 @@ public class EditorActivity extends Activity {
         LinearLayout symRow = new LinearLayout(this);
         symRow.setOrientation(LinearLayout.HORIZONTAL);
         symBar.addView(symRow);
-        tambahSimbol(symRow, "Tab", null, "  ");
+        tambahSimbol(symRow, TeksUI.t("Tab"), null, "  ");
         tambahSimbol(symRow, "( )", Integer.valueOf(1), "()");
         tambahSimbol(symRow, "[ ]", Integer.valueOf(1), "[]");
         tambahSimbol(symRow, "{ }", Integer.valueOf(1), "{}");
@@ -160,7 +160,12 @@ public class EditorActivity extends Activity {
     @Override
     public void onBackPressed() {
         // Sama seperti onKeyDown (editor): simpan lalu kembali ke daftar.
-        simpanSaatIni();
+        // Bila simpan gagal, tetap di editor supaya perubahan tidak hilang.
+        if (!simpanSaatIni()) {
+            toast(TeksUI.t("Perubahan belum tersimpan. Berkas tidak diganti."));
+            announce(TeksUI.t("Perubahan belum tersimpan. Berkas tidak diganti."));
+            return;
+        }
         finish();
     }
 
@@ -277,7 +282,7 @@ public class EditorActivity extends Activity {
         try {
             hasil = DaftarBerkas.daftar(new File(dir));
         } catch (Throwable t) {
-            toast("Gagal memuat daftar berkas: " + t.getMessage());
+            toast(TeksUI.t("Gagal memuat daftar berkas: ") + t.getMessage());
         }
         String[] baris = (hasil == null || hasil.isEmpty())
                 ? new String[0] : hasil.split("\n");
@@ -294,8 +299,7 @@ public class EditorActivity extends Activity {
             b.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    simpanSaatIni();
-                    bukaBerkasTanpaSimpan(nama);
+                    gantiBerkas(nama);
                 }
             });
             fileRow.addView(b);
@@ -317,6 +321,22 @@ public class EditorActivity extends Activity {
         } catch (Throwable ignored) {
             return null;
         }
+    }
+
+    /**
+     * Ganti berkas aktif: simpan otomatis dulu; bila simpan gagal,
+     * berkas TIDAK diganti supaya perubahan belum tersimpan tidak
+     * hilang (audit 1.1).
+     */
+    private void gantiBerkas(String nama) {
+        if (nama != null && nama.equals(curFile)) return;
+        if (!simpanSaatIni()) {
+            toast(TeksUI.t("Perubahan belum tersimpan. Berkas tidak diganti."));
+            announce(TeksUI.t("Perubahan belum tersimpan. Berkas tidak diganti."));
+            return;
+        }
+        bukaBerkasTanpaSimpan(nama);
+        announce(nama);
     }
 
     private void bukaBerkasTanpaSimpan(String nama) {
@@ -353,10 +373,10 @@ public class EditorActivity extends Activity {
         if (disk == null || diDisk != data.length) {
             new AlertDialog.Builder(this)
                     .setTitle(TeksUI.t("Peringatan: file tidak utuh"))
-                    .setMessage(curFile + TeksUI.t(" seharusnya ") + data.length + " byte, tetapi tersimpan "
+                    .setMessage(curFile + TeksUI.t(" seharusnya ") + data.length + TeksUI.t(" byte, tetapi tersimpan ")
                             + diDisk + TeksUI.t(" byte. Coba simpan lagi atau pecah skrip menjadi ")
                             + TeksUI.t("beberapa file yang lebih kecil."))
-                    .setPositiveButton("OK", null).show();
+                    .setPositiveButton(TeksUI.t("OK"), null).show();
             return false;
         }
         // Tahap 3F (Perekam Aksi): catat simpan berkas (untuk putar ulang).
@@ -406,7 +426,7 @@ public class EditorActivity extends Activity {
                     geserKursor(-1);
                 } else if ("->".equals(label)) {
                     geserKursor(1);
-                } else if ("Tab".equals(label)) {
+                } else if (TeksUI.t("Tab").equals(label)) {
                     sisipTeks("  ", 0);
                 } else {
                     sisipTeks(teks, back == null ? 0 : back.intValue());
@@ -539,7 +559,11 @@ public class EditorActivity extends Activity {
         } else if ((TeksUI.t("Pengaturan GitHub").equals(t) || TeksUI.t("Pengaturan GitHub").equals(t))) {
             GithubSettings.tampilkan(this, null);
         } else if ((TeksUI.t("Tutup proyek").equals(t) || TeksUI.t("Tutup proyek").equals(t))) {
-            simpanSaatIni();
+            if (!simpanSaatIni()) {
+                toast(TeksUI.t("Perubahan belum tersimpan. Berkas tidak diganti."));
+                announce(TeksUI.t("Perubahan belum tersimpan. Berkas tidak diganti."));
+                return true;
+            }
             finish();
         } else {
             return super.onOptionsItemSelected(item);

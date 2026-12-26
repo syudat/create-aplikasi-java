@@ -157,7 +157,7 @@ public class AdbKlien {
                             throw new IOException("Tulisan aliran adb terputus.");
                         }
                         if (!dapat) {
-                            throw new IOException("adbd tidak membalas OKAY.");
+                            throw new IOException(TeksUI.t("adbd tidak membalas OKAY."));
                         }
                         try {
                             byte[] potong = new byte[n];
@@ -226,7 +226,7 @@ public class AdbKlien {
         } catch (IOException e) {
             try { s.close(); } catch (Throwable ignored) {
             }
-            throw new IOException("Tidak bisa tersambung ke adbd " + host + ":" + port
+            throw new IOException(TeksUI.t("Tidak bisa tersambung ke adbd ") + host + ":" + port
                     + " (" + e.getMessage() + "). Pastikan debugging USB/nirkabel aktif.", e);
         }
         soket = s;
@@ -259,10 +259,10 @@ public class AdbKlien {
             masuk = ssl.getInputStream();
             keluar = ssl.getOutputStream();
         } catch (IOException e) {
-            throw new IOException("Tidak bisa tersambung TLS ke adbd " + host + ":" + port
+            throw new IOException(TeksUI.t("Tidak bisa tersambung TLS ke adbd ") + host + ":" + port
                     + " (" + e.getMessage() + ").", e);
         } catch (Exception e) {
-            throw new IOException("Gagal menyiapkan TLS adb (" + e.getMessage() + ").", e);
+            throw new IOException(TeksUI.t("Gagal menyiapkan TLS adb (") + e.getMessage() + ").", e);
         }
         jabatTangan(true);
         try { soket.setSoTimeout(0); } catch (Throwable ignored) {
@@ -323,10 +323,10 @@ public class AdbKlien {
     private Pesan tungguJabat() throws IOException {
         try {
             Pesan p = bacaPesan();
-            if (p == null) throw new IOException("adbd menutup sambungan saat jabat tangan.");
+            if (p == null) throw new IOException(TeksUI.t("adbd menutup sambungan saat jabat tangan."));
             return p;
         } catch (java.net.SocketTimeoutException e) {
-            throw new IOException("adbd tidak menjawab jabat tangan.");
+            throw new IOException(TeksUI.t("adbd tidak menjawab jabat tangan."));
         }
     }
 
@@ -362,31 +362,31 @@ public class AdbKlien {
                     try {
                         tanda = kunci.tanda(p.data);
                     } catch (Exception e) {
-                        throw new IOException("Gagal menandatangani token adb.", e);
+                        throw new IOException(TeksUI.t("Gagal menandatangani token adb."), e);
                     }
                     kirimPesan(A_AUTH, AUTH_SIGNATURE, 0, tanda);
                     sudahTanda = true;
                     continue;
                 }
                 if (p.arg0 == AUTH_RSAPUBLICKEY) {
-                    throw new IOException("adbd menolak kunci ini. Pasangkan dulu lewat "
-                            + "debugging nirkabel (kode pairing), lalu coba lagi.");
+                    throw new IOException(TeksUI.t("adbd menolak kunci ini. Pasangkan dulu lewat ")
+                            + TeksUI.t("debugging nirkabel (kode pairing), lalu coba lagi."));
                 }
-                throw new IOException("Jawaban AUTH adbd tidak dikenal: " + p.arg0 + ".");
+                throw new IOException(TeksUI.t("Jawaban AUTH adbd tidak dikenal: ") + p.arg0 + ".");
             }
             if (p.perintah == A_CLSE) {
-                throw new IOException("adbd menutup sambungan saat jabat tangan.");
+                throw new IOException(TeksUI.t("adbd menutup sambungan saat jabat tangan."));
             }
-            throw new IOException("Jawaban adbd tidak dikenal saat jabat tangan: 0x"
+            throw new IOException(TeksUI.t("Jawaban adbd tidak dikenal saat jabat tangan: 0x")
                     + Integer.toHexString(p.perintah) + ".");
         }
-        throw new IOException("Jabat tangan adb gagal setelah beberapa putaran.");
+        throw new IOException(TeksUI.t("Jabat tangan adb gagal setelah beberapa putaran."));
     }
 
     /** Naikkan aliran polos ke TLS 1.3 setelah A_STLS. */
     private void naikTls() throws IOException {
         if (soket == null) {
-            throw new IOException("STLS diminta tetapi tidak ada soket untuk dinaikkan.");
+            throw new IOException(TeksUI.t("STLS diminta tetapi tidak ada soket untuk dinaikkan."));
         }
         try {
             SSLSocketFactory pabrik = kunci.konteksSsl().getSocketFactory();
@@ -399,7 +399,7 @@ public class AdbKlien {
         } catch (IOException e) {
             throw e;
         } catch (Exception e) {
-            throw new IOException("Gagal menaikkan adb ke TLS (" + e.getMessage() + ").", e);
+            throw new IOException(TeksUI.t("Gagal menaikkan adb ke TLS (") + e.getMessage() + ").", e);
         }
     }
 
@@ -454,7 +454,7 @@ public class AdbKlien {
 
     /** Buka satu layanan adb ("track-jdwp", "jdwp:<pid>", "shell:..."). */
     public Aliran buka(String layanan) throws IOException {
-        if (!tersambung) throw new IOException("Belum tersambung ke adbd.");
+        if (!tersambung) throw new IOException(TeksUI.t("Belum tersambung ke adbd."));
         int lokal;
         Aliran a;
         synchronized (aliran) {
@@ -465,7 +465,7 @@ public class AdbKlien {
         kirimPesan(A_OPEN, lokal, 0, (layanan + "\0").getBytes("ISO-8859-1"));
         try {
             if (!a.izinTulis.tryAcquire(15, TimeUnit.SECONDS)) {
-                throw new IOException("adbd tidak membuka layanan " + layanan + ".");
+                throw new IOException(TeksUI.t("adbd tidak membuka layanan ") + layanan + ".");
             }
         } catch (InterruptedException e) {
             throw new IOException("Membuka layanan adb terputus.");
@@ -510,10 +510,10 @@ public class AdbKlien {
             try {
                 panjang = Integer.parseInt(new String(kepala, "ISO-8859-1"), 16);
             } catch (Exception e) {
-                throw new IOException("Jawaban track-jdwp rusak.");
+                throw new IOException(TeksUI.t("Jawaban track-jdwp rusak."));
             }
             if (panjang <= 0 || panjang > 65536) {
-                throw new IOException("Jawaban track-jdwp rusak.");
+                throw new IOException(TeksUI.t("Jawaban track-jdwp rusak."));
             }
             byte[] isi = new byte[panjang];
             bacaTepat(in, isi);
@@ -594,15 +594,15 @@ public class AdbKlien {
         int cek = bacaLE32(kepala, 16);
         int magic = bacaLE32(kepala, 20);
         if (magic != (p.perintah ^ 0xFFFFFFFF)) {
-            throw new IOException("Magic pesan adb tidak cocok.");
+            throw new IOException(TeksUI.t("Magic pesan adb tidak cocok."));
         }
         if (panjang < 0 || panjang > 16 * 1024 * 1024) {
-            throw new IOException("Panjang pesan adb tidak sah: " + panjang + ".");
+            throw new IOException(TeksUI.t("Panjang pesan adb tidak sah: ") + panjang + ".");
         }
         p.data = new byte[panjang];
         if (panjang > 0) bacaTepat(masuk, p.data);
         if (checksum(p.data) != cek) {
-            throw new IOException("Checksum pesan adb tidak cocok.");
+            throw new IOException(TeksUI.t("Checksum pesan adb tidak cocok."));
         }
         return p;
     }

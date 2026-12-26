@@ -46,8 +46,10 @@ import java.util.Map;
  */
 public class ServerMikroActivity extends Activity {
 
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
 
     private Spinner spProyek;
     private ArrayAdapter<String> adapterProyek;
@@ -193,7 +195,7 @@ public class ServerMikroActivity extends Activity {
 
     private void muatDaftarProyek() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (adapterProyek != null) adapterProyek.notifyDataSetChanged();
     }
 
@@ -202,7 +204,7 @@ public class ServerMikroActivity extends Activity {
             toast("Pilih dulu proyeknya.");
             return null;
         }
-        return new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
+        return new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
     }
 
     private void bundelKeProyek() {

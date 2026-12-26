@@ -54,9 +54,9 @@ public class DesainerTema {
     }
 
     public static final Tema[] SEMUA = {
-        new Tema("terang", "Terang",
+        new Tema("terang", TeksUI.t("Terang"),
                 "#2196F3", "#1976D2", "#FF9800", "#FFFFFF", "#212121", "#757575"),
-        new Tema("gelap", "Gelap",
+        new Tema("gelap", TeksUI.t("Gelap"),
                 "#212121", "#000000", "#BB86FC", "#121212", "#FFFFFF", "#B0B0B0"),
         new Tema("biru", TeksUI.t("Biru"),
                 "#0D47A1", "#002171", "#40C4FF", "#E3F2FD", "#0D47A1", "#546E7A"),

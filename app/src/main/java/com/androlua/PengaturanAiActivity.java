@@ -242,9 +242,9 @@ public class PengaturanAiActivity extends Activity {
                     baris.append(" — ").append(t("Gratis"));
                 }
                 if (utama) {
-                    baris.append(", ").append(t("model utama, sedang dipilih"));
+                    baris.append(TeksUI.t(", ")).append(t("model utama, sedang dipilih"));
                 } else if (aktif) {
-                    baris.append(", ").append(t("cadangan"));
+                    baris.append(TeksUI.t(", ")).append(t("cadangan"));
                 }
                 TextView tv = new TextView(this);
                 tv.setText(baris.toString());

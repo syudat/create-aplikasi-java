@@ -38,8 +38,10 @@ import java.util.Locale;
  * "posisi tidak tentu".
  */
 public class ArsitekTataLetakActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
 
     private Spinner spProyek;
     private ArrayAdapter<String> adapterProyek;
@@ -135,7 +137,7 @@ public class ArsitekTataLetakActivity extends Activity {
 
     private void muatDaftar() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (adapterProyek != null) adapterProyek.notifyDataSetChanged();
         muatLayout();
     }
@@ -144,7 +146,7 @@ public class ArsitekTataLetakActivity extends Activity {
         daftarLayout.clear();
         dirAktif = null;
         if (spProyek != null && spProyek.getSelectedItem() != null) {
-            dirAktif = new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
+            dirAktif = new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
             File[] lokasi = {new File(dirAktif, "app/src/main/res/layout"),
                     new File(dirAktif, "res/layout")};
             for (int i = 0; i < lokasi.length; i++) {
@@ -196,7 +198,7 @@ public class ArsitekTataLetakActivity extends Activity {
         }
         final File berkas = new File(dirAktif,
                 String.valueOf(spLayout.getSelectedItem()));
-        tvHasil.setText(TeksUI.t("Periksa Tata Letak") + "...");
+        tvHasil.setText(TeksUI.t("Periksa Tata Letak") + TeksUI.t("..."));
         bJalankan.setEnabled(false);
         new Thread(new Runnable() {
             @Override

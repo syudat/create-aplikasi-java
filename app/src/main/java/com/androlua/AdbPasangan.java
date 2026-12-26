@@ -77,7 +77,7 @@ public class AdbPasangan {
         } catch (IOException e) {
             throw e;
         } catch (Exception e) {
-            throw new IOException("Gagal menyiapkan TLS pairing (" + e.getMessage() + ").", e);
+            throw new IOException(TeksUI.t("Gagal menyiapkan TLS pairing (") + e.getMessage() + ").", e);
         } finally {
             if (ssl != null) {
                 try {
@@ -98,12 +98,12 @@ public class AdbPasangan {
                                   AdbKunci kunci, String kode, byte[] bahanKunciTls)
             throws IOException {
         if (kode == null || kode.trim().length() == 0) {
-            throw new IOException("Kode pairing kosong.");
+            throw new IOException(TeksUI.t("Kode pairing kosong."));
         }
         if (bahanKunciTls == null || bahanKunciTls.length != 64) {
-            throw new IOException("Bahan kunci TLS harus 64 bita.");
+            throw new IOException(TeksUI.t("Bahan kunci TLS harus 64 bita."));
         }
-        if (kunci == null) throw new IOException("Kunci adb null.");
+        if (kunci == null) throw new IOException(TeksUI.t("Kunci adb null."));
         byte[] kodeBita;
         byte[] sandi;
         try {
@@ -114,7 +114,7 @@ public class AdbPasangan {
         } catch (IOException e) {
             throw e;
         } catch (Exception e) {
-            throw new IOException("Gagal menyiapkan sandi pairing.", e);
+            throw new IOException(TeksUI.t("Gagal menyiapkan sandi pairing."), e);
         }
         Spake2 spake;
         byte[] pesanSaya;
@@ -123,23 +123,23 @@ public class AdbPasangan {
             spake = new Spake2(Spake2.ALICE, Spake2.NAMA_KLIEN, Spake2.NAMA_SERVER, sandi);
             pesanSaya = spake.buatPesan();
         } catch (Exception e) {
-            throw new IOException("Gagal membuat pesan SPAKE2 (" + e.getMessage() + ").", e);
+            throw new IOException(TeksUI.t("Gagal membuat pesan SPAKE2 (") + e.getMessage() + ").", e);
         }
         tulisPaket(keluar, TIPE_SPAKE2, pesanSaya);
         Paket balas = bacaPaket(masuk);
         if (balas.tipe != TIPE_SPAKE2 || balas.muatan.length != 32) {
-            throw new IOException("Jawaban SPAKE2 lawan tidak sah.");
+            throw new IOException(TeksUI.t("Jawaban SPAKE2 lawan tidak sah."));
         }
         try {
             bahanKunci = spake.prosesPesan(balas.muatan);
         } catch (Exception e) {
-            throw new IOException("Gagal memproses pesan SPAKE2 lawan (" + e.getMessage() + ").", e);
+            throw new IOException(TeksUI.t("Gagal memproses pesan SPAKE2 lawan (") + e.getMessage() + ").", e);
         }
         byte[] kunciAes;
         try {
             kunciAes = turunkanKunciAes(bahanKunci);
         } catch (Exception e) {
-            throw new IOException("Gagal menurunkan kunci AES pairing.", e);
+            throw new IOException(TeksUI.t("Gagal menurunkan kunci AES pairing."), e);
         }
         // PeerInfo kita: tipe 0 + baris kunci publik adb.
         byte[] infoSaya = bangunPeerInfo(kunci.kunciPublikAdb());
@@ -147,21 +147,21 @@ public class AdbPasangan {
         try {
             infoSayaEnk = enkripsiAes(kunciAes, infoSaya, 0);
         } catch (Exception e) {
-            throw new IOException("Gagal mengenkripsi PeerInfo.", e);
+            throw new IOException(TeksUI.t("Gagal mengenkripsi PeerInfo."), e);
         }
         tulisPaket(keluar, TIPE_PEER_INFO, infoSayaEnk);
         Paket balasInfo = bacaPaket(masuk);
         if (balasInfo.tipe != TIPE_PEER_INFO) {
-            throw new IOException("Jawaban PeerInfo lawan tidak sah.");
+            throw new IOException(TeksUI.t("Jawaban PeerInfo lawan tidak sah."));
         }
         byte[] infoLawan;
         try {
             infoLawan = dekripsiAes(kunciAes, balasInfo.muatan, 0);
         } catch (Exception e) {
-            throw new IOException("Kode pairing salah atau PeerInfo lawan rusak.", e);
+            throw new IOException(TeksUI.t("Kode pairing salah atau PeerInfo lawan rusak."), e);
         }
         if (infoLawan.length != UKURAN_PEER_INFO || infoLawan[0] != 0) {
-            throw new IOException("PeerInfo lawan tidak sah.");
+            throw new IOException(TeksUI.t("PeerInfo lawan tidak sah."));
         }
         Hasil hasil = new Hasil();
         hasil.kunciPublikLawan = bacaStringNul(infoLawan, 1);
@@ -240,16 +240,16 @@ public class AdbPasangan {
         byte[] kepala = new byte[6];
         bacaTepat(masuk, kepala);
         if (kepala[0] != VERSI_PAKET) {
-            throw new IOException("Versi paket pairing tidak didukung: " + (kepala[0] & 0xFF) + ".");
+            throw new IOException(TeksUI.t("Versi paket pairing tidak didukung: ") + (kepala[0] & 0xFF) + ".");
         }
         int tipe = kepala[1] & 0xFF;
         if (tipe != TIPE_SPAKE2 && tipe != TIPE_PEER_INFO) {
-            throw new IOException("Tipe paket pairing tidak dikenal: " + tipe + ".");
+            throw new IOException(TeksUI.t("Tipe paket pairing tidak dikenal: ") + tipe + ".");
         }
         int panjang = ((kepala[2] & 0xFF) << 24) | ((kepala[3] & 0xFF) << 16)
                 | ((kepala[4] & 0xFF) << 8) | (kepala[5] & 0xFF);
         if (panjang <= 0 || panjang > 2 * UKURAN_PEER_INFO) {
-            throw new IOException("Panjang paket pairing tidak sah: " + panjang + ".");
+            throw new IOException(TeksUI.t("Panjang paket pairing tidak sah: ") + panjang + ".");
         }
         Paket p = new Paket();
         p.tipe = tipe;

@@ -79,9 +79,9 @@ public class UjiOtomatis {
 
         // 2) AndroidManifest.xml ada
         File manifest = new File(dirProyek, "app/src/main/AndroidManifest.xml");
-        hasil.add(new Hasil("AndroidManifest.xml ada", manifest.isFile(),
-                manifest.isFile() ? "Manifest ditemukan."
-                        : "app/src/main/AndroidManifest.xml tidak ada."));
+        hasil.add(new Hasil(TeksUI.t("AndroidManifest.xml ada"), manifest.isFile(),
+                manifest.isFile() ? TeksUI.t("Manifest ditemukan.")
+                        : TeksUI.t("app/src/main/AndroidManifest.xml tidak ada.")));
 
         // 3) berkas utama ada
         File utama = berkasUtama(dirProyek, tipe);
@@ -93,16 +93,16 @@ public class UjiOtomatis {
         // 4) layout activity_main.xml ada
         File layout = new File(dirProyek,
                 "app/src/main/res/layout/activity_main.xml");
-        hasil.add(new Hasil("Layout activity_main.xml ada", layout.isFile(),
-                layout.isFile() ? "Layout ditemukan."
-                        : "app/src/main/res/layout/activity_main.xml tidak ada."));
+        hasil.add(new Hasil(TeksUI.t("Layout activity_main.xml ada"), layout.isFile(),
+                layout.isFile() ? TeksUI.t("Layout ditemukan.")
+                        : TeksUI.t("app/src/main/res/layout/activity_main.xml tidak ada.")));
 
         // 5) strings.xml ada
         File strings = new File(dirProyek,
                 "app/src/main/res/values/strings.xml");
-        hasil.add(new Hasil("strings.xml ada", strings.isFile(),
-                strings.isFile() ? "strings.xml ditemukan."
-                        : "app/src/main/res/values/strings.xml tidak ada."));
+        hasil.add(new Hasil(TeksUI.t("strings.xml ada"), strings.isFile(),
+                strings.isFile() ? TeksUI.t("strings.xml ditemukan.")
+                        : TeksUI.t("app/src/main/res/values/strings.xml tidak ada.")));
 
         // 6) ikon tidak 1x1 transparan
         File ikon = new File(dirProyek, "app/src/main/res/drawable/icon.png");
@@ -155,10 +155,10 @@ public class UjiOtomatis {
     public static String namaUji(int i) {
         switch (i) {
             case 0: return TeksUI.t("berkas data proyek ada");
-            case 1: return "AndroidManifest.xml ada";
+            case 1: return TeksUI.t("AndroidManifest.xml ada");
             case 2: return TeksUI.t("Berkas utama ada");
-            case 3: return "Layout activity_main.xml ada";
-            case 4: return "strings.xml ada";
+            case 3: return TeksUI.t("Layout activity_main.xml ada");
+            case 4: return TeksUI.t("strings.xml ada");
             case 5: return TeksUI.t("Ikon tidak 1x1 transparan");
             case 6: return TeksUI.t("Nama paket valid");
             case 7: return TeksUI.t("Versi lengkap");
@@ -185,7 +185,7 @@ public class UjiOtomatis {
     /** Laporan lengkap (satu baris per pemeriksaan) untuk dibacakan/ditampilkan. */
     public static String laporan(List<Hasil> hasil) {
         StringBuilder sb = new StringBuilder();
-        sb.append("Hasil uji otomatis: ").append(ringkasan(hasil)).append(".\n");
+        sb.append(TeksUI.t("Hasil uji otomatis: ")).append(ringkasan(hasil)).append(".\n");
         for (int i = 0; i < hasil.size(); i++) {
             Hasil h = hasil.get(i);
             sb.append(h.lulus ? "[LULUS] " : TeksUI.t("[GAGAL] ")).append(h.nama)
@@ -230,7 +230,7 @@ public class UjiOtomatis {
     static Hasil ujiIkon(File ikon) {
         if (ikon == null || !ikon.isFile()) {
             return new Hasil(TeksUI.t("Ikon tidak 1x1 transparan"), false,
-                    "app/src/main/res/drawable/icon.png tidak ada.");
+                    TeksUI.t("app/src/main/res/drawable/icon.png tidak ada."));
         }
         int[] ukuran = bacaUkuranPng(ikon);
         if (ukuran == null) {
@@ -258,7 +258,7 @@ public class UjiOtomatis {
             if (!POLA_IZIN.matcher(izin.get(i)).matches()) {
                 return new Hasil(TeksUI.t("Izin dikenal"), false,
                         TeksUI.t("Izin tidak dikenal: \"") + izin.get(i)
-                                + "\" (harus android.permission.NAMA_IZIN).");
+                                + TeksUI.t("\" (harus android.permission.NAMA_IZIN)."));
             }
         }
         return new Hasil(TeksUI.t("Izin dikenal"), true,
@@ -294,7 +294,7 @@ public class UjiOtomatis {
         }
         if (kurawal != 0) {
             return new Hasil(TeksUI.t("Sintaks berkas utama seimbang"), false,
-                    "Kurung {} tidak seimbang (selisih " + kurawal + ").");
+                    TeksUI.t("Kurung {} tidak seimbang (selisih ") + kurawal + ").");
         }
         if (siku != 0) {
             return new Hasil(TeksUI.t("Sintaks berkas utama seimbang"), false,

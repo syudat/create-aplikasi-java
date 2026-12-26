@@ -33,8 +33,10 @@ import java.util.List;
  * build.gradle proyek + bangun APK.
  */
 public class IklanActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
 
     private Spinner spProyek;
     private Spinner spPenyedia;
@@ -136,7 +138,7 @@ public class IklanActivity extends Activity {
 
     private void muatDaftar() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (adapterProyek != null) adapterProyek.notifyDataSetChanged();
     }
 
@@ -157,7 +159,7 @@ public class IklanActivity extends Activity {
 
     private File dirTerpilih() {
         if (spProyek == null || spProyek.getSelectedItem() == null) return null;
-        return new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
+        return new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
     }
 
     private void buatKode() {
@@ -175,7 +177,7 @@ public class IklanActivity extends Activity {
         File hasil = PembuatIklan.tulisKeProyek(dir, penyediaTerpilih(),
                 jenisTerpilih(), idUnit());
         if (hasil == null) {
-            toast("Gagal menyimpan kode iklan ke proyek.");
+            toast(TeksUI.t("Gagal menyimpan kode iklan ke proyek."));
             return;
         }
         String ok = TeksUI.t("Kode iklan disimpan ke ") + hasil.getName()

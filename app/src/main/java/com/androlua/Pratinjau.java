@@ -135,12 +135,12 @@ public class Pratinjau {
         sb.append(TeksUI.t("Pratinjau proyek \"")).append(nama).append("\" dari Kautsar Builder.\n\n");
         if ("html".equals(tipe) || "situs".equals(tipe)) {
             sb.append(TeksUI.t("Cara membuka: ketuk berkas ")).append(namaBerkasUtama)
-                    .append(" — halaman akan terbuka di browser HP Anda.\n");
+                    .append(TeksUI.t(" — halaman akan terbuka di browser HP Anda.\n"));
         } else {
             sb.append(TeksUI.t("Cara membuka: berkas ")).append(namaBerkasUtama)
                     .append(TeksUI.t(" adalah kode sumber ")).append(labelTipe(tipe))
                     .append(TeksUI.t(" — buka sebagai teks untuk membacanya. Untuk membangun "))
-                    .append("aplikasinya, buka proyek ini di aplikasi Kautsar Builder.\n");
+                    .append(TeksUI.t("aplikasinya, buka proyek ini di aplikasi Kautsar Builder.\n"));
         }
         sb.append("\nDikirim dari Kautsar Builder.\n");
         return sb.toString();

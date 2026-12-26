@@ -87,17 +87,17 @@ public class KunciApi {
      * gagal. Nilai kunci TIDAK PERNAH masuk pesan galat.
      */
     public static String tambah(Penyimpanan s, String nama, String provider, String kunci) {
-        if (s == null) return "Penyimpanan tidak ada";
+        if (s == null) return TeksUI.t("Penyimpanan tidak ada");
         String galatNama = PenyediaAi.galatNamaKunci(nama);
         if (galatNama != null) return galatNama;
         String galatNilai = PenyediaAi.galatNilaiKunci(kunci);
         if (galatNilai != null) return galatNilai;
-        if (PenyediaAi.dariKode(provider) == null) return "Provider tidak dikenal";
+        if (PenyediaAi.dariKode(provider) == null) return TeksUI.t("Provider tidak dikenal");
         String n = nama.trim();
         String k = kunci.trim();
         List<Entri> semua = daftar(s);
         for (int i = 0; i < semua.size(); i++) {
-            if (semua.get(i).nama.equals(n)) return "Nama kunci sudah ada";
+            if (semua.get(i).nama.equals(n)) return TeksUI.t("Nama kunci sudah ada");
         }
         semua.add(new Entri(n, provider, k));
         simpanSemua(s, semua);
@@ -106,7 +106,7 @@ public class KunciApi {
 
     /** Ubah nilai kunci yang sudah ada (nama dan provider tetap). */
     public static String ubahNilai(Penyimpanan s, String nama, String kunciBaru) {
-        if (s == null) return "Penyimpanan tidak ada";
+        if (s == null) return TeksUI.t("Penyimpanan tidak ada");
         String galatNilai = PenyediaAi.galatNilaiKunci(kunciBaru);
         if (galatNilai != null) return galatNilai;
         List<Entri> semua = daftar(s);
@@ -118,7 +118,7 @@ public class KunciApi {
                 return null;
             }
         }
-        return "Kunci tidak ditemukan";
+        return TeksUI.t("Kunci tidak ditemukan");
     }
 
     /** Hapus kunci menurut namanya. true bila ada yang dihapus. */

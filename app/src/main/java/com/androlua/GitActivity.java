@@ -37,8 +37,10 @@ import java.util.Locale;
  * Termux "pkg install git" atau unduh ZIP repo dan impor).
  */
 public class GitActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
 
     private Spinner spProyek;
     private ArrayAdapter<String> adapterProyek;
@@ -66,7 +68,7 @@ public class GitActivity extends Activity {
                 + TeksUI.t("tidak ada merge, branch, atau diff — tiap commit menyimpan ")
                 + TeksUI.t("snapshot ZIP utuh proyek."), false);
         label(r, TeksUI.t("Git sistem di HP ini: ")
-                + (GitLokal.adaGitSistem() ? "TERSEDIA" : TeksUI.t("TIDAK TERSEDIA")), false);
+                + (GitLokal.adaGitSistem() ? TeksUI.t("TERSEDIA") : TeksUI.t("TIDAK TERSEDIA")), false);
 
         label(r, TeksUI.t("Pilih proyek:"), false);
         spProyek = new Spinner(this);
@@ -93,10 +95,10 @@ public class GitActivity extends Activity {
         label(r, TeksUI.t("Pesan commit:"), false);
         ePesan = new EditText(this);
         GayaStudio.edit(ePesan);
-        ePesan.setHint("Contoh: Tambah tombol simpan");
+        ePesan.setHint(TeksUI.t("Contoh: Tambah tombol simpan"));
         r.addView(ePesan, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        button(r, "Commit", new View.OnClickListener() {
+        button(r, TeksUI.t("Commit"), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 buatCommit();
@@ -142,10 +144,10 @@ public class GitActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         eNamaClone = new EditText(this);
         GayaStudio.edit(eNamaClone);
-        eNamaClone.setHint("Nama folder hasil clone");
+        eNamaClone.setHint(TeksUI.t("Nama folder hasil clone"));
         r.addView(eNamaClone, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        button(r, "Clone", new View.OnClickListener() {
+        button(r, TeksUI.t("Clone"), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 buatClone();
@@ -177,7 +179,7 @@ public class GitActivity extends Activity {
 
     private void muatDaftar() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (adapterProyek != null) adapterProyek.notifyDataSetChanged();
     }
 
@@ -189,7 +191,7 @@ public class GitActivity extends Activity {
     private File dirTerpilih() {
         String nama = proyekTerpilih();
         if (nama == null) return null;
-        return new File(ROOT + "/" + nama);
+        return new File(rootProyek() + "/" + nama);
     }
 
     private void tampil(String teks) {
@@ -292,7 +294,7 @@ public class GitActivity extends Activity {
         }
         final String token = GithubSettings.bacaToken(this);
         if (token.isEmpty()) {
-            toast("Token GitHub belum diisi. Buka Pengaturan GitHub di menu opsi.");
+            toast(TeksUI.t("Token GitHub belum diisi. Buka Pengaturan GitHub di menu opsi."));
             GithubSettings.tampilkan(this, null);
             return;
         }
@@ -329,7 +331,7 @@ public class GitActivity extends Activity {
         }
         final String token = GithubSettings.bacaToken(this);
         if (token.isEmpty()) {
-            toast("Token GitHub belum diisi. Buka Pengaturan GitHub di menu opsi.");
+            toast(TeksUI.t("Token GitHub belum diisi. Buka Pengaturan GitHub di menu opsi."));
             GithubSettings.tampilkan(this, null);
             return;
         }
@@ -407,16 +409,16 @@ public class GitActivity extends Activity {
         String url = eUrlClone == null ? "" : eUrlClone.getText().toString().trim();
         String nama = eNamaClone == null ? "" : eNamaClone.getText().toString().trim();
         if (url.isEmpty() || nama.isEmpty()) {
-            toast("Isi dulu URL repo dan nama folder hasil clone.");
+            toast(TeksUI.t("Isi dulu URL repo dan nama folder hasil clone."));
             return;
         }
-        tampil(TeksUI.t("Meng-clone ") + url + "...");
+        tampil(TeksUI.t("Meng-clone ") + url + TeksUI.t("..."));
         final String u = url;
         final String n = nama;
         new Thread(new Runnable() {
             @Override
             public void run() {
-                final String galat = GitLokal.clone(u, new File(ROOT), n);
+                final String galat = GitLokal.clone(u, new File(rootProyek()), n);
                 runOnUiThread(new Runnable() {
                     @Override
                     public void run() {

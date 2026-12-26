@@ -1384,15 +1384,15 @@ public class ArsitekTataLetak {
 
     private static void narasiKe(Simpul s, int lebarLayarDp, List<String> hasil) {
         if (s.x < 0) {
-            hasil.add(namaTampil(s) + ": posisi tidak tentu.");
+            hasil.add(namaTampil(s) + TeksUI.t(": posisi tidak tentu."));
         } else {
             String vertikal = s.y < 100 ? "di atas" : s.y > 400 ? "di bawah" : "di tengah";
             String horizontal = s.x + s.w > lebarLayarDp - 20 ? "di kanan"
                     : s.x < 20 ? "di kiri" : "di tengah";
             int persen = lebarLayarDp > 0 ? (s.w * 100 / lebarLayarDp) : 0;
             hasil.add(namaTampil(s) + " " + vertikal + " " + horizontal
-                    + ", lebar " + persen + " persen layar, " + s.w + " dp kali "
-                    + s.h + " dp, " + s.y + " dp dari atas.");
+                    + ", lebar " + persen + TeksUI.t(" persen layar, ") + s.w + " dp kali "
+                    + s.h + " dp, " + s.y + TeksUI.t(" dp dari atas."));
         }
         for (int i = 0; i < s.anak.size(); i++) narasiKe(s.anak.get(i), lebarLayarDp, hasil);
     }
@@ -1407,14 +1407,14 @@ public class ArsitekTataLetak {
             Simpul a = semua.get(i);
             if (adalahGuideline(a) || adalahBarrier(a) || adalahFlow(a)) continue;
             if (a.x < 0) {
-                hasil.add(new Temuan("Tidak tentu",
-                        namaTampil(a) + " posisinya tidak bisa dihitung (jangkar menunjuk id yang tidak ada, atau ConstraintSet/MotionLayout yang diubah saat berjalan)."));
+                hasil.add(new Temuan(TeksUI.t("Tidak tentu"),
+                        namaTampil(a) + TeksUI.t(" posisinya tidak bisa dihitung (jangkar menunjuk id yang tidak ada, atau ConstraintSet/MotionLayout yang diubah saat berjalan).")));
                 continue;
             }
             if (a.x + a.w > lebarLayarDp) {
-                hasil.add(new Temuan("Keluar layar",
+                hasil.add(new Temuan(TeksUI.t("Keluar layar"),
                         namaTampil(a) + " melebar sampai " + (a.x + a.w)
-                        + " dp, padahal layar hanya " + lebarLayarDp + " dp."));
+                        + TeksUI.t(" dp, padahal layar hanya ") + lebarLayarDp + " dp."));
             }
             for (int j = i + 1; j < semua.size(); j++) {
                 Simpul b = semua.get(j);
@@ -1422,7 +1422,7 @@ public class ArsitekTataLetak {
                 if (adalahGuideline(b) || adalahBarrier(b) || adalahFlow(b)) continue;
                 if (bersaudara(a, b, akar) && tumpangTindih(a, b)) {
                     hasil.add(new Temuan("Tabrakan",
-                            namaTampil(a) + " bertabrakan dengan " + namaTampil(b) + "."));
+                            namaTampil(a) + TeksUI.t(" bertabrakan dengan ") + namaTampil(b) + "."));
                 }
             }
         }
@@ -1459,11 +1459,11 @@ public class ArsitekTataLetak {
         if (temuan != null) {
             for (int i = 0; i < temuan.size(); i++) {
                 if ("Tabrakan".equals(temuan.get(i).jenis)) tabrakan++;
-                if ("Keluar layar".equals(temuan.get(i).jenis)) keluar++;
+                if (TeksUI.t("Keluar layar").equals(temuan.get(i).jenis)) keluar++;
             }
         }
         int total = temuan == null ? 0 : temuan.size();
-        return "Elemen diperiksa: " + jumlahElemen + ". Tabrakan ditemukan: "
-                + tabrakan + ". Keluar layar: " + keluar + ". Total temuan: " + total + ".";
+        return "Elemen diperiksa: " + jumlahElemen + TeksUI.t(". Tabrakan ditemukan: ")
+                + tabrakan + TeksUI.t(". Keluar layar: ") + keluar + ". Total temuan: " + total + ".";
     }
 }

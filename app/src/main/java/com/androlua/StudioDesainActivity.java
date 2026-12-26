@@ -39,8 +39,10 @@ import java.util.Locale;
  * berkas bersama di penyimpanan yang sama (luring, tanpa server).
  */
 public class StudioDesainActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
 
     private Spinner spProyek;
     private ArrayAdapter<String> adapterProyek;
@@ -178,7 +180,7 @@ public class StudioDesainActivity extends Activity {
 
     private void muatDaftar() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (adapterProyek != null) adapterProyek.notifyDataSetChanged();
         daftarPustaka.clear();
         daftarPustaka.addAll(StudioDesain.daftarPustaka(dirPustaka()));
@@ -186,13 +188,13 @@ public class StudioDesainActivity extends Activity {
     }
 
     private File dirPustaka() {
-        return new File(ROOT + "/" + StudioDesain.DIR_PUSTAKA);
+        return new File(rootProyek() + "/" + StudioDesain.DIR_PUSTAKA);
     }
 
-    /** Nama set dari kotak isi (kosong = "Utama"). */
+    /** Nama set dari kotak isi (kosong = TeksUI.t("Utama")). */
     private String namaSet() {
         String nama = eNamaSet == null ? "" : eNamaSet.getText().toString().trim();
-        return nama.length() == 0 ? "Utama" : nama;
+        return nama.length() == 0 ? TeksUI.t("Utama") : nama;
     }
 
     /** Nama set yang dipilih di spinner pustaka ("" bila belum ada). */
@@ -206,10 +208,10 @@ public class StudioDesainActivity extends Activity {
             toast(TeksUI.t("Pilih dulu proyeknya."));
             return;
         }
-        final File dir = new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
+        final File dir = new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
         final String tokenTeks = eToken.getText().toString();
         final String nama = namaSet();
-        tvHasil.setText(TeksUI.t("Simpan ke Pustaka Bersama") + "...");
+        tvHasil.setText(TeksUI.t("Simpan ke Pustaka Bersama") + TeksUI.t("..."));
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -251,8 +253,8 @@ public class StudioDesainActivity extends Activity {
             toast(TeksUI.t("Pilih dulu set tokennya."));
             return;
         }
-        final File dir = new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
-        tvHasil.setText(TeksUI.t("Muat dari Pustaka") + "...");
+        final File dir = new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
+        tvHasil.setText(TeksUI.t("Muat dari Pustaka") + TeksUI.t("..."));
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -286,12 +288,12 @@ public class StudioDesainActivity extends Activity {
             toast(TeksUI.t("Pilih dulu set tokennya."));
             return;
         }
-        tvHasil.setText(TeksUI.t("Sinkronkan ke Proyek yang Memakai") + "...");
+        tvHasil.setText(TeksUI.t("Sinkronkan ke Proyek yang Memakai") + TeksUI.t("..."));
         new Thread(new Runnable() {
             @Override
             public void run() {
                 StudioDesain.HasilSinkron hasil = StudioDesain.sinkronkanKeProyekMemakai(
-                        new File(ROOT), dirPustaka(), nama);
+                        new File(rootProyek()), dirPustaka(), nama);
                 final String tampil = TeksUI.t("Token disinkronkan ke proyek yang memakai:")
                         + " " + nama + ".\n" + hasil.toString();
                 runOnUiThread(new Runnable() {
@@ -310,11 +312,11 @@ public class StudioDesainActivity extends Activity {
             toast(TeksUI.t("Pilih dulu proyeknya."));
             return;
         }
-        final File dir = new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
+        final File dir = new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
         final String tokenTeks = eToken.getText().toString();
         final String jenis = String.valueOf(spKomponen.getSelectedItem());
         final String nama = namaSet();
-        tvHasil.setText(TeksUI.t("Hasilkan Komponen") + "...");
+        tvHasil.setText(TeksUI.t("Hasilkan Komponen") + TeksUI.t("..."));
         bJalankan.setEnabled(false);
         new Thread(new Runnable() {
             @Override

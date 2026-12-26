@@ -28,8 +28,10 @@ import java.util.List;
  * saat proyek dijalankan/dibangun.
  */
 public class TemaActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
 
     private Spinner spProyek;
     private Spinner spTema;
@@ -116,7 +118,7 @@ public class TemaActivity extends Activity {
 
     private void muatDaftar() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (adapterProyek != null) adapterProyek.notifyDataSetChanged();
     }
 
@@ -143,7 +145,7 @@ public class TemaActivity extends Activity {
             lp.rightMargin = dp(4);
             kotakPratinjau.addView(kotak, lp);
             kotak.setContentDescription(nama[i] + " " + warna[i]);
-            if (i > 0) deskripsi.append(", ");
+            if (i > 0) deskripsi.append(TeksUI.t(", "));
             deskripsi.append(nama[i]).append(" ").append(warna[i]);
         }
         if (tvPratinjau != null) tvPratinjau.setText(deskripsi.toString());
@@ -152,12 +154,12 @@ public class TemaActivity extends Activity {
 
     private void terapkanTema() {
         if (spProyek == null || spProyek.getSelectedItem() == null) {
-            toast("Pilih dulu proyek yang mau diberi tema.");
+            toast(TeksUI.t("Pilih dulu proyek yang mau diberi tema."));
             return;
         }
         String nama = String.valueOf(spProyek.getSelectedItem());
         DesainerTema.Tema t = temaTerpilih();
-        String galat = DesainerTema.terapkanTema(new File(ROOT + "/" + nama), t.id);
+        String galat = DesainerTema.terapkanTema(new File(rootProyek() + "/" + nama), t.id);
         if (galat == null) {
             String ok = TeksUI.t("Tema ") + t.nama + TeksUI.t(" diterapkan ke proyek ") + nama
                     + TeksUI.t(" (colors.xml + styles.xml).");

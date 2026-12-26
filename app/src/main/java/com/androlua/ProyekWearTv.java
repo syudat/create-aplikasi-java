@@ -79,7 +79,7 @@ public class ProyekWearTv {
         }
         File manifes = new File(dirProyek, JALUR_MANIFEST);
         if (!manifes.isFile()) {
-            return "AndroidManifest.xml tidak ditemukan di proyek ini.";
+            return TeksUI.t("AndroidManifest.xml tidak ditemukan di proyek ini.");
         }
         String isi = InfoProyek.bacaBerkas(manifes);
         if (isi == null) return "Gagal membaca AndroidManifest.xml.";
@@ -243,7 +243,7 @@ public class ProyekWearTv {
         StringBuilder sb = new StringBuilder();
         sb.append(TeksUI.t("Proyek ")).append(nama).append(" — target: ")
                 .append(namaTarget(target)).append("\n\n");
-        sb.append("Yang sudah diubah IDE:\n");
+        sb.append(TeksUI.t("Yang sudah diubah IDE:\n"));
         if (TARGET_WEAR.equals(target) || TARGET_KEDUA.equals(target)) {
             sb.append("- Manifest: uses-feature android.hardware.type.watch (required=false).\n");
         }
@@ -253,18 +253,18 @@ public class ProyekWearTv {
             sb.append("- Manifest: atribut android:banner=\"@drawable/banner\" di <application>.\n");
         }
         sb.append("- Layout: app/src/main/res/layout/activity_main.xml ditulis ulang\n");
-        sb.append("  (Wear: teks besar di tengah; TV: teks besar + tombol bisa difokus D-pad).\n\n");
-        sb.append("Yang masih harus dilakukan sendiri:\n");
+        sb.append(TeksUI.t("  (Wear: teks besar di tengah; TV: teks besar + tombol bisa difokus D-pad).\n\n"));
+        sb.append(TeksUI.t("Yang masih harus dilakukan sendiri:\n"));
         sb.append("1. Banner TV: buat gambar banner 320x180 (mis. lewat Pembuat Ikon),\n");
-        sb.append("   simpan sebagai app/src/main/res/drawable/banner.png.\n");
-        sb.append("   Tanpa banner.png, build TV bisa gagal atau banner kosong.\n");
-        sb.append("2. Bangun APK seperti biasa (menu Bangun di proyek).\n");
-        sb.append("3. Uji di perangkat/emulator Wear OS atau Android TV sungguhan —\n");
-        sb.append("   IDE tidak punya emulator, jadi tampilan di jam/TV belum terbukti.\n\n");
-        sb.append("CATATAN JUJUR: ini template proyek, bukan aplikasi Wear/TV yang\n");
-        sb.append("sudah teruji. Kode MainActivity proyek tetap kode bawaan (Java) —\n");
-        sb.append("tombol di layout memakai id teksJudul, tombolUtama, dan (TV)\n");
-        sb.append("tombolKedua; sambungkan sendiri di MainActivity bila perlu.\n");
+        sb.append(TeksUI.t("   simpan sebagai app/src/main/res/drawable/banner.png.\n"));
+        sb.append(TeksUI.t("   Tanpa banner.png, build TV bisa gagal atau banner kosong.\n"));
+        sb.append(TeksUI.t("2. Bangun APK seperti biasa (menu Bangun di proyek).\n"));
+        sb.append(TeksUI.t("3. Uji di perangkat/emulator Wear OS atau Android TV sungguhan —\n"));
+        sb.append(TeksUI.t("   IDE tidak punya emulator, jadi tampilan di jam/TV belum terbukti.\n\n"));
+        sb.append(TeksUI.t("CATATAN JUJUR: ini template proyek, bukan aplikasi Wear/TV yang\n"));
+        sb.append(TeksUI.t("sudah teruji. Kode MainActivity proyek tetap kode bawaan (Java) —\n"));
+        sb.append(TeksUI.t("tombol di layout memakai id teksJudul, tombolUtama, dan (TV)\n"));
+        sb.append(TeksUI.t("tombolKedua; sambungkan sendiri di MainActivity bila perlu.\n"));
         return sb.toString();
     }
 

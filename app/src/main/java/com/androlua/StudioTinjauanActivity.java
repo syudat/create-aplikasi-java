@@ -38,8 +38,10 @@ import java.util.Locale;
  * di-commit sehingga ikut riwayat Git proyek.
  */
 public class StudioTinjauanActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
 
     private Spinner spProyek;
     private ArrayAdapter<String> adapterProyek;
@@ -89,7 +91,7 @@ public class StudioTinjauanActivity extends Activity {
         eDasar = new EditText(this);
         GayaStudio.edit(eDasar);
         eDasar.setHint(TeksUI.t("Contoh: baris satu"));
-        eDasar.setText("baris satu\nbaris dua\nbaris tiga");
+        eDasar.setText(TeksUI.t("baris satu\nbaris dua\nbaris tiga"));
         eDasar.setTextSize(14);
         eDasar.setMinLines(2);
         r.addView(eDasar, new LinearLayout.LayoutParams(
@@ -99,7 +101,7 @@ public class StudioTinjauanActivity extends Activity {
         eLokal = new EditText(this);
         GayaStudio.edit(eLokal);
         eLokal.setHint(TeksUI.t("Contoh: baris satu diubah"));
-        eLokal.setText("baris satu diubah\nbaris dua\nbaris tiga");
+        eLokal.setText(TeksUI.t("baris satu diubah\nbaris dua\nbaris tiga"));
         eLokal.setTextSize(14);
         eLokal.setMinLines(2);
         r.addView(eLokal, new LinearLayout.LayoutParams(
@@ -109,7 +111,7 @@ public class StudioTinjauanActivity extends Activity {
         eRekan = new EditText(this);
         GayaStudio.edit(eRekan);
         eRekan.setHint(TeksUI.t("Contoh: baris satu dari rekan"));
-        eRekan.setText("baris satu dari rekan\nbaris dua\nbaris tiga");
+        eRekan.setText(TeksUI.t("baris satu dari rekan\nbaris dua\nbaris tiga"));
         eRekan.setTextSize(14);
         eRekan.setMinLines(2);
         r.addView(eRekan, new LinearLayout.LayoutParams(
@@ -212,14 +214,14 @@ public class StudioTinjauanActivity extends Activity {
 
     private void muatDaftar() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (adapterProyek != null) adapterProyek.notifyDataSetChanged();
         muatPapan();
     }
 
     private File berkasPapan() {
         if (spProyek == null || spProyek.getSelectedItem() == null) return null;
-        dirAktif = new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
+        dirAktif = new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
         return new File(dirAktif, ".tugas/papan.txt");
     }
 
@@ -227,7 +229,7 @@ public class StudioTinjauanActivity extends Activity {
         File f = berkasPapan();
         if (f == null) return;
         List<StudioTinjauan.Tugas> papan = StudioTinjauan.uraiPapan(bacaTeks(f));
-        tvPapan.setText(StudioTinjauan.teksPapan(papan));
+        tvPapan.setText(StudioTinjauan.teksPapanTampil(papan));
     }
 
     private void tambahTugas() {
@@ -252,12 +254,12 @@ public class StudioTinjauanActivity extends Activity {
             toast(TeksUI.t("Pilih dulu proyeknya."));
             return;
         }
-        dirAktif = new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
+        dirAktif = new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
         final String dasar = eDasar.getText().toString();
         final String lokal = eLokal.getText().toString();
         final String rekan = eRekan.getText().toString();
         final int mode = spMode == null ? 0 : spMode.getSelectedItemPosition();
-        tvHasil.setText(TeksUI.t("Buka Tinjauan Tim") + "...");
+        tvHasil.setText(TeksUI.t("Buka Tinjauan Tim") + TeksUI.t("..."));
         bJalankan.setEnabled(false);
         new Thread(new Runnable() {
             @Override
@@ -291,12 +293,12 @@ public class StudioTinjauanActivity extends Activity {
         }
         final File dir = dirAktif;
         final List<StudioTinjauan.Tugas> papan = StudioTinjauan.uraiPapan(bacaTeks(f));
-        tvGit.setText(TeksUI.t("Simpan Papan ke Git") + "...");
+        tvGit.setText(TeksUI.t("Simpan Papan ke Git") + TeksUI.t("..."));
         new Thread(new Runnable() {
             @Override
             public void run() {
                 final StudioTinjauan.HasilSinkron h =
-                        StudioTinjauan.sinkronPapanGit(dir, papan, "Perbarui papan tugas");
+                        StudioTinjauan.sinkronPapanGit(dir, papan, TeksUI.t("Perbarui papan tugas"));
                 final String hasil = h.toString();
                 runOnUiThread(new Runnable() {
                     @Override
@@ -316,7 +318,7 @@ public class StudioTinjauanActivity extends Activity {
             return;
         }
         final File dir = dirAktif;
-        tvGit.setText(TeksUI.t("Lihat Riwayat Papan") + "...");
+        tvGit.setText(TeksUI.t("Lihat Riwayat Papan") + TeksUI.t("..."));
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -357,7 +359,7 @@ public class StudioTinjauanActivity extends Activity {
         b.append(TeksUI.t("Perubahan ditinjau:")).append(" ").append(perubahan).append(". ");
         b.append(TeksUI.t("Konflik ditemukan:")).append(" ").append(gabungAktif.konflik.size()).append(". ");
         b.append(TeksUI.t("Tugas selesai:")).append(" ").append(selesai)
-                .append(" dari ").append(papan.size()).append(".");
+                .append(TeksUI.t(" dari ")).append(papan.size()).append(".");
         b.append("\n").append(gabungAktif.teks());
         for (int i = 0; i < gabungAktif.konflik.size(); i++) {
             b.append("\n! ").append(gabungAktif.konflik.get(i).toString());

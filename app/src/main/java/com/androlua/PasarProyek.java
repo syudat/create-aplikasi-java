@@ -7,9 +7,10 @@ import java.io.OutputStreamWriter;
 /**
  * Pasar Proyek (Tahap 3D) — daftar proyek contoh bawaan IDE.
  *
- * Pasar ONLINE sungguhan butuh server, jadi pasar ini LOKAL dulu:
- * proyek contoh bawaan yang bisa dipasang ke Download/project dengan
- * satu ketuk. Enam item pertama memakai template siap pakai yang sudah
+ * Kelas ini daftar proyek contoh BAWAAN saja. Pasar online ada di
+ * PasarOnline + MarketActivity (repo GitHub pilihan pengguna, tanpa
+ * server pasar). Contoh bawaan bisa dipasang ke Download/project
+ * dengan satu ketuk. Enam item pertama memakai template siap pakai yang sudah
  * ada (TemplateProyek, Tahap 3C); item terakhir hanya ada di pasar
  * (Kuis Web HTML) dan diterapkan oleh kelas ini.
  *
@@ -43,26 +44,26 @@ public class PasarProyek {
     }
 
     public static final Item[] SEMUA = {
-        new Item("pasar-kalkulator", "Kalkulator",
-                "Kalkulator sederhana: tambah, kurang, kali, bagi. Proyek Java.",
+        new Item("pasar-kalkulator", TeksUI.t("Kalkulator"),
+                TeksUI.t("Kalkulator sederhana: tambah, kurang, kali, bagi. Proyek Java."),
                 "java", "kalkulator"),
-        new Item("pasar-catatan", "Catatan",
-                "Catatan: tulis, simpan, dan muat lagi. Proyek Java.",
+        new Item("pasar-catatan", TeksUI.t("Catatan"),
+                TeksUI.t("Catatan: tulis, simpan, dan muat lagi. Proyek Java."),
                 "java", "catatan"),
-        new Item("pasar-tugas", "Daftar Tugas",
-                "Daftar tugas: tambah dan hapus dengan ketukan. Proyek Kotlin.",
+        new Item("pasar-tugas", TeksUI.t("Daftar Tugas"),
+                TeksUI.t("Daftar tugas: tambah dan hapus dengan ketukan. Proyek Kotlin."),
                 "kotlin", "tugas"),
-        new Item("pasar-kalkulator-web", "Kalkulator Web",
-                "Kalkulator di halaman web (HTML + JavaScript). Proyek HTML.",
+        new Item("pasar-kalkulator-web", TeksUI.t("Kalkulator Web"),
+                TeksUI.t("Kalkulator di halaman web (HTML + JavaScript). Proyek HTML."),
                 "html", "kalkulator-web"),
-        new Item("pasar-profil", "Situs Profil",
-                "Situs profil sederhana (Beranda, Tentang, Kontak). Proyek Situs Web.",
+        new Item("pasar-profil", TeksUI.t("Situs Profil"),
+                TeksUI.t("Situs profil sederhana (Beranda, Tentang, Kontak). Proyek Situs Web."),
                 "situs", "profil"),
-        new Item("pasar-penghitung", "Penghitung",
-                "Penghitung angka dengan tombol tambah, kurang, dan nol. Proyek Compose.",
+        new Item("pasar-penghitung", TeksUI.t("Penghitung"),
+                TeksUI.t("Penghitung angka dengan tombol tambah, kurang, dan nol. Proyek Compose."),
                 "compose", "penghitung"),
-        new Item("pasar-kuis", "Kuis Web",
-                "Kuis tiga soal dengan nilai langsung. Proyek HTML.",
+        new Item("pasar-kuis", TeksUI.t("Kuis Web"),
+                TeksUI.t("Kuis tiga soal dengan nilai langsung. Proyek HTML."),
                 "html", null),
     };
 
@@ -109,9 +110,9 @@ public class PasarProyek {
     public static String terapkanPasar(File dirProyek, String itemId,
                                        String namaPaket, String namaAplikasi) {
         Item item = cari(itemId);
-        if (item == null) return "Item pasar tidak dikenal: " + itemId;
+        if (item == null) return TeksUI.t("Item pasar tidak dikenal: ") + itemId;
         if (dirProyek == null || !dirProyek.isDirectory()) {
-            return "Folder proyek tidak ditemukan.";
+            return TeksUI.t("Folder proyek tidak ditemukan.");
         }
         if (item.templateId != null) {
             return TemplateProyek.terapkan(dirProyek, item.templateId, namaPaket, namaAplikasi);
@@ -127,9 +128,9 @@ public class PasarProyek {
                 return tulisBerkas(
                         new File(dirProyek, "app/src/main/assets/index.html"), sb.toString());
             }
-            return "Item pasar tidak dikenal: " + itemId;
+            return TeksUI.t("Item pasar tidak dikenal: ") + itemId;
         } catch (Exception e) {
-            return "Gagal menerapkan item pasar: " + e.getMessage();
+            return TeksUI.t("Gagal menerapkan item pasar: ") + e.getMessage();
         }
     }
 
@@ -144,11 +145,11 @@ public class PasarProyek {
                 w.close();
             }
             if (!f.isFile() || f.length() == 0) {
-                return "Berkas hasil kosong: " + f.getAbsolutePath();
+                return TeksUI.t("Berkas hasil kosong: ") + f.getAbsolutePath();
             }
             return null;
         } catch (Exception e) {
-            return "Gagal menulis " + f.getAbsolutePath() + ": " + e.getMessage();
+            return TeksUI.t("Gagal menulis ") + f.getAbsolutePath() + ": " + e.getMessage();
         }
     }
 }

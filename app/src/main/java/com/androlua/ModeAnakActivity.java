@@ -36,8 +36,10 @@ import java.util.List;
  * anak kecil, BUKAN keamanan sungguhan.
  */
 public class ModeAnakActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
 
     private Spinner spTemplate;
     private Spinner spProyek;
@@ -63,7 +65,7 @@ public class ModeAnakActivity extends Activity {
         label(r, TeksUI.t("Buat proyek baru:"), false);
         eNama = new EditText(this);
         GayaStudio.edit(eNama);
-        eNama.setHint("Nama proyek, contoh: Game Saya");
+        eNama.setHint(TeksUI.t("Nama proyek, contoh: Game Saya"));
         eNama.setTextSize(18);
         r.addView(eNama, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -144,7 +146,7 @@ public class ModeAnakActivity extends Activity {
 
     private void muatDaftar() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (adapterProyek != null) adapterProyek.notifyDataSetChanged();
     }
 
@@ -208,7 +210,7 @@ public class ModeAnakActivity extends Activity {
                             toast("Keluar dari Mode Anak.");
                             finish();
                         } else {
-                            toast("PIN salah, coba lagi.");
+                            toast(TeksUI.t("PIN salah, coba lagi."));
                         }
                     }
                 })
@@ -261,10 +263,10 @@ public class ModeAnakActivity extends Activity {
         String nama = String.valueOf(spProyek.getSelectedItem());
         try {
             Intent it = new Intent(this, EditorActivity.class);
-            it.putExtra(EditorActivity.EXTRA_DIR, ROOT + "/" + nama);
+            it.putExtra(EditorActivity.EXTRA_DIR, rootProyek() + "/" + nama);
             startActivity(it);
         } catch (Throwable t) {
-            toast("Gagal membuka proyek: " + t.getMessage());
+            toast(TeksUI.t("Gagal membuka proyek: ") + t.getMessage());
         }
     }
 
@@ -274,7 +276,7 @@ public class ModeAnakActivity extends Activity {
             toast("Pilih dulu proyeknya.");
             return;
         }
-        String dir = ROOT + "/" + String.valueOf(spProyek.getSelectedItem());
+        String dir = rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem());
         try {
             JalankanProyek.jalankan(this, new File(dir));
         } catch (Throwable t) {

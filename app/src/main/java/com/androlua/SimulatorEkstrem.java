@@ -94,7 +94,7 @@ public class SimulatorEkstrem {
         public String objek = "";
         public String pemilik = "";
         public String toString() {
-            return objek + " ditahan oleh " + pemilik;
+            return objek + TeksUI.t(" ditahan oleh ") + pemilik;
         }
     }
 
@@ -188,21 +188,21 @@ public class SimulatorEkstrem {
         mati.nama = "Mati proses";
         List<String> hilang = simulasiMatiProses(keadaan);
         mati.lulus = hilang.size() == 0;
-        mati.penjelasan = hilang.size() == 0 ? "semua data tersimpan pulih"
-                : hilang.size() + " kolom hilang: " + hilang;
+        mati.penjelasan = hilang.size() == 0 ? TeksUI.t("semua data tersimpan pulih")
+                : hilang.size() + TeksUI.t(" kolom hilang: ") + hilang;
         hasil.add(mati);
         HasilSkenario jaring = new HasilSkenario();
         jaring.nama = "Jaringan putus";
         List<String> gagal = simulasiJaringanPutus(permintaan, antreanLuring);
         jaring.lulus = gagal.size() == 0;
-        jaring.penjelasan = gagal.size() == 0 ? "semua permintaan antre luring"
-                : gagal.size() + " permintaan gagal: " + gagal;
+        jaring.penjelasan = gagal.size() == 0 ? TeksUI.t("semua permintaan antre luring")
+                : gagal.size() + TeksUI.t(" permintaan gagal: ") + gagal;
         hasil.add(jaring);
         HasilSkenario baterai = new HasilSkenario();
         baterai.nama = "Hemat baterai";
         List<String> langgar = simulasiHematBaterai(threadBerjalan, pekerjaanPenting);
         baterai.lulus = langgar.size() == 0;
-        baterai.penjelasan = langgar.size() == 0 ? "thread latar berhenti semua"
+        baterai.penjelasan = langgar.size() == 0 ? TeksUI.t("thread latar berhenti semua")
                 : langgar.size() + " thread tetap jalan: " + langgar;
         hasil.add(baterai);
         return hasil;
@@ -216,8 +216,8 @@ public class SimulatorEkstrem {
         }
         int total = skenario == null ? 0 : skenario.size();
         int b = bocor == null ? 0 : bocor.size();
-        return "Skenario lulus: " + lulus + " dari " + total
-                + ". Kebocoran ditemukan: " + b + ".";
+        return "Skenario lulus: " + lulus + TeksUI.t(" dari ") + total
+                + TeksUI.t(". Kebocoran ditemukan: ") + b + ".";
     }
 
     // ------------------------------------------------------------------
@@ -368,7 +368,7 @@ public class SimulatorEkstrem {
             k.tersimpan.put(h.kunciDisimpan.get(i), "tersimpan");
         }
         for (int i = 0; i < h.kolomTakDisimpan.size(); i++) {
-            k.hanyaMemori.put(h.kolomTakDisimpan.get(i), "tidak disimpan");
+            k.hanyaMemori.put(h.kolomTakDisimpan.get(i), TeksUI.t("tidak disimpan"));
         }
         for (int i = 0; i < h.dipulihkanTakDisimpan.size(); i++) {
             k.hanyaMemori.put(h.dipulihkanTakDisimpan.get(i), "dipulihkan tanpa disimpan");
@@ -498,7 +498,7 @@ public class SimulatorEkstrem {
             tutupDiam(klien);
             klien = null;
             if (!h.terhubungAwal) {
-                h.pesan = "sambungan awal gagal";
+                h.pesan = TeksUI.t("sambungan awal gagal");
                 return h;
             }
 
@@ -510,7 +510,7 @@ public class SimulatorEkstrem {
             try {
                 klien2 = new Socket();
                 klien2.connect(new InetSocketAddress("127.0.0.1", port), 1500);
-                h.pesan = "sambungan sesudah putus MASIH berhasil (tak terduga)";
+                h.pesan = TeksUI.t("sambungan sesudah putus MASIH berhasil (tak terduga)");
             } catch (IOException e) {
                 h.gagalSetelahPutus = true;
                 h.msGagal = System.currentTimeMillis() - mulai;
@@ -834,7 +834,7 @@ public class SimulatorEkstrem {
                     case 0x01: { // STRING
                         long id = p.bacaId();
                         long isi = panjang - p.ukuranId;
-                        if (isi < 0) throw new IOException("rekaman STRING hprof rusak");
+                        if (isi < 0) throw new IOException(TeksUI.t("rekaman STRING hprof rusak"));
                         byte[] data = p.bacaBita((int) isi);
                         penangan.onString(id, data);
                         break;
@@ -906,7 +906,7 @@ public class SimulatorEkstrem {
                                         int tipe = p.bacaU1();
                                         int uk = ukuranTipeHprof(tipe, p.ukuranId);
                                         if (uk < 0) throw new IOException(
-                                                "tipe konstanta hprof tak dikenal: " + tipe);
+                                                TeksUI.t("tipe konstanta hprof tak dikenal: ") + tipe);
                                         p.lewati(uk);
                                         sudah += 3L + uk;
                                     }
@@ -918,7 +918,7 @@ public class SimulatorEkstrem {
                                         int tipe = p.bacaU1();
                                         int uk = ukuranTipeHprof(tipe, p.ukuranId);
                                         if (uk < 0) throw new IOException(
-                                                "tipe medan statis hprof tak dikenal: " + tipe);
+                                                TeksUI.t("tipe medan statis hprof tak dikenal: ") + tipe);
                                         if (tipe == 2) {
                                             statisObjek.add(Long.valueOf(p.bacaId()));
                                         } else {
@@ -978,7 +978,7 @@ public class SimulatorEkstrem {
                                     sudah += p.ukuranId + 9;
                                     int uk = ukuranTipeHprof(tipe, p.ukuranId);
                                     if (uk < 0) throw new IOException(
-                                            "tipe larik primitif hprof tak dikenal: " + tipe);
+                                            TeksUI.t("tipe larik primitif hprof tak dikenal: ") + tipe);
                                     p.lewati(jumlah * uk);
                                     sudah += jumlah * uk;
                                     penangan.onPrimitiveArray(id, tipe, jumlah);
@@ -1009,7 +1009,7 @@ public class SimulatorEkstrem {
     public static HasilHprof uraiHprof(File berkas) throws IOException {
         final HasilHprof hasil = new HasilHprof();
         if (berkas == null || !berkas.isFile()) {
-            hasil.catatan = "berkas heap dump tidak ditemukan";
+            hasil.catatan = TeksUI.t("berkas heap dump tidak ditemukan");
             return hasil;
         }
         hasil.totalBita = berkas.length();
@@ -1204,7 +1204,7 @@ public class SimulatorEkstrem {
                 }
                 String nmAkhir = h.namaKelasObjek.get(Long.valueOf(idObjek));
                 if (nmAkhir == null) nmAkhir = "objek";
-                rantai.add(nmAkhir + " (objek yang dilacak)");
+                rantai.add(nmAkhir + TeksUI.t(" (objek yang dilacak)"));
                 return rantai;
             }
             perbatasan = berikut;

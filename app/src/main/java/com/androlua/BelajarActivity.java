@@ -29,8 +29,10 @@ import java.util.List;
  * selesai dan disimpan.
  */
 public class BelajarActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
     private static final String DOWNLOAD = Environment.getExternalStorageDirectory().getPath()
             + "/Download";
 
@@ -121,7 +123,7 @@ public class BelajarActivity extends Activity {
 
     private void periksaTugas(Belajar.Pelajaran p) {
         Belajar.HasilTugas h = Belajar.periksaTugas(
-                new File(ROOT), new File(DOWNLOAD), p.id);
+                new File(rootProyek()), new File(DOWNLOAD), p.id);
         if (h.lulus) {
             Belajar.tandaiSelesai(berkasProgres(), p.id);
             muatDaftar();

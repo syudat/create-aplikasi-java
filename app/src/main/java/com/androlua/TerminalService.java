@@ -284,7 +284,7 @@ public class TerminalService extends Service {
             b = new Notification.Builder(this);
         }
         return b.setContentTitle(TeksUI.t("Terminal Kautsar Builder"))
-                .setContentText("Shell tetap berjalan. Ketuk untuk kembali ke Terminal.")
+                .setContentText(TeksUI.t("Shell tetap berjalan. Ketuk untuk kembali ke Terminal."))
                 .setSmallIcon(android.R.drawable.ic_menu_info_details)
                 .setContentIntent(pi)
                 .setOngoing(true)

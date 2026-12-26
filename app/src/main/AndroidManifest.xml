@@ -63,7 +63,8 @@
     <application
         android:name="com.androlua.Aplikasi"
         android:icon="@drawable/icon"
-        android:label="Kausar APK Builder Plus"
+        android:label="@string/label_kausar_apk_builder_plus"
+        android:allowBackup="false"
         android:largeHeap="true"
         android:persistent="true"
         android:resizeableActivity="true"
@@ -74,19 +75,19 @@
         <activity
             android:name="com.androlua.HtmlActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Kausar APK Builder Plus"
+            android:label="@string/label_kausar_apk_builder_plus"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.TerminalActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Terminal"
+            android:label="@string/label_terminal"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.JavaHomeActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Kausar APK Builder Plus"
+            android:label="@string/label_kausar_apk_builder_plus"
             android:theme="@style/app_theme"
             android:exported="true">
             <intent-filter>
@@ -97,421 +98,421 @@
         <activity
             android:name="com.androlua.update.MainActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Pembaruan"
+            android:label="@string/label_pembaruan"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.CreateProjectActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Buat Proyek Baru"
+            android:label="@string/label_buat_proyek_baru"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.ProjectsActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Kelola Project"
+            android:label="@string/label_kelola_project"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.AnalisisAiActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Analisis dengan AI"
+            android:label="@string/label_analisis_dengan_ai"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.EditorActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Editor"
+            android:label="@string/label_editor"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.KeystoreActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Buat Keystore"
+            android:label="@string/label_buat_keystore"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.AboutActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Tentang Alat"
+            android:label="@string/label_tentang_alat"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.PengaturanActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Pengaturan"
+            android:label="@string/label_pengaturan"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.AnalitikActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Analitik &amp; Kualitas"
+            android:label="@string/label_analitik_kualitas"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.IconMakerActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Pembuat Ikon Otomatis"
+            android:label="@string/label_pembuat_ikon_otomatis"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.VoiceActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Bangun dengan Suara"
+            android:label="@string/label_bangun_dengan_suara"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.AiActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="AI Pembuat Aplikasi"
+            android:label="@string/label_ai_pembuat_aplikasi"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.MarketActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Pasar Proyek"
+            android:label="@string/label_pasar_proyek"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.KolaborasiActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Kolaborasi"
+            android:label="@string/label_kolaborasi"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.TerjemahActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Penerjemah Aplikasi"
+            android:label="@string/label_penerjemah_aplikasi"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.GameActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Pembuat Game"
+            android:label="@string/label_pembuat_game"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.PeriksaActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Periksa Kode"
+            android:label="@string/label_periksa_kode"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.BelajarActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Belajar"
+            android:label="@string/label_belajar"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.CloudActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Sinkronisasi Cloud"
+            android:label="@string/label_sinkronisasi_cloud"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.BackendActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Pembuat Backend"
+            android:label="@string/label_pembuat_backend"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.TemaActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Tema Aplikasi"
+            android:label="@string/label_tema_aplikasi"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.AnimasiActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Pembuat Animasi"
+            android:label="@string/label_pembuat_animasi"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.PerekamAksiActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Perekam Aksi"
+            android:label="@string/label_perekam_aksi"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.KeamananActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Keamanan Otomatis"
+            android:label="@string/label_keamanan_otomatis"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.AiOfflineActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="AI Offline"
+            android:label="@string/label_ai_offline"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.WidgetActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Widget &amp; Wallpaper"
+            android:label="@string/label_widget_wallpaper"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.MediaSosialActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Media Sosial"
+            android:label="@string/label_media_sosial"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.DariGambarActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Aplikasi dari Gambar"
+            android:label="@string/label_aplikasi_dari_gambar"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.ModeSuaraActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Mode Suara"
+            android:label="@string/label_mode_suara"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.PenerjemahKodeActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Penerjemah Kode"
+            android:label="@string/label_penerjemah_kode"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.GitActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Git di Dalam Aplikasi"
+            android:label="@string/label_git_di_dalam_aplikasi"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.IklanActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Pembuat Iklan"
+            android:label="@string/label_pembuat_iklan"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.ModeAnakActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Mode Anak"
+            android:label="@string/label_mode_anak"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.WearTvActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Wear OS &amp; TV"
+            android:label="@string/label_wear_os_tv"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.PetaActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Peta Proyek"
+            android:label="@string/label_peta_proyek"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.UkuranApkActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Kalkulator Ukuran APK"
+            android:label="@string/label_kalkulator_ukuran_apk"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.AnalisisApkActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Penganalisis APK"
+            android:label="@string/label_penganalisis_apk"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.PratinjauUkuranActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Pratinjau Ukuran Layar"
+            android:label="@string/label_pratinjau_ukuran_layar"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.SumberDayaActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Pengelola Sumber Daya"
+            android:label="@string/label_pengelola_sumber_daya"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.KinerjaActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Pemantau Kinerja Ringan"
+            android:label="@string/label_pemantau_kinerja_ringan"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.BahasaActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Bahasa Aplikasi"
+            android:label="@string/label_bahasa_aplikasi"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.VideoDemoActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Pembuat Video Demo"
+            android:label="@string/label_pembuat_video_demo"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.AuditAksesActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Audit Aksesibilitas"
+            android:label="@string/label_audit_aksesibilitas"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.AutopsiCrashActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Autopsi Crash"
+            android:label="@string/label_autopsi_crash"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.TranspilerActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Transpiler Lintas-Paradigma"
+            android:label="@string/label_transpiler_lintas_paradigma"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.ServerMikroActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Server Mikro Lokal"
+            android:label="@string/label_server_mikro_lokal"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.AuditKeamananActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Auditor Keamanan"
+            android:label="@string/label_auditor_keamanan"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.RobotUjiActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Robot Penguji Antarmuka"
+            android:label="@string/label_robot_penguji_antarmuka"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.RiwayatKodeActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Perjalanan Waktu Kode"
+            android:label="@string/label_perjalanan_waktu_kode"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.PabrikModulActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Pabrik Modul"
+            android:label="@string/label_pabrik_modul"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.PengaturanAiActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Pengaturan AI"
+            android:label="@string/label_pengaturan_ai"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.KelolaKunciActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Kelola Kunci API"
+            android:label="@string/label_kelola_kunci_api"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.KonektorActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Konektor"
+            android:label="@string/label_konektor"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.PerisaiPolimorfikActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Perisai Polimorfik dan Brankas Aset"
+            android:label="@string/label_perisai_polimorfik_dan_brankas_aset"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.RantaiKepercayaanActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Rantai Kepercayaan dan Penjaga Lingkungan"
+            android:label="@string/label_rantai_kepercayaan_dan_penjaga_lingkungan"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.ArsitekTataLetakActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Arsitek Tata Letak"
+            android:label="@string/label_arsitek_tata_letak"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.StudioDesainActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Studio Sistem Desain"
+            android:label="@string/label_studio_sistem_desain"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.RefaktorSemantikActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Refactoring Semantik dan Navigasi AST"
+            android:label="@string/label_refactoring_semantik_dan_navigasi_ast"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.DebuggerLangkahActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Debugger Langkah-Demi-Langkah"
+            android:label="@string/label_debugger_langkah_demi_langkah"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.ManajerDependensiActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Manajer Dependensi Maven Luring"
+            android:label="@string/label_manajer_dependensi_maven_luring"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.InspekturBasisDataActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Inspektur Basis Data"
+            android:label="@string/label_inspektur_basis_data"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.PabrikUjiActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Pabrik Pengujian Unit Otomatis"
+            android:label="@string/label_pabrik_pengujian_unit_otomatis"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.SimulatorEkstremActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Simulator Kondisi Ekstrem"
+            android:label="@string/label_simulator_kondisi_ekstrem"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.ArsitekCetakBiruActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Arsitek Cetak Biru Proyek"
+            android:label="@string/label_arsitek_cetak_biru_proyek"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.NaratorLogikaActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Narator Alur Logika Kode"
+            android:label="@string/label_narator_alur_logika_kode"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.PabrikAABActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Pabrik Android App Bundle"
+            android:label="@string/label_pabrik_android_app_bundle"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.MesinOTAActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Mesin Pembaruan Over-The-Air"
+            android:label="@string/label_mesin_pembaruan_over_the_air"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.StudioTinjauanActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Studio Tinjauan Kode Tim"
+            android:label="@string/label_studio_tinjauan_kode_tim"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.ArsitekturProyekActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="Ubah Arsitektur Proyek"
+            android:label="@string/label_ubah_arsitektur_proyek"
             android:theme="@style/app_theme"
             android:exported="false" />
         <activity
             android:name="com.androlua.PemasangApkActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="APK Installer"
+            android:label="@string/label_apk_installer"
             android:theme="@style/app_theme"
             android:exported="true">
             <intent-filter>
@@ -587,6 +588,24 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+
+        <receiver
+            android:name="com.androlua.PenerimaCadangan"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name="com.androlua.PenerimaSinkron"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="com.androlua.SINKRON_OTOMATIS" />
+            </intent-filter>
+        </receiver>
 
     </application>
 </manifest>

@@ -87,7 +87,7 @@ public class DariGambarActivity extends Activity {
 
         label(r, TeksUI.t("Hasil analisis:"), false);
         hasilView = new TextView(this);
-        hasilView.setText("Belum ada gambar yang dipilih.");
+        hasilView.setText(TeksUI.t("Belum ada gambar yang dipilih."));
         hasilView.setTextSize(14);
         hasilView.setTextIsSelectable(true);
         hasilView.setPadding(dp(4), dp(4), dp(4), dp(4));

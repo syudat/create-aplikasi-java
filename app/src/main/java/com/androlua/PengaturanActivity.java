@@ -32,9 +32,10 @@ import java.io.File;
  * ukuran font, ModeSuaraActivity membaca kecepatan suara).
  *
  * JUJUR: tidak semua pengaturan langsung diterapkan. Yang hanya tersimpan
- * (Bahasa, Bunyi Build, Cadangan Otomatis, Folder Proyek) ditulis
- * keterangannya di layar — tersimpan untuk pembaruan berikutnya, bukan
- * dipalsukan seolah sudah jalan. Yang sudah diterapkan: GitHub Actions
+ * ditulis keterangannya di layar — tersimpan untuk pembaruan berikutnya,
+ * bukan dipalsukan seolah sudah jalan. Folder Proyek kini benar-benar
+ * dipakai (FolderProyek) dan Cadangan Otomatis benar-benar dijadwalkan
+ * (PenjadwalCadangan/PenerimaCadangan). Yang sudah diterapkan: GitHub Actions
  * (membuka dialog GithubSettings), Tanda Tangan (membuka KeystoreActivity),
  * Kecepatan Suara (dipakai ModeSuaraActivity), Ukuran Font Editor (dipakai
  * EditorActivity), Build (dipakai CreateProjectActivity sebagai nilai awal),
@@ -179,7 +180,7 @@ public class PengaturanActivity extends Activity {
     }
 
     public static final String FOLDER_PROYEK_BAWAAN =
-            Environment.getExternalStorageDirectory().getPath() + "/Download/project";
+            FolderProyek.bawaan().getPath();
 
     /** Baca SharedPreferences "pengaturan" (dipakai layar lain). */
     public static SharedPreferences baca(Context ctx) {
@@ -327,7 +328,7 @@ public class PengaturanActivity extends Activity {
                 try {
                     startActivity(new Intent(PengaturanActivity.this, BahasaActivity.class));
                 } catch (Throwable t) {
-                    toast("Gagal membuka pemilih bahasa: " + t.getMessage());
+                    toast(TeksUI.t("Gagal membuka pemilih bahasa: ") + t.getMessage());
                 }
             }
         });
@@ -559,10 +560,9 @@ public class PengaturanActivity extends Activity {
         }
     }
 
+    /** Folder proyek aktif (tervalidasi; jatuh ke bawaan bila tidak valid). */
     private String folderProyek() {
-        String v = pref.getString(KUNCI_FOLDER_PROYEK, "");
-        if (v == null || v.trim().isEmpty()) return FOLDER_PROYEK_BAWAAN;
-        return v.trim();
+        return FolderProyek.jalur(this);
     }
 
     private static String labelBahasa(String v) {
@@ -652,7 +652,7 @@ public class PengaturanActivity extends Activity {
         label(t("Token akses GitHub"));
         eTokenGithub = new EditText(this);
         GayaStudio.edit(eTokenGithub);
-        eTokenGithub.setHint("Tempel token di sini, contoh: ghp_xxxxxxxx");
+        eTokenGithub.setHint(TeksUI.t("Tempel token di sini, contoh: ghp_xxxxxxxx"));
         eTokenGithub.setInputType(InputType.TYPE_CLASS_TEXT
                 | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         eTokenGithub.setText(GithubSettings.bacaToken(this));
@@ -692,7 +692,7 @@ public class PengaturanActivity extends Activity {
                 + t("otomatis di akun GitHub Anda, lalu workflow dan mesin build ")
                 + TeksUI.t("diunggah sendiri."));
         labelKecil(t("Cara membuat token: GitHub > Settings > Developer settings ")
-                + "> Personal access tokens > Tokens (classic) > Generate new "
+                + TeksUI.t("> Personal access tokens > Tokens (classic) > Generate new ")
                 + t("token. Centang izin \"repo\" dan \"workflow\"."));
         labelKecil(t("Token disimpan hanya di penyimpanan privat aplikasi ini."));
     }
@@ -861,7 +861,7 @@ public class PengaturanActivity extends Activity {
                     startActivity(new Intent(PengaturanActivity.this,
                             KeystoreActivity.class));
                 } catch (Throwable t) {
-                    toast("Gagal membuka Buat Keystore: " + t.getMessage());
+                    toast(TeksUI.t("Gagal membuka Buat Keystore: ") + t.getMessage());
                 }
             }
         });
@@ -872,10 +872,12 @@ public class PengaturanActivity extends Activity {
     private void bagianFolder() {
         judul(t("Folder Proyek"));
         nilaiFolder = label(t("Folder saat ini:") + " " + folderProyek());
-        labelKecil(t("Tersimpan. Folder proyek di aplikasi ini masih tetap ")
-                + t("Download/project di versi ini — pengaturan disimpan untuk ")
-                + t("pembaruan berikutnya. Pemilihan folder lewat penjelajah ")
-                + TeksUI.t("berkas belum tersedia; tulis jalur secara manual bila mau."));
+        String alasan = FolderProyek.alasanTerakhir(this);
+        if (alasan != null && !alasan.isEmpty()) {
+            labelKecil(t("Folder tersimpan tidak bisa dipakai, memakai folder bawaan. Alasan: ")
+                    + alasan);
+        }
+        labelKecil(t("Folder proyek terpilih dipakai untuk daftar proyek, proyek baru, impor, ekspor, dan cadangan. Bawaan: Download/project. Proyek lama tidak dipindah otomatis bila folder diganti."));
         button(t("Ubah Folder Proyek"), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -891,20 +893,44 @@ public class PengaturanActivity extends Activity {
         e.setSingleLine(true);
         new AlertDialog.Builder(this)
                 .setTitle(t("Folder Proyek"))
-                .setMessage("Tulis jalur folder proyek, contoh: /storage/emulated/0/Download/project")
+                .setMessage(TeksUI.t("Tulis jalur folder proyek, contoh: /storage/emulated/0/Download/project"))
                 .setView(e)
                 .setPositiveButton(t("Simpan"), new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         String v = e.getText().toString().trim();
                         if (v.isEmpty()) {
-                            toast("Jalur folder tidak boleh kosong");
+                            toast(TeksUI.t("Jalur folder tidak boleh kosong"));
                             return;
                         }
-                        simpan(KUNCI_FOLDER_PROYEK, v);
+                        // Periksa dulu (dibuat + bukti bisa ditulis):
+                        // jalur tidak valid tidak disimpan, supaya daftar
+                        // proyek tidak diam-diam jatuh ke folder lain.
+                        FolderProyek.Hasil hasil = FolderProyek.periksa(v,
+                                FolderProyek.bawaan());
+                        if (!hasil.valid) {
+                            String pesan = t("Folder proyek tidak valid: ")
+                                    + hasil.alasan;
+                            toast(pesan);
+                            announce(pesan);
+                            return;
+                        }
+                        String lama = folderProyek();
+                        String baru = hasil.folder.getAbsolutePath();
+                        simpan(KUNCI_FOLDER_PROYEK, baru);
                         muatUlangNilai();
-                        toast(t("Folder proyek tersimpan"));
-                        announce(t("Folder proyek tersimpan") + ": " + v);
+                        String pesan = t("Folder proyek tersimpan") + ": " + baru
+                                + ". " + t("Proyek lama tetap di folder lama dan tidak dipindah otomatis. Daftar proyek sekarang membaca folder baru: ")
+                                + baru;
+                        if (baru.equals(lama)) {
+                            pesan = t("Folder proyek tersimpan") + ": " + baru;
+                        }
+                        new AlertDialog.Builder(PengaturanActivity.this)
+                                .setTitle(t("Folder Proyek"))
+                                .setMessage(pesan)
+                                .setPositiveButton(TeksUI.t("OK"), null)
+                                .show();
+                        announce(pesan);
                     }
                 })
                 .setNegativeButton(t("Batal"), null)
@@ -929,7 +955,7 @@ public class PengaturanActivity extends Activity {
                 try {
                     startActivity(new Intent(PengaturanActivity.this, BahasaActivity.class));
                 } catch (Throwable t) {
-                    toast("Gagal membuka pemilih bahasa: " + t.getMessage());
+                    toast(TeksUI.t("Gagal membuka pemilih bahasa: ") + t.getMessage());
                 }
             }
         });
@@ -941,7 +967,7 @@ public class PengaturanActivity extends Activity {
             public void onClick(View v) {
                 final float[] nilai = {0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 2.0f};
                 final String[] opsi = {TeksUI.t("0,5x (lambat)"), "0,75x", TeksUI.t("1x (normal)"),
-                        "1,25x", "1,5x", TeksUI.t("2x (cepat)")};
+                        "1,25xTeksUI.t(", ")1,5x", TeksUI.t("2x (cepat)")};
                 float kini = pref.getFloat(KUNCI_KECEPATAN_SUARA, 1.0f);
                 int terpilih = 2;
                 for (int i = 0; i < nilai.length; i++) {
@@ -972,8 +998,8 @@ public class PengaturanActivity extends Activity {
         button(t("Ubah Ukuran Font Editor"), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                final String[] nilai = {"kecil", "sedang", "besar"};
-                final String[] opsi = {"Kecil", "Sedang", "Besar"};
+                final String[] nilai = {"kecilTeksUI.t(", ")sedangTeksUI.t(", ")besar"};
+                final String[] opsi = {TeksUI.t("Kecil"), TeksUI.t("Sedang"), TeksUI.t("Besar")};
                 pilihNilai(t("Ukuran Font Editor"), opsi,
                         indeks(nilai, pref.getString(KUNCI_FONT_EDITOR, "sedang"), 1),
                         new DialogInterface.OnClickListener() {
@@ -1059,8 +1085,7 @@ public class PengaturanActivity extends Activity {
         cbBunyi.setText(t("Bunyi saat build selesai"));
         cbBunyi.setChecked(pref.getBoolean(KUNCI_BUNYI_BUILD, true));
         root.addView(cbBunyi);
-        labelKecil(t("Tersimpan. Bunyi saat build selesai belum diterapkan di ")
-                + t("versi ini — pengaturan disimpan untuk pembaruan berikutnya."));
+        labelKecil(t("Dicentang: bunyi diputar saat build di perangkat selesai, berhasil atau gagal."));
         cbBunyi.setOnCheckedChangeListener(
                 new android.widget.CompoundButton.OnCheckedChangeListener() {
                     @Override
@@ -1079,14 +1104,12 @@ public class PengaturanActivity extends Activity {
         judul(t("Cadangan Otomatis"));
         nilaiCadangan = label(t("Cadangan saat ini:") + " " + labelCadangan(
                 pref.getString(KUNCI_CADANGAN, "mati")));
-        labelKecil(t("Tersimpan. Penjadwalan cadangan otomatis belum aktif di ")
-                + t("versi ini — jalankan cadangan manual dari menu Kelola ")
-                + t("Project (Cadangkan). Pengaturan disimpan untuk pembaruan ")
-                + TeksUI.t("berikutnya."));
+        labelKecil(t("Cadangan otomatis dijadwalkan harian atau mingguan sekitar pukul 02.00. Hasilnya berupa ZIP semua proyek di Download/cadangan-kausar, disimpan paling banyak 7 berkas. Android dapat menunda alarm untuk hemat baterai, jadi waktunya tidak tepat persis."));
+        labelKecil(teksCadanganTerakhir());
         button(t("Ubah Cadangan Otomatis"), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                final String[] nilai = {"mati", "harian", "mingguan"};
+                final String[] nilai = {"matiTeksUI.t(", ")harianTeksUI.t(", ")mingguan"};
                 final String[] opsi = {TeksUI.t("Mati"), TeksUI.t("Harian"), TeksUI.t("Mingguan")};
                 pilihNilai(t("Cadangan Otomatis"), opsi,
                         indeks(nilai, pref.getString(KUNCI_CADANGAN, "mati"), 0),
@@ -1094,8 +1117,24 @@ public class PengaturanActivity extends Activity {
                             @Override
                             public void onClick(DialogInterface dialog, int which) {
                                 simpan(KUNCI_CADANGAN, nilai[which]);
+                                long waktu = PenjadwalCadangan.pasang(
+                                        PengaturanActivity.this);
                                 muatUlangNilai();
-                                toast(TeksUI.t("Cadangan otomatis tersimpan: ") + opsi[which]);
+                                String pesan;
+                                if ("mati".equals(nilai[which])) {
+                                    pesan = t("Cadangan otomatis dimatikan, jadwal dibatalkan.");
+                                } else if (waktu > 0L) {
+                                    pesan = TeksUI.t("Cadangan otomatis tersimpan: ")
+                                            + opsi[which] + ". "
+                                            + t("Jadwal cadangan berikutnya: ")
+                                            + formatWaktu(waktu);
+                                } else {
+                                    pesan = TeksUI.t("Cadangan otomatis tersimpan: ")
+                                            + opsi[which] + ". "
+                                            + t("Jadwal belum bisa dipasang di perangkat ini.");
+                                }
+                                toast(pesan);
+                                announce(pesan);
                                 dialog.dismiss();
                             }
                         });
@@ -1103,12 +1142,46 @@ public class PengaturanActivity extends Activity {
         });
     }
 
+    /** Teks cadangan otomatis terakhir yang tercatat (atau belum ada). */
+    private String teksCadanganTerakhir() {
+        long waktu = 0L;
+        boolean berhasil = false;
+        String jalur = "";
+        String pesan = "";
+        try {
+            waktu = pref.getLong(PenjadwalCadangan.KUNCI_TERAKHIR_WAKTU, 0L);
+            berhasil = pref.getBoolean(
+                    PenjadwalCadangan.KUNCI_TERAKHIR_BERHASIL, false);
+            jalur = pref.getString(PenjadwalCadangan.KUNCI_TERAKHIR_JALUR, "");
+            pesan = pref.getString(PenjadwalCadangan.KUNCI_TERAKHIR_PESAN, "");
+        } catch (Throwable ignored) {
+        }
+        if (waktu <= 0L) {
+            return t("Belum ada cadangan otomatis yang tercatat.");
+        }
+        StringBuilder sb = new StringBuilder();
+        sb.append(t("Cadangan terakhir: ")).append(formatWaktu(waktu))
+                .append(TeksUI.t(", ")).append(berhasil ? t("berhasil") : t("gagal"));
+        if (jalur != null && !jalur.isEmpty()) {
+            sb.append(". ").append(jalur);
+        } else if (pesan != null && !pesan.isEmpty()) {
+            sb.append(". ").append(pesan);
+        }
+        return sb.toString();
+    }
+
+    private static String formatWaktu(long waktu) {
+        return new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm",
+                java.util.Locale.US).format(new java.util.Date(waktu));
+    }
+
     // ------------------------------------------------------------- bagian 9
 
     private void bagianPrivasi() {
         judul(t("Privasi dan Data"));
         labelKecil(t("Reset hanya menghapus pengaturan di layar ini. Hapus data ")
-                + t("juga menghapus token GitHub dan keadaan Mode Suara. ")
+                + t("juga menghapus token GitHub, kunci API, data analitik, ")
+                + t("data pembaruan, kunci ADB, dan riwayat Terminal. ")
                 + t("Proyek di folder Download TIDAK ikut dihapus."));
         button(t("Reset Pengaturan"), new View.OnClickListener() {
             @Override
@@ -1120,6 +1193,8 @@ public class PengaturanActivity extends Activity {
                             @Override
                             public void onClick(DialogInterface dialog, int which) {
                                 pref.edit().clear().apply();
+                                PenjadwalCadangan.batalkan(
+                                        PengaturanActivity.this);
                                 if (eTarget != null) eTarget.setText("33");
                                 muatUlangNilai();
                                 toast(t("Pengaturan sudah direset"));
@@ -1135,9 +1210,7 @@ public class PengaturanActivity extends Activity {
             public void onClick(View v) {
                 new AlertDialog.Builder(PengaturanActivity.this)
                         .setTitle(t("Hapus Data Aplikasi"))
-                        .setMessage(t("Pengaturan, token GitHub, dan keadaan Mode Suara ")
-                                + t("akan dihapus. Proyek di folder Download tidak ikut ")
-                                + TeksUI.t("dihapus. Lanjutkan?"))
+                        .setMessage(t("Pengaturan, token GitHub, kunci API, data analitik, data pembaruan, kunci ADB, dan riwayat Terminal akan dihapus. Proyek di folder Download tidak ikut dihapus. Lanjutkan?"))
                         .setPositiveButton(t("Hapus"), new DialogInterface.OnClickListener() {
                             @Override
                             public void onClick(DialogInterface dialog, int which) {
@@ -1150,17 +1223,54 @@ public class PengaturanActivity extends Activity {
         });
     }
 
+    /** Hapus berkas atau folder beserta isinya (data privat saja). */
+    private static void hapusBerkas(File f) {
+        try {
+            if (f == null || !f.exists()) return;
+            if (f.isDirectory()) {
+                File[] isi = f.listFiles();
+                if (isi != null) {
+                    for (int i = 0; i < isi.length; i++) hapusBerkas(isi[i]);
+                }
+            }
+            f.delete();
+        } catch (Throwable ignored) {
+        }
+    }
+
     private void hapusData() {
         try {
             pref.edit().clear().apply();
-            getSharedPreferences("mode_suara", MODE_PRIVATE).edit().clear().apply();
-            File token = new File(getFilesDir(), "github.cfg");
-            if (token.exists()) token.delete();
+            PenjadwalCadangan.batalkan(this);
+            // Data privat lain (audit 1.1): kunci API, analitik,
+            // pembaruan, Mode Anak, favorit Terminal, Mode Suara.
+            String[] namaPref = {"mode_suaraTeksUI.t(", ")kunci_api",
+                    AnalitikAplikasi.PREFS, "update_otomatis",
+                    ModeAnak.NAMA_PREF, PerintahFavorit.PREFS};
+            for (int i = 0; i < namaPref.length; i++) {
+                try {
+                    getSharedPreferences(namaPref[i], MODE_PRIVATE)
+                            .edit().clear().apply();
+                } catch (Throwable ignored) {
+                }
+            }
+            // Berkas privat: token GitHub, kunci ADB, riwayat Terminal,
+            // rekaman aksi, log crash, riwayat build. Proyek di
+            // Download/project dan lingkungan Terminal (usr) TIDAK
+            // disentuh.
+            hapusBerkas(new File(getFilesDir(), "github.cfg"));
+            hapusBerkas(new File(getFilesDir(), "adb"));
+            hapusBerkas(new File(getFilesDir(), RiwayatTerminal.NAMA_RIWAYAT));
+            hapusBerkas(new File(getFilesDir(), RiwayatTerminal.NAMA_FAVORIT));
+            hapusBerkas(new File(getFilesDir(), PerekamAksi.NAMA_BERKAS));
+            hapusBerkas(new File(getFilesDir(), "crash"));
+            hapusBerkas(new File(getFilesDir(), RiwayatBuild.NAMA_GITHUB));
+            hapusBerkas(new File(getFilesDir(), RiwayatBuild.NAMA_PERANGKAT));
         } catch (Throwable ignored) {
         }
         if (eTarget != null) eTarget.setText("33");
         muatUlangNilai();
-        toast("Data aplikasi sudah dihapus (proyek tidak ikut dihapus)");
+        toast(TeksUI.t("Data aplikasi sudah dihapus (proyek tidak ikut dihapus)"));
         announce(t("Data aplikasi sudah dihapus."));
     }
 }

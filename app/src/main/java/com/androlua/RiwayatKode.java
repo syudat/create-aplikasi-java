@@ -179,7 +179,7 @@ public class RiwayatKode {
             for (int i = 0; i < entri.size(); i++) {
                 EntriBerkas e = entri.get(i);
                 totalBaris += e.baris;
-                meta.append("berkas ").append(e.sha256).append(' ')
+                meta.append(TeksUI.t("berkas ")).append(e.sha256).append(' ')
                     .append(e.baris).append(' ').append(e.jalan).append('\n');
             }
             tulisTeks(new File(dirTitik, NAMA_METADATA), meta.toString());
@@ -536,7 +536,7 @@ public class RiwayatKode {
         Map<String, EntriBerkas> hasil = new TreeMap<String, EntriBerkas>();
         if (isi == null) return hasil;
         for (String baris : isi.split("\n", -1)) {
-            if (!baris.startsWith("berkas ")) continue;
+            if (!baris.startsWith(TeksUI.t("berkas "))) continue;
             String[] bagian = baris.split(" ", 4);
             if (bagian.length < 4) continue;
             try {

@@ -511,7 +511,7 @@ public class PabrikUji {
                 wadah = new Object[]{kelasUji.getConstructor().newInstance()};
             } catch (Throwable t) {
                 h.lulus = false;
-                h.pesan = "tidak bisa membuat objek uji: " + t.getClass().getSimpleName();
+                h.pesan = TeksUI.t("tidak bisa membuat objek uji: ") + t.getClass().getSimpleName();
                 hasil.add(h);
                 continue;
             }
@@ -530,7 +530,7 @@ public class PabrikUji {
                 h.pesan = "OK";
             } catch (java.util.concurrent.TimeoutException te) {
                 h.lulus = false;
-                h.pesan = "waktu habis (lebih dari 5 detik)";
+                h.pesan = TeksUI.t("waktu habis (lebih dari 5 detik)");
                 f.cancel(true);
             } catch (java.util.concurrent.ExecutionException ee) {
                 h.lulus = false;
@@ -718,7 +718,7 @@ public class PabrikUji {
                     }
                 } catch (java.util.concurrent.TimeoutException te) {
                     h.lulus = false;
-                    h.pesan = "waktu habis (lebih dari 2 detik)";
+                    h.pesan = TeksUI.t("waktu habis (lebih dari 2 detik)");
                     f.cancel(true);
                 } catch (java.util.concurrent.ExecutionException ee) {
                     h.lulus = false;
@@ -1092,7 +1092,7 @@ public class PabrikUji {
                             .append(panggil).append(";\n");
                     b.append("        ").append(kembali).append(" hasil2 = ")
                             .append(panggil).append(";\n");
-                    b.append("        assertTrue(\"hasil tidak deterministik\", ");
+                    b.append(TeksUI.t("        assertTrue(\"hasil tidak deterministik\", "));
                     if ("double".equals(kembali) || "Double".equals(kembali)) {
                         b.append("Double.compare(hasil1, hasil2) == 0);\n");
                     } else {
@@ -1118,7 +1118,7 @@ public class PabrikUji {
                             .append(panggil).append(";\n");
                     b.append("        ").append(kembali).append(" hasil2 = ")
                             .append(panggil).append(";\n");
-                    b.append("        assertTrue(\"hasil tidak deterministik\", ");
+                    b.append(TeksUI.t("        assertTrue(\"hasil tidak deterministik\", "));
                     b.append("hasil1 == null ? hasil2 == null : hasil1.equals(hasil2));\n");
                     b.append("        hasilAktual.add(\"uji").append(i)
                             .append(": \" + hasil1);\n");

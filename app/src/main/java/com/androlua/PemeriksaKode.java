@@ -58,7 +58,7 @@ public class PemeriksaKode {
     /** Nama ketujuh jenis pemeriksaan (untuk laporan). */
     public static final String[] NAMA_JENIS = {
         "Variabel lokal tak terpakai",
-        "Fungsi/metode kosong",
+        TeksUI.t("Fungsi/metode kosong"),
         "Perulangan tanpa henti",
         "Teks hardcoded di setText",
         "Izin/API berbahaya",
@@ -106,9 +106,9 @@ public class PemeriksaKode {
                 .append(masalah.size() == 1 ? " temuan" : " temuan")
                 .append(TeksUI.t(" di proyek ")).append(dirProyek.getName()).append(".\n");
         if (masalah.isEmpty()) {
-            sb.append("Kode bersih — tidak ada pola bermasalah yang ditemukan.\n");
-            sb.append("Catatan: pemeriksa ini berbasis pola (bukan AI sungguhan); ")
-                    .append("masalah yang tidak berpola tetap bisa lolos.\n");
+            sb.append(TeksUI.t("Kode bersih — tidak ada pola bermasalah yang ditemukan.\n"));
+            sb.append(TeksUI.t("Catatan: pemeriksa ini berbasis pola (bukan AI sungguhan); "))
+                    .append(TeksUI.t("masalah yang tidak berpola tetap bisa lolos.\n"));
             return sb.toString();
         }
         for (int i = 0; i < masalah.size(); i++) {
@@ -119,8 +119,8 @@ public class PemeriksaKode {
         }
         // Catatan jujur yang sama seperti pada laporan kode bersih:
         // pemeriksa ini berbasis pola, bukan AI sungguhan.
-        sb.append("Catatan: pemeriksa ini berbasis pola (bukan AI sungguhan); ")
-                .append("masalah yang tidak berpola tetap bisa lolos.\n");
+        sb.append(TeksUI.t("Catatan: pemeriksa ini berbasis pola (bukan AI sungguhan); "))
+                .append(TeksUI.t("masalah yang tidak berpola tetap bisa lolos.\n"));
         return sb.toString();
     }
 
@@ -175,7 +175,7 @@ public class PemeriksaKode {
             if (t.contains("setText(\"")) {
                 hasil.add(new Masalah(rel, i + 1, NAMA_JENIS[3],
                         TeksUI.t("Teks ditulis langsung di setText(\"...\")."),
-                        "Pindahkan ke strings.xml (proyek Java) atau tabel terjemahan, supaya bisa diterjemahkan."));
+                        TeksUI.t("Pindahkan ke strings.xml (proyek Java) atau tabel terjemahan, supaya bisa diterjemahkan.")));
             }
             // (4) Izin/API berbahaya.
             for (int k = 0; k < API_BERBAHAYA.length; k++) {
@@ -190,7 +190,7 @@ public class PemeriksaKode {
             // (5) Penanda TODO/FIXME/XXX.
             if (t.contains("TODO") || t.contains("FIXME") || t.contains("XXX")) {
                 hasil.add(new Masalah(rel, i + 1, NAMA_JENIS[5],
-                        "Ada penanda TODO/FIXME/XXX — pekerjaan yang belum selesai.",
+                        TeksUI.t("Ada penanda TODO/FIXME/XXX — pekerjaan yang belum selesai."),
                         TeksUI.t("Selesaikan dulu sebelum membagikan aplikasi.")));
             }
             // (6) Eksekusi dinamis/perintah shell.
@@ -198,7 +198,7 @@ public class PemeriksaKode {
                 if (t.contains(POLA_SHELL[k])) {
                     hasil.add(new Masalah(rel, i + 1, NAMA_JENIS[6],
                             "Memakai \"" + POLA_SHELL[k] + TeksUI.t("\" — kode/perintah dari luar."),
-                            "Hindari menjalankan perintah dari teks yang bisa diubah pengguna; bisa membahayakan."));
+                            TeksUI.t("Hindari menjalankan perintah dari teks yang bisa diubah pengguna; bisa membahayakan.")));
                     break;
                 }
             }

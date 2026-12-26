@@ -46,41 +46,41 @@ public class Belajar {
     }
 
     public static final Pelajaran[] SEMUA = {
-        new Pelajaran("proyek-pertama", "1. Membuat proyek pertama",
-                "Proyek adalah wadah aplikasimu. Dari menu utama, tekan Buat Project, "
-                + "isi nama aplikasi dan nama paket, pilih jenis (Java paling mudah untuk "
-                + "pemula), lalu tekan Buat Proyek. Proyekmu tersimpan di folder "
-                + "Download/project dan bisa dibuka lagi di Kelola Project.",
-                "Buat satu proyek apa saja (jenis apa pun) lewat Buat Project."),
-        new Pelajaran("tambah-tombol", "2. Menambah tombol",
-                "Tombol adalah cara pengguna menyentuh aplikasimu. "
-                + "Di proyek Java, tombol dibuat dengan new Button(this). "
-                + "Coba template Kalkulator "
-                + "di Buat Project — di dalamnya sudah ada empat tombol operasi.",
-                "Buat proyek Kalkulator dari template, atau tambahkan satu tombol "
-                + "ke proyekmu sendiri."),
-        new Pelajaran("ubah-warna", "3. Mengubah warna",
-                "Warna membuat aplikasimu tidak polos. Di kode, warna diubah dengan "
-                + "setBackgroundColor (latar) dan setTextColor (tulisan), memakai kode "
-                + "warna heksa seperti #2196F3 (biru) atau #FF0000 (merah). Buka "
-                + "proyekmu di editor, cari baris warna, ubah kodenya, lalu jalankan "
-                + "untuk melihat hasilnya.",
-                "Ubah satu warna di salah satu proyekmu (latar atau tulisan)."),
-        new Pelajaran("tambah-suara", "4. Menambah suara",
-                "Suara membuat aplikasi terasa hidup. Di Android, suara diputar "
-                + "dengan MediaPlayer (berkas suara) atau TextToSpeech (membacakan "
-                + "teks dengan suara). Letakkan berkas suara (.mp3/.ogg) di folder "
-                + "assets proyek, lalu putar dari kode. Proyek Bus Simulator dan "
-                + "Flight Simulator memakai cara ini.",
-                "Tambahkan suara ke salah satu proyekmu (MediaPlayer, SoundPool, "
-                + "TextToSpeech, atau berkas .mp3/.ogg)."),
-        new Pelajaran("bangun-apk", "5. Membangun APK",
-                "APK adalah berkas aplikasi yang bisa dipasang di HP. Dari Kelola "
-                + "Project, tahan lama nama proyek lalu pilih Bangun proyek. Pilih "
-                + "bangun di HP (offline, cepat) atau lewat GitHub Actions. Setelah "
-                + "selesai, APK tersimpan di folder Download dan bisa dipasang dengan "
-                + "menekannya.",
-                "Bangun satu proyek sampai jadi APK (tersimpan di folder Download)."),
+        new Pelajaran("proyek-pertama", TeksUI.t("1. Membuat proyek pertama"),
+                TeksUI.t("Proyek adalah wadah aplikasimu. Dari menu utama, tekan Buat Project, ")
+                + TeksUI.t("isi nama aplikasi dan nama paket, pilih jenis (Java paling mudah untuk ")
+                + TeksUI.t("pemula), lalu tekan Buat Proyek. Proyekmu tersimpan di folder ")
+                + TeksUI.t("Download/project dan bisa dibuka lagi di Kelola Project."),
+                TeksUI.t("Buat satu proyek apa saja (jenis apa pun) lewat Buat Project.")),
+        new Pelajaran("tambah-tombol", TeksUI.t("2. Menambah tombol"),
+                TeksUI.t("Tombol adalah cara pengguna menyentuh aplikasimu. ")
+                + TeksUI.t("Di proyek Java, tombol dibuat dengan new Button(this). ")
+                + TeksUI.t("Coba template Kalkulator ")
+                + TeksUI.t("di Buat Project — di dalamnya sudah ada empat tombol operasi."),
+                TeksUI.t("Buat proyek Kalkulator dari template, atau tambahkan satu tombol ")
+                + TeksUI.t("ke proyekmu sendiri.")),
+        new Pelajaran("ubah-warna", TeksUI.t("3. Mengubah warna"),
+                TeksUI.t("Warna membuat aplikasimu tidak polos. Di kode, warna diubah dengan ")
+                + TeksUI.t("setBackgroundColor (latar) dan setTextColor (tulisan), memakai kode ")
+                + TeksUI.t("warna heksa seperti #2196F3 (biru) atau #FF0000 (merah). Buka ")
+                + TeksUI.t("proyekmu di editor, cari baris warna, ubah kodenya, lalu jalankan ")
+                + TeksUI.t("untuk melihat hasilnya."),
+                TeksUI.t("Ubah satu warna di salah satu proyekmu (latar atau tulisan).")),
+        new Pelajaran("tambah-suara", TeksUI.t("4. Menambah suara"),
+                TeksUI.t("Suara membuat aplikasi terasa hidup. Di Android, suara diputar ")
+                + TeksUI.t("dengan MediaPlayer (berkas suara) atau TextToSpeech (membacakan ")
+                + TeksUI.t("teks dengan suara). Letakkan berkas suara (.mp3/.ogg) di folder ")
+                + TeksUI.t("assets proyek, lalu putar dari kode. Proyek Bus Simulator dan ")
+                + TeksUI.t("Flight Simulator memakai cara ini."),
+                TeksUI.t("Tambahkan suara ke salah satu proyekmu (MediaPlayer, SoundPool, ")
+                + TeksUI.t("TextToSpeech, atau berkas .mp3/.ogg).")),
+        new Pelajaran("bangun-apk", TeksUI.t("5. Membangun APK"),
+                TeksUI.t("APK adalah berkas aplikasi yang bisa dipasang di HP. Dari Kelola ")
+                + TeksUI.t("Project, tahan lama nama proyek lalu pilih Bangun proyek. Pilih ")
+                + TeksUI.t("bangun di HP (offline, cepat) atau lewat GitHub Actions. Setelah ")
+                + TeksUI.t("selesai, APK tersimpan di folder Download dan bisa dipasang dengan ")
+                + TeksUI.t("menekannya."),
+                TeksUI.t("Bangun satu proyek sampai jadi APK (tersimpan di folder Download).")),
     };
 
     public static Pelajaran cari(String id) {
@@ -113,39 +113,39 @@ public class Belajar {
         if ("proyek-pertama".equals(idPelajaran)) {
             List<File> proyek = daftarProyek(dirRoot);
             if (!proyek.isEmpty()) {
-                return new HasilTugas(true, "Ditemukan " + proyek.size()
-                        + " proyek, contoh: " + proyek.get(0).getName() + ".");
+                return new HasilTugas(true, TeksUI.t("Ditemukan ") + proyek.size()
+                        + TeksUI.t(" proyek, contoh: ") + proyek.get(0).getName() + ".");
             }
-            return new HasilTugas(false, "Belum ada proyek di Download/project.");
+            return new HasilTugas(false, TeksUI.t("Belum ada proyek di folder proyek aktif."));
         }
         if ("tambah-tombol".equals(idPelajaran)) {
             String bukti = cariDiProyek(dirRoot, "Button\\(");
-            if (bukti != null) return new HasilTugas(true, "Tombol ditemukan di " + bukti + ".");
+            if (bukti != null) return new HasilTugas(true, TeksUI.t("Tombol ditemukan di ") + bukti + ".");
             return new HasilTugas(false,
-                    "Belum ada tombol di proyekmu (cari \"Button(\" di kode).");
+                    TeksUI.t("Belum ada tombol di proyekmu (cari \"Button(\" di kode)."));
         }
         if ("ubah-warna".equals(idPelajaran)) {
             String bukti = cariDiProyek(dirRoot,
                     "setBackgroundColor|setTextColor|setBackground|#[0-9a-fA-F]{6}");
-            if (bukti != null) return new HasilTugas(true, "Pengaturan warna ditemukan di " + bukti + ".");
+            if (bukti != null) return new HasilTugas(true, TeksUI.t("Pengaturan warna ditemukan di ") + bukti + ".");
             return new HasilTugas(false,
-                    "Belum ada pengaturan warna di proyekmu (setBackgroundColor/setTextColor/kode #RRGGBB).");
+                    TeksUI.t("Belum ada pengaturan warna di proyekmu (setBackgroundColor/setTextColor/kode #RRGGBB)."));
         }
         if ("tambah-suara".equals(idPelajaran)) {
             String bukti = cariDiProyek(dirRoot,
                     "MediaPlayer|SoundPool|TextToSpeech|\\.mp3|\\.ogg|\\.wav");
-            if (bukti != null) return new HasilTugas(true, "Suara ditemukan di " + bukti + ".");
+            if (bukti != null) return new HasilTugas(true, TeksUI.t("Suara ditemukan di ") + bukti + ".");
             return new HasilTugas(false,
-                    "Belum ada suara di proyekmu (MediaPlayer/SoundPool/TextToSpeech/.mp3/.ogg).");
+                    TeksUI.t("Belum ada suara di proyekmu (MediaPlayer/SoundPool/TextToSpeech/.mp3/.ogg)."));
         }
         if ("bangun-apk".equals(idPelajaran)) {
             List<File> apk = cariApk(dirDownload, 0);
             if (!apk.isEmpty()) {
-                return new HasilTugas(true, "APK ditemukan: " + apk.get(0).getName() + ".");
+                return new HasilTugas(true, TeksUI.t("APK ditemukan: ") + apk.get(0).getName() + ".");
             }
-            return new HasilTugas(false, "Belum ada berkas .apk di folder Download.");
+            return new HasilTugas(false, TeksUI.t("Belum ada berkas .apk di folder Download."));
         }
-        return new HasilTugas(false, "Pelajaran tidak dikenal: " + idPelajaran);
+        return new HasilTugas(false, TeksUI.t("Pelajaran tidak dikenal: ") + idPelajaran);
     }
 
     /** Daftar folder proyek (berisi init.lua) di Download/project. */
@@ -292,7 +292,7 @@ public class Belajar {
             }
             return null;
         } catch (Exception e) {
-            return "Gagal menulis " + f.getAbsolutePath() + ": " + e.getMessage();
+            return TeksUI.t("Gagal menulis ") + f.getAbsolutePath() + ": " + e.getMessage();
         }
     }
 }

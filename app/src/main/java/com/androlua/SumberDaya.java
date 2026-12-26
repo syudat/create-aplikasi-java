@@ -189,7 +189,7 @@ public class SumberDaya {
             return "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n" + baris + "</resources>\n";
         }
         int i = isiXml.lastIndexOf("</resources>");
-        if (i < 0) throw new IllegalArgumentException("Berkas tidak memiliki penutup </resources>.");
+        if (i < 0) throw new IllegalArgumentException(TeksUI.t("Berkas tidak memiliki penutup </resources>."));
         return isiXml.substring(0, i) + baris + isiXml.substring(i);
     }
 

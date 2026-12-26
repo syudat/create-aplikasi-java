@@ -31,8 +31,10 @@ import java.util.List;
  * sedang berjalan.
  */
 public class VideoDemoActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
 
     private Spinner spProyek;
     private ArrayAdapter<String> adapterProyek;
@@ -70,7 +72,7 @@ public class VideoDemoActivity extends Activity {
         label(r, TeksUI.t("Judul video:"), false);
         eJudul = new EditText(this);
         GayaStudio.edit(eJudul);
-        eJudul.setHint("Contoh: Demo Aplikasi Kalkulator Saya");
+        eJudul.setHint(TeksUI.t("Contoh: Demo Aplikasi Kalkulator Saya"));
         r.addView(eJudul, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
@@ -112,13 +114,13 @@ public class VideoDemoActivity extends Activity {
 
     private void muatDaftar() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (adapterProyek != null) adapterProyek.notifyDataSetChanged();
     }
 
     private File dirTerpilih() {
         if (spProyek == null || spProyek.getSelectedItem() == null) return null;
-        return new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
+        return new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
     }
 
     private String judulVideo() {
@@ -159,7 +161,7 @@ public class VideoDemoActivity extends Activity {
         }
         List<String> gambar = VideoDemo.kumpulkanGambar(dir);
         if (gambar.isEmpty()) {
-            toast("Tidak ada gambar di proyek ini (tambahkan ikon atau tangkapan layar dulu).");
+            toast(TeksUI.t("Tidak ada gambar di proyek ini (tambahkan ikon atau tangkapan layar dulu)."));
             return;
         }
         File hasil = VideoDemo.tulisSlideshow(dir, judulVideo(), gambar);

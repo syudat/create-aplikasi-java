@@ -425,7 +425,7 @@ public class InspekturBasisData {
 
     static String nilaiKeTeks(Object v) {
         if (v == null) return "";
-        if (v instanceof byte[]) return "<blob " + ((byte[]) v).length + " bita>";
+        if (v instanceof byte[]) return "<blob " + ((byte[]) v).length + TeksUI.t(" bita>");
         return String.valueOf(v);
     }
 
@@ -486,18 +486,18 @@ public class InspekturBasisData {
         if (t.nama.length() == 0) t.nama = ketemu.nama;
         PembacaDb r = new PembacaDb(dbBytes);
         if (!r.sah || ketemu.rootpage < 1) {
-            t.catatan = "Isi baris tidak bisa dibaca dari berkas ini.";
+            t.catatan = TeksUI.t("Isi baris tidak bisa dibaca dari berkas ini.");
             return t;
         }
         int awal = r.awalHalaman(ketemu.rootpage);
         int tajuk = ketemu.rootpage == 1 ? 100 : 0;
         if (awal + tajuk >= dbBytes.length) {
-            t.catatan = "Isi baris tidak bisa dibaca dari berkas ini.";
+            t.catatan = TeksUI.t("Isi baris tidak bisa dibaca dari berkas ini.");
             return t;
         }
         int jenis = dbBytes[awal + tajuk] & 0xff;
         if (jenis != 0x0d && jenis != 0x05) {
-            t.catatan = "Tabel tanpa rowid: skema dibaca, isi baris tidak dibaca parser ini.";
+            t.catatan = TeksUI.t("Tabel tanpa rowid: skema dibaca, isi baris tidak dibaca parser ini.");
             return t;
         }
         List<List<Object>> baris;
@@ -505,7 +505,7 @@ public class InspekturBasisData {
         try {
             baris = r.bacaBtreeTabelRowid(ketemu.rootpage, rowids);
         } catch (Throwable e) {
-            t.catatan = "Isi baris tidak bisa dibaca dari berkas ini.";
+            t.catatan = TeksUI.t("Isi baris tidak bisa dibaca dari berkas ini.");
             return t;
         }
         int pk = indeksPkInteger(ketemu.sql, t.kolom);
@@ -670,7 +670,7 @@ public class InspekturBasisData {
         }
 
         void harusKata(String k) throws GagalKueri {
-            if (!makanKata(k)) throw new GagalKueri("Perlu kata " + k);
+            if (!makanKata(k)) throw new GagalKueri(TeksUI.t("Perlu kata ") + k);
         }
 
         boolean simbol(String s) {
@@ -687,12 +687,12 @@ public class InspekturBasisData {
         }
 
         void harusSimbol(String s) throws GagalKueri {
-            if (!makanSimbol(s)) throw new GagalKueri("Perlu tanda " + s);
+            if (!makanSimbol(s)) throw new GagalKueri(TeksUI.t("Perlu tanda ") + s);
         }
 
         static List<Token> tokenisasi(String sql) throws GagalKueri {
             List<Token> hasil = new ArrayList<Token>();
-            if (sql == null) throw new GagalKueri("Kueri kosong");
+            if (sql == null) throw new GagalKueri(TeksUI.t("Kueri kosong"));
             int i = 0;
             int n = sql.length();
             while (i < n) {
@@ -721,14 +721,14 @@ public class InspekturBasisData {
                             i++;
                         }
                     }
-                    if (!tutup) throw new GagalKueri("Teks tidak ditutup");
+                    if (!tutup) throw new GagalKueri(TeksUI.t("Teks tidak ditutup"));
                     hasil.add(new Token(Token.TEKS, b.toString()));
                     continue;
                 }
                 if (c == '"' || c == '`') {
                     int awal = i + 1;
                     int akhir = sql.indexOf(c, awal);
-                    if (akhir < 0) throw new GagalKueri("Nama tidak ditutup");
+                    if (akhir < 0) throw new GagalKueri(TeksUI.t("Nama tidak ditutup"));
                     hasil.add(new Token(Token.KATA, sql.substring(awal, akhir)));
                     i = akhir + 1;
                     continue;
@@ -779,19 +779,19 @@ public class InspekturBasisData {
                     i++;
                     continue;
                 }
-                throw new GagalKueri("Karakter tidak dikenal: " + c);
+                throw new GagalKueri(TeksUI.t("Karakter tidak dikenal: ") + c);
             }
             return hasil;
         }
 
         KolomAcuan bacaKolom() throws GagalKueri {
             Token t = ambil();
-            if (t == null || t.jenis != Token.KATA) throw new GagalKueri("Perlu nama kolom");
+            if (t == null || t.jenis != Token.KATA) throw new GagalKueri(TeksUI.t("Perlu nama kolom"));
             KolomAcuan k = new KolomAcuan();
             if (simbol(".")) {
                 pos++;
                 Token k2 = ambil();
-                if (k2 == null || k2.jenis != Token.KATA) throw new GagalKueri("Perlu nama kolom");
+                if (k2 == null || k2.jenis != Token.KATA) throw new GagalKueri(TeksUI.t("Perlu nama kolom"));
                 k.tabel = t.teks;
                 k.kolom = k2.teks;
             } else {
@@ -803,7 +803,7 @@ public class InspekturBasisData {
         /** Operand nilai: literal teks/angka/NULL, atau acuan kolom. */
         Object bacaOperand(boolean[] adalahKolom, KolomAcuan[] kolomKeluar) throws GagalKueri {
             Token t = lihat();
-            if (t == null) throw new GagalKueri("Operand hilang");
+            if (t == null) throw new GagalKueri(TeksUI.t("Operand hilang"));
             if (t.jenis == Token.TEKS) {
                 pos++;
                 adalahKolom[0] = false;
@@ -817,7 +817,7 @@ public class InspekturBasisData {
             if (simbol("-")) {
                 pos++;
                 Token angka = ambil();
-                if (angka == null || angka.jenis != Token.ANGKA) throw new GagalKueri("Angka hilang");
+                if (angka == null || angka.jenis != Token.ANGKA) throw new GagalKueri(TeksUI.t("Angka hilang"));
                 adalahKolom[0] = false;
                 return "-" + angka.teks;
             }
@@ -865,7 +865,7 @@ public class InspekturBasisData {
                     boolean[] kol = new boolean[1];
                     KolomAcuan[] kk = new KolomAcuan[1];
                     Object v = bacaOperand(kol, kk);
-                    if (kol[0]) throw new GagalKueri("IN hanya menerima nilai");
+                    if (kol[0]) throw new GagalKueri(TeksUI.t("IN hanya menerima nilai"));
                     p.daftarNilai.add(v == null ? null : String.valueOf(v));
                     if (makanSimbol(",")) continue;
                     break;
@@ -878,7 +878,7 @@ public class InspekturBasisData {
                     || !("=".equals(op.teks) || "!=".equals(op.teks) || "<>".equals(op.teks)
                     || ">".equals(op.teks) || "<".equals(op.teks) || ">=".equals(op.teks)
                     || "<=".equals(op.teks))) {
-                throw new GagalKueri("Operator tidak dikenal");
+                throw new GagalKueri(TeksUI.t("Operator tidak dikenal"));
             }
             p.op = op.teks;
             boolean[] kol = new boolean[1];
@@ -985,7 +985,7 @@ public class InspekturBasisData {
                         try {
                             u.nomor = Integer.parseInt(t.teks);
                         } catch (Throwable e) {
-                            throw new GagalKueri("Nomor urut tidak sah");
+                            throw new GagalKueri(TeksUI.t("Nomor urut tidak sah"));
                         }
                     } else {
                         u.kolom = bacaKolom();
@@ -1004,15 +1004,15 @@ public class InspekturBasisData {
             int batas = -1;
             if (makanKata("LIMIT")) {
                 Token t = ambil();
-                if (t == null || t.jenis != Token.ANGKA) throw new GagalKueri("LIMIT perlu angka");
+                if (t == null || t.jenis != Token.ANGKA) throw new GagalKueri(TeksUI.t("LIMIT perlu angka"));
                 try {
                     batas = Integer.parseInt(t.teks);
                 } catch (Throwable e) {
-                    throw new GagalKueri("LIMIT tidak sah");
+                    throw new GagalKueri(TeksUI.t("LIMIT tidak sah"));
                 }
             }
             makanSimbol(";");
-            if (lihat() != null) throw new GagalKueri("Sisa kueri tidak dikenal");
+            if (lihat() != null) throw new GagalKueri(TeksUI.t("Sisa kueri tidak dikenal"));
             for (int i = 0; i < pilih.size(); i++) {
                 ItemPilih it = pilih.get(i);
                 if (!it.bintang && !it.bintangTabel && it.kolom != null) {
@@ -1111,24 +1111,24 @@ public class InspekturBasisData {
                     String namaSumber = alias.get(s).length() > 0 ? alias.get(s) : sumber.get(s).nama;
                     if (namaSumber.equalsIgnoreCase(k.tabel)) {
                         if (sumber.get(s).indeksKolom(k.kolom) >= 0) return;
-                        throw new GagalKueri("Kolom tidak ada: " + k.tabel + "." + k.kolom);
+                        throw new GagalKueri(TeksUI.t("Kolom tidak ada: ") + k.tabel + "." + k.kolom);
                     }
                 }
-                throw new GagalKueri("Tabel tidak ada: " + k.tabel);
+                throw new GagalKueri(TeksUI.t("Tabel tidak ada: ") + k.tabel);
             }
             for (int s = 0; s < sumber.size(); s++) {
                 if (sumber.get(s).indeksKolom(k.kolom) >= 0) return;
             }
-            throw new GagalKueri("Kolom tidak ada: " + k.kolom);
+            throw new GagalKueri(TeksUI.t("Kolom tidak ada: ") + k.kolom);
         }
 
         private Tabel cariTabel() throws GagalKueri {
             Token t = ambil();
-            if (t == null || t.jenis != Token.KATA) throw new GagalKueri("Perlu nama tabel");
+            if (t == null || t.jenis != Token.KATA) throw new GagalKueri(TeksUI.t("Perlu nama tabel"));
             for (int i = 0; i < tabels.size(); i++) {
                 if (tabels.get(i).nama.equalsIgnoreCase(t.teks)) return tabels.get(i);
             }
-            throw new GagalKueri("Tabel tidak dikenal: " + t.teks);
+            throw new GagalKueri(TeksUI.t("Tabel tidak dikenal: ") + t.teks);
         }
 
         private String bacaAlias() {
@@ -1179,11 +1179,11 @@ public class InspekturBasisData {
                 pos++;
                 it.bintang = true;
             } else {
-                throw new GagalKueri("Item pilih tidak dikenal");
+                throw new GagalKueri(TeksUI.t("Item pilih tidak dikenal"));
             }
             if (makanKata("AS")) {
                 Token a = ambil();
-                if (a == null || a.jenis != Token.KATA) throw new GagalKueri("Alias hilang");
+                if (a == null || a.jenis != Token.KATA) throw new GagalKueri(TeksUI.t("Alias hilang"));
                 it.alias = a.teks;
             }
             return it;
@@ -1941,18 +1941,18 @@ public class InspekturBasisData {
             int medan = r.bacaTag(kawat);
             if (medan < 0) break;
             if (kawat[0] == 0) {
-                hasil.add(menjorok + "medan " + medan + " (angka): " + r.bacaVarint());
+                hasil.add(menjorok + TeksUI.t("medan ") + medan + TeksUI.t(" (angka): ") + r.bacaVarint());
             } else if (kawat[0] == 1) {
-                hasil.add(menjorok + "medan " + medan + " (64-bit): "
+                hasil.add(menjorok + TeksUI.t("medan ") + medan + TeksUI.t(" (64-bit): ")
                         + Long.toHexString(r.bacaFixed64()));
             } else if (kawat[0] == 5) {
-                hasil.add(menjorok + "medan " + medan + " (32-bit): "
+                hasil.add(menjorok + TeksUI.t("medan ") + medan + TeksUI.t(" (32-bit): ")
                         + Integer.toHexString(r.bacaFixed32()));
             } else if (kawat[0] == 2) {
                 byte[] b = r.bacaBita();
                 if (b == null) break;
                 if (cobaProto(b)) {
-                    hasil.add(menjorok + "medan " + medan + " (pesan):");
+                    hasil.add(menjorok + TeksUI.t("medan ") + medan + TeksUI.t(" (pesan):"));
                     dumpProtoKe(b, dalam + 1, hasil, hasil.size());
                 } else if (teksTercetak(b)) {
                     String teks;
@@ -1961,11 +1961,11 @@ public class InspekturBasisData {
                     } catch (Throwable t) {
                         teks = new String(b);
                     }
-                    hasil.add(menjorok + "medan " + medan + " (teks): " + teks);
+                    hasil.add(menjorok + TeksUI.t("medan ") + medan + TeksUI.t(" (teks): ") + teks);
                 } else {
                     String hex = bitaKeHex(b);
                     if (hex.length() > 64) hex = hex.substring(0, 64) + "...";
-                    hasil.add(menjorok + "medan " + medan + " (bita): " + hex);
+                    hasil.add(menjorok + TeksUI.t("medan ") + medan + TeksUI.t(" (bita): ") + hex);
                 }
             } else {
                 break;
@@ -2046,6 +2046,6 @@ public class InspekturBasisData {
 
     /** Ringkasan hasil dalam bahasa Indonesia. */
     public static String ringkasan(int jumlahTabel, int barisDiubah) {
-        return "Tabel ditemukan: " + jumlahTabel + ". Baris diubah: " + barisDiubah + ".";
+        return TeksUI.t("Tabel ditemukan: ") + jumlahTabel + TeksUI.t(". Baris diubah: ") + barisDiubah + ".";
     }
 }

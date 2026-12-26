@@ -27,8 +27,10 @@ import java.util.List;
  * apa adanya dan dilaporkan dengan jujur.
  */
 public class TerjemahActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
 
     private Spinner spinnerProyek;
     private Spinner spinnerBahasa;
@@ -83,7 +85,7 @@ public class TerjemahActivity extends Activity {
 
         label(r, TeksUI.t("Hasil:"), false);
         hasilView = new TextView(this);
-        hasilView.setText("Belum ada hasil. Pilih proyek dan bahasa, lalu tekan Terjemahkan.");
+        hasilView.setText(TeksUI.t("Belum ada hasil. Pilih proyek dan bahasa, lalu tekan Terjemahkan."));
         hasilView.setTextSize(14);
         hasilView.setTextIsSelectable(true);
         hasilView.setPadding(dp(4), dp(4), dp(4), dp(4));
@@ -101,7 +103,7 @@ public class TerjemahActivity extends Activity {
 
     private void muatDaftarProyek() {
         daftarProyek.clear();
-        File root = new File(ROOT);
+        File root = new File(rootProyek());
         File[] daftar = root.listFiles();
         if (daftar != null) {
             for (int i = 0; i < daftar.length; i++) {
@@ -123,10 +125,10 @@ public class TerjemahActivity extends Activity {
             return;
         }
         String bahasa = Penerjemah.BAHASA_KODE[spinnerBahasa.getSelectedItemPosition()];
-        File dir = new File(ROOT + "/" + nama);
+        File dir = new File(rootProyek() + "/" + nama);
         Penerjemah.Laporan lap = Penerjemah.terjemahkanProyek(dir, bahasa);
         if (lap == null) {
-            hasilView.setText("Tidak ada teks yang bisa diterjemahkan di proyek ini.");
+            hasilView.setText(TeksUI.t("Tidak ada teks yang bisa diterjemahkan di proyek ini."));
             announce(TeksUI.t("Tidak ada teks yang bisa diterjemahkan di proyek ini."));
             return;
         }

@@ -551,52 +551,52 @@ public class AuditKeamanan {
     /** Peta API berbahaya: "kelasDescriptor|namaMetode" -> "IZIN|penjelasan". */
     private static String apiBerbahaya(String kelas, String metode) {
         if ("Ljava/lang/Runtime;".equals(kelas) && "exec".equals(metode)) {
-            return "TINGGI|Menjalankan perintah sistem (Runtime.exec). Perintah dari luar bisa disisipkan di sini.";
+            return "TINGGI|" + TeksUI.t("Menjalankan perintah sistem (Runtime.exec). Perintah dari luar bisa disisipkan di sini.");
         }
         if ("Ljava/lang/ProcessBuilder;".equals(kelas) && "start".equals(metode)) {
-            return "TINGGI|Menjalankan proses sistem (ProcessBuilder.start).";
+            return "TINGGI|" + TeksUI.t("Menjalankan proses sistem (ProcessBuilder.start).");
         }
         if (("Ldalvik/system/DexClassLoader;".equals(kelas)
                 || "Ldalvik/system/PathClassLoader;".equals(kelas))
                 && "<init>".equals(metode)) {
-            return "TINGGI|Memuat kode dari luar APK (DexClassLoader/PathClassLoader). Kode itu bisa diganti pihak lain.";
+            return "TINGGI|" + TeksUI.t("Memuat kode dari luar APK (DexClassLoader/PathClassLoader). Kode itu bisa diganti pihak lain.");
         }
         if ("Landroid/webkit/WebView;".equals(kelas) && "addJavascriptInterface".equals(metode)) {
-            return "TINGGI|Membuka antarmuka Java ke halaman web (addJavascriptInterface). Halaman berbahaya bisa memanggil kode Java.";
+            return "TINGGI|" + TeksUI.t("Membuka antarmuka Java ke halaman web (addJavascriptInterface). Halaman berbahaya bisa memanggil kode Java.");
         }
         if ("Landroid/webkit/WebView;".equals(kelas) && "setJavaScriptEnabled".equals(metode)) {
-            return "SEDANG|Mengaktifkan JavaScript di WebView (setJavaScriptEnabled).";
+            return "SEDANG|" + TeksUI.t("Mengaktifkan JavaScript di WebView (setJavaScriptEnabled).");
         }
         if ("Landroid/telephony/TelephonyManager;".equals(kelas)
                 && ("getDeviceId".equals(metode) || "getSubscriberId".equals(metode)
                 || "getImei".equals(metode) || "getMeid".equals(metode))) {
-            return "TINGGI|Membaca identitas perangkat yang tidak bisa diubah (IMEI/IMSI).";
+            return "TINGGI|" + TeksUI.t("Membaca identitas perangkat yang tidak bisa diubah (IMEI/IMSI).");
         }
         if ("Landroid/telephony/SmsManager;".equals(kelas)
                 && ("sendTextMessage".equals(metode) || "sendMultipartTextMessage".equals(metode))) {
-            return "TINGGI|Mengirim SMS (SmsManager). SMS bisa menghabiskan pulsa tanpa sepengetahuan pengguna.";
+            return "TINGGI|" + TeksUI.t("Mengirim SMS (SmsManager). SMS bisa menghabiskan pulsa tanpa sepengetahuan pengguna.");
         }
         if ("Landroid/location/LocationManager;".equals(kelas)
                 && ("getLastKnownLocation".equals(metode)
                 || "requestLocationUpdates".equals(metode)
                 || "requestSingleUpdate".equals(metode))) {
-            return "SEDANG|Membaca lokasi perangkat (LocationManager).";
+            return "SEDANG|" + TeksUI.t("Membaca lokasi perangkat (LocationManager).");
         }
         if ("Landroid/hardware/Camera;".equals(kelas) && "open".equals(metode)) {
-            return "SEDANG|Membuka kamera (Camera.open).";
+            return "SEDANG|" + TeksUI.t("Membuka kamera (Camera.open).");
         }
         if ("Landroid/hardware/camera2/CameraManager;".equals(kelas) && "openCamera".equals(metode)) {
-            return "SEDANG|Membuka kamera (CameraManager.openCamera).";
+            return "SEDANG|" + TeksUI.t("Membuka kamera (CameraManager.openCamera).");
         }
         if ("Landroid/media/AudioRecord;".equals(kelas) && "<init>".equals(metode)) {
-            return "SEDANG|Merekam suara (AudioRecord).";
+            return "SEDANG|" + TeksUI.t("Merekam suara (AudioRecord).");
         }
         if ("Landroid/accounts/AccountManager;".equals(kelas) && "getAccounts".equals(metode)) {
-            return "SEDANG|Membaca daftar akun di HP (AccountManager.getAccounts).";
+            return "SEDANG|" + TeksUI.t("Membaca daftar akun di HP (AccountManager.getAccounts).");
         }
         if ("Ljava/lang/System;".equals(kelas)
                 && ("load".equals(metode) || "loadLibrary".equals(metode))) {
-            return "SEDANG|Memuat pustaka native (System.load/loadLibrary).";
+            return "SEDANG|" + TeksUI.t("Memuat pustaka native (System.load/loadLibrary).");
         }
         return null;
     }

@@ -138,20 +138,20 @@ public class StudioDesain {
     public static List<String> validasi(Token t) {
         List<String> masalah = new ArrayList<String>();
         if (t == null) {
-            masalah.add("Token tidak valid: token kosong.");
+            masalah.add(TeksUI.t("Token tidak valid: token kosong."));
             return masalah;
         }
         if (t.jarakDasar < 4 || t.jarakDasar > 16) {
-            masalah.add("Token tidak valid: jarak dasar harus 4 sampai 16 dp.");
+            masalah.add(TeksUI.t("Token tidak valid: jarak dasar harus 4 sampai 16 dp."));
         }
         if (t.hurufDasar < 12 || t.hurufDasar > 20) {
-            masalah.add("Token tidak valid: huruf dasar harus 12 sampai 20 sp.");
+            masalah.add(TeksUI.t("Token tidak valid: huruf dasar harus 12 sampai 20 sp."));
         }
         if (t.sudut < 0 || t.sudut > 32) {
-            masalah.add("Token tidak valid: sudut harus 0 sampai 32 dp.");
+            masalah.add(TeksUI.t("Token tidak valid: sudut harus 0 sampai 32 dp."));
         }
         if (t.sentuhMin < SENTUH_MIN_DP) {
-            masalah.add("Token tidak valid: area sentuh minimal " + SENTUH_MIN_DP + " dp.");
+            masalah.add(TeksUI.t("Token tidak valid: area sentuh minimal ") + SENTUH_MIN_DP + " dp.");
         }
         return masalah;
     }
@@ -438,7 +438,7 @@ public class StudioDesain {
         public List<String> proyek = new ArrayList<String>();
         public String toString() {
             StringBuilder b = new StringBuilder();
-            b.append("Proyek diperbarui: ").append(diperbarui)
+            b.append(TeksUI.t("Proyek diperbarui: ")).append(diperbarui)
                     .append(". Proyek dilewati: ").append(dilewati).append(".");
             for (int i = 0; i < proyek.size(); i++) {
                 b.append("\n- ").append(proyek.get(i));
@@ -481,6 +481,6 @@ public class StudioDesain {
     /** Ringkasan hasil dalam bahasa Indonesia. */
     public static String ringkasan(int jumlahKomponen, List<String> masalah) {
         int m = masalah == null ? 0 : masalah.size();
-        return "Komponen dihasilkan: " + jumlahKomponen + ". Token tidak valid: " + m + ".";
+        return TeksUI.t("Komponen dihasilkan: ") + jumlahKomponen + ". Token tidak valid: " + m + ".";
     }
 }

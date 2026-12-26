@@ -108,7 +108,7 @@ public class AplikasiDariGambar {
         sb.append("import java.io.InputStream;\n");
         sb.append("\n");
         sb.append("// Aplikasi galeri — dibuat otomatis oleh Kautsar Builder dari gambar.\n");
-        sb.append("// Warna tema diambil dari warna dominan gambar: ").append(heksa).append("\n");
+        sb.append(TeksUI.t("// Warna tema diambil dari warna dominan gambar: ")).append(heksa).append("\n");
         sb.append("public class MainActivity extends Activity {\n");
         sb.append("    @Override\n");
         sb.append("    protected void onCreate(Bundle savedInstanceState) {\n");

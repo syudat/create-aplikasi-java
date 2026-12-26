@@ -137,15 +137,15 @@ public class PisahAbi {
         String namaApk = ABI_64.equals(abiDisimpan) ? "64 bit" : "32 bit";
         if (abiHasil.contains(abiDisimpan)) return "";
         if (abiHasil.size() == 0) {
-            return "APK " + namaApk + " tidak membawa pustaka native sama sekali"
+            return "APK " + namaApk + TeksUI.t(" tidak membawa pustaka native sama sekali")
                     + " padahal APK mentah membawa " + abiMentah
                     + "; tambahkan pustaka " + abiDisimpan
-                    + " ke proyek atau matikan arsitektur terpisah.";
+                    + TeksUI.t(" ke proyek atau matikan arsitektur terpisah.");
         }
-        return "APK " + namaApk + " tidak membawa pustaka native " + abiDisimpan
+        return "APK " + namaApk + TeksUI.t(" tidak membawa pustaka native ") + abiDisimpan
                 + " padahal APK mentah membawa " + abiMentah
                 + "; tambahkan pustaka " + abiDisimpan
-                + " ke proyek atau matikan arsitektur terpisah.";
+                + TeksUI.t(" ke proyek atau matikan arsitektur terpisah.");
     }
 
     // ---- Layar Arsitektur Proyek Lama (butir 16, penyelesaian 5.8) ----
@@ -260,26 +260,26 @@ public class PisahAbi {
      */
     public static String tulis(File dirProyek, boolean abi64, boolean abi32) {
         if (dirProyek == null || !dirProyek.isDirectory()) {
-            return "Folder proyek tidak ditemukan.";
+            return TeksUI.t("Folder proyek tidak ditemukan.");
         }
         File initFile = new File(dirProyek, "init.lua");
         String init = bacaTeks(initFile);
-        if (init == null) return "init.lua tidak ditemukan di folder proyek ini.";
+        if (init == null) return TeksUI.t("init.lua tidak ditemukan di folder proyek ini.");
         boolean pisahBaru = pisah(abi64, abi32);
         String baru = tulisKunciTeks(init, "split_abi", pisahBaru ? "true" : "false",
-                "-- true = APK terpisah 64 bit dan 32 bit");
+                TeksUI.t("-- true = APK terpisah 64 bit dan 32 bit"));
         baru = tulisKunciTeks(baru, KUNCI_INIT_64, abi64 ? "true" : "false",
                 "-- true = sertakan APK 64 bit (arm64-v8a)");
         baru = tulisKunciTeks(baru, KUNCI_INIT_32, abi32 ? "true" : "false",
                 "-- true = sertakan APK 32 bit (armeabi-v7a)");
-        if (!tulisTeks(initFile, baru)) return "init.lua tidak bisa ditulis.";
+        if (!tulisTeks(initFile, baru)) return TeksUI.t("init.lua tidak bisa ditulis.");
         File setelanFile = new File(dirProyek, SetelanProyek.NAMA_BERKAS);
         if (setelanFile.isFile()) {
             SetelanProyek.Setelan sp = SetelanProyek.baca(dirProyek);
             sp.arsitekturTerpisah = pisahBaru;
             sp.adaArsitekturTerpisah = true;
             if (!SetelanProyek.tulis(dirProyek, sp, sp.adaAntiTamper)) {
-                return "settings.gradle tidak bisa ditulis, tetapi init.lua sudah tersimpan.";
+                return TeksUI.t("settings.gradle tidak bisa ditulis, tetapi init.lua sudah tersimpan.");
             }
         }
         return "";
@@ -383,10 +383,10 @@ public class PisahAbi {
         String adaNama = hanya64 ? "64 bit (arm64-v8a)" : "32 bit (armeabi-v7a)";
         String hilangNama = hanya64 ? "32 bit (armeabi-v7a)" : "64 bit (arm64-v8a)";
         String hilangApk = hanya64 ? "32 bit" : "64 bit";
-        return "Peringatan: proyek ini hanya membawa pustaka native " + adaNama
-                + "; APK " + hilangApk + " akan dibuat tanpa pustaka native"
-                + " dan aplikasi menutup sendiri saat dibuka."
-                + " Tambahkan pustaka " + hilangNama + " ke proyek atau matikan salah satu centang.";
+        return TeksUI.t("Peringatan: proyek ini hanya membawa pustaka native ") + adaNama
+                + "; APK " + hilangApk + TeksUI.t(" akan dibuat tanpa pustaka native")
+                + TeksUI.t(" dan aplikasi menutup sendiri saat dibuka.")
+                + " Tambahkan pustaka " + hilangNama + TeksUI.t(" ke proyek atau matikan salah satu centang.");
     }
 
     private static String bacaTeks(File f) {

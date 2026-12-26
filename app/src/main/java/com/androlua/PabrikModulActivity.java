@@ -176,7 +176,7 @@ public class PabrikModulActivity extends Activity {
 
     private void muatDaftarProyek() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(BuatProyekHelper.root())));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(BuatProyekHelper.root(this))));
         if (daftarProyek.isEmpty()) daftarProyek.add(TeksUI.t("(belum ada proyek)"));
     }
 
@@ -199,7 +199,7 @@ public class PabrikModulActivity extends Activity {
         jalurBerkas.clear();
         centangBerkas.clear();
         List<String> semua = new ArrayList<String>();
-        kumpulBerkas(new File(BuatProyekHelper.root() + "/" + nama), "", semua);
+        kumpulBerkas(new File(BuatProyekHelper.root(this) + "/" + nama), "", semua);
         for (int i = 0; i < semua.size(); i++) {
             final String jalur = semua.get(i);
             CheckBox cb = new CheckBox(this);
@@ -264,7 +264,7 @@ public class PabrikModulActivity extends Activity {
                     Toast.LENGTH_SHORT).show();
             return;
         }
-        File dirSumber = new File(BuatProyekHelper.root() + "/" + namaProyek);
+        File dirSumber = new File(BuatProyekHelper.root(this) + "/" + namaProyek);
         File zip = PabrikModul.kemasModul(dirSumber, dipilih, namaModul, versi);
         if (zip == null) {
             tvHasil.setText(TeksUI.t("Gagal mengemas modul. Periksa nama modul (huruf, angka, garis bawah, titik, strip) dan berkas yang dipilih."));
@@ -338,7 +338,7 @@ public class PabrikModulActivity extends Activity {
         PabrikModul.Metadata meta = PabrikModul.bacaMetadata(modulDipilih);
         String namaModul = meta == null ? modulDipilih.getName() : meta.nama;
         PabrikModul.Hasil hasil = PabrikModul.pasangModul(modulDipilih,
-                new File(BuatProyekHelper.root() + "/" + namaProyek));
+                new File(BuatProyekHelper.root(this) + "/" + namaProyek));
         tvHasil.setText(PabrikModul.ringkasan(hasil, namaModul));
         announce(PabrikModul.ringkasan(hasil, namaModul));
     }

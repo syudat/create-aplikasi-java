@@ -105,7 +105,7 @@ public class KolaborasiActivity extends Activity {
         label(r, TeksUI.t("Catatan perubahan (apa yang kamu ubah?):"), false);
         eCatatan = new EditText(this);
         GayaStudio.edit(eCatatan);
-        eCatatan.setHint("Contoh: Menambah tombol simpan di layar utama");
+        eCatatan.setHint(TeksUI.t("Contoh: Menambah tombol simpan di layar utama"));
         eCatatan.setSingleLine(false);
         eCatatan.setMinLines(3);
         r.addView(eCatatan, new LinearLayout.LayoutParams(
@@ -222,7 +222,7 @@ public class KolaborasiActivity extends Activity {
 
     private void muatDaftarProyek() {
         daftarProyek.clear();
-        File root = new File(BuatProyekHelper.root());
+        File root = new File(BuatProyekHelper.root(this));
         File[] anak = root.listFiles();
         if (anak != null) {
             for (int i = 0; i < anak.length; i++) {
@@ -252,11 +252,11 @@ public class KolaborasiActivity extends Activity {
                     Toast.LENGTH_SHORT).show();
             return;
         }
-        File dirProyek = new File(BuatProyekHelper.root() + "/" + nama);
+        File dirProyek = new File(BuatProyekHelper.root(this) + "/" + nama);
         String catatan = eCatatan.getText().toString().trim();
         String pengirim = ePengirim.getText().toString().trim();
         File paket = Kolaborasi.buatPaket(dirProyek, catatan, pengirim,
-                new File(BuatProyekHelper.root()));
+                new File(BuatProyekHelper.root(this)));
         if (paket == null) {
             Toast.makeText(this, TeksUI.t("Gagal membuat paket kolaborasi."),
                     Toast.LENGTH_SHORT).show();
@@ -314,7 +314,7 @@ public class KolaborasiActivity extends Activity {
                     .setMessage(TeksUI.t("Berkas ini tidak berisi CATATAN.txt, jadi bukan ")
                             + TeksUI.t("paket kolaborasi. Untuk ZIP proyek biasa, pakai ")
                             + TeksUI.t("Impor proyek di Kelola Project."))
-                    .setPositiveButton("OK", null)
+                    .setPositiveButton(TeksUI.t("OK"), null)
                     .show();
             announce(TeksUI.t("Berkas ini bukan paket kolaborasi, tidak ada catatan perubahan di dalamnya."));
             sementara.delete();
@@ -347,7 +347,7 @@ public class KolaborasiActivity extends Activity {
     }
 
     private void terapkanBalasan(final File zip, final String nama) {
-        final File tujuan = new File(BuatProyekHelper.root() + "/" + nama);
+        final File tujuan = new File(BuatProyekHelper.root(this) + "/" + nama);
         if (tujuan.exists()) {
             new AlertDialog.Builder(this)
                     .setTitle(TeksUI.t("Proyek sudah ada"))
@@ -735,7 +735,7 @@ public class KolaborasiActivity extends Activity {
                     Toast.LENGTH_SHORT).show();
             return;
         }
-        File apk = apkTerbaru(new File(BuatProyekHelper.root() + "/" + nama + "/bin"));
+        File apk = apkTerbaru(new File(BuatProyekHelper.root(this) + "/" + nama + "/bin"));
         if (apk == null) {
             Toast.makeText(this, TeksUI.t("Belum ada APK hasil build di folder bin proyek ini. ")
                             + TeksUI.t("Bangun dulu proyeknya sampai APK-nya jadi."),

@@ -89,7 +89,7 @@ public class TerminalActivity extends Activity implements TerminalService.Penden
 
         cwd = folderExtra;
         if (cwd == null || cwd.isEmpty()) {
-            cwd = "/sdcard/Download/project";
+            cwd = FolderProyek.jalur(this);
             if (!new File(cwd).isDirectory()) {
                 try {
                     cwd = Env.home.getPath();
@@ -596,7 +596,7 @@ public class TerminalActivity extends Activity implements TerminalService.Penden
         LinearLayout lay = new LinearLayout(this);
         lay.setOrientation(LinearLayout.VERTICAL);
         final EditText namaView = new EditText(this);
-        namaView.setHint("Nama favorit, mis. Lihat berkas");
+        namaView.setHint(TeksUI.t("Nama favorit, mis. Lihat berkas"));
         lay.addView(namaView);
         final EditText cmdView = new EditText(this);
         cmdView.setHint(TeksUI.t("Perintah, mis. ls -la"));
@@ -657,7 +657,7 @@ public class TerminalActivity extends Activity implements TerminalService.Penden
                         new AlertDialog.Builder(TerminalActivity.this)
                                 .setTitle(TeksUI.t("Hapus favorit?"))
                                 .setMessage(TeksUI.t("Hapus favorit \"") + f.nama
-                                        + "\" (" + f.perintah + ")?")
+                                        + TeksUI.t("\" (") + f.perintah + ")?")
                                 .setPositiveButton(TeksUI.t("Ya, hapus"),
                                         new DialogInterface.OnClickListener() {
                                     @Override

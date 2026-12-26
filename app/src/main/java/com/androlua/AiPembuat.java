@@ -14,6 +14,14 @@ import java.util.Locale;
  * Murni Java (tanpa API Android) supaya bisa diuji ulang di JRE.
  * AiActivity memakai hasil analisis untuk benar-benar membuat proyek
  * lewat jembatan buatProyek + TemplateProyek.terapkan().
+ *
+ * Bagian bawah kelas ini (perintahOnline/uraiHasilOnline) adalah
+ * jalur AI online: AiActivity mengirim perintahOnline ke provider
+ * terpilih di Pengaturan AI bila kuncinya ada, mengurai jawabannya
+ * di sini, lalu membuat proyek Java dan menulis MainActivity.java
+ * dari AI. Bila kunci tidak ada, jaringan gagal, atau jawaban tidak
+ * bisa dipakai, AiActivity jatuh kembali ke analisis template lokal
+ * di atas dengan pesan alasan yang jelas.
  */
 public class AiPembuat {
 
@@ -43,7 +51,7 @@ public class AiPembuat {
     /** Contoh deskripsi yang ditampilkan di layar (semuanya berfungsi). */
     public static final String[] CONTOH = {
         "aplikasi kalkulator sederhana",
-        "aplikasi catatan dengan tombol simpan",
+        TeksUI.t("aplikasi catatan dengan tombol simpan"),
         "daftar tugas harian",
         "kalkulator web",
         "situs profil saya",
@@ -178,6 +186,219 @@ public class AiPembuat {
             ambil++;
         }
         return sb.toString();
+    }
+
+    // ------------------------------------------------------ AI online
+    // Perintah + pengurai hasil AI online (provider dari Pengaturan
+    // AI, dipanggil AiActivity lewat ArsitekCetakBiru.
+    // tanyaDenganCadangan). Murni Java supaya bisa diuji di JVM
+    // dengan contoh teks, tanpa kunci asli.
+
+    /** Hasil terstruktur dari AI online yang siap jadi proyek. */
+    public static class HasilOnline {
+        /** Nama proyek dari AI (sudah dibersihkan). */
+        public final String namaProyek;
+        /** Isi lengkap MainActivity.java dari AI. */
+        public final String kodeMainActivity;
+        /** Penjelasan singkat dari AI (boleh kosong). */
+        public final String penjelasan;
+
+        public HasilOnline(String namaProyek, String kodeMainActivity,
+                           String penjelasan) {
+            this.namaProyek = namaProyek;
+            this.kodeMainActivity = kodeMainActivity;
+            this.penjelasan = penjelasan == null ? "" : penjelasan;
+        }
+    }
+
+    /**
+     * Perintah ke AI online: minta nama proyek, penjelasan singkat,
+     * dan satu berkas MainActivity.java lengkap dalam blok kode.
+     * Batasan kode disesuaikan dengan proyek Java yang dibuat
+     * BuatProyekHelper: satu Activity, antarmuka dibuat dari kode
+     * (tanpa berkas layout/R), hanya android.* bawaan (tanpa
+     * AndroidX dan pustaka luar), teks bahasa Indonesia, dan
+     * contentDescription supaya terbaca TalkBack.
+     */
+    public static String perintahOnline(String deskripsi) {
+        String d = deskripsi == null ? "" : deskripsi.trim();
+        if (d.length() > 1000) d = d.substring(0, 1000);
+        return "Buatkan aplikasi Android sederhana dari deskripsi berikut: " + d + "\n"
+                + "Jawab HANYA dengan format berikut, tanpa penjelasan lain di luar format:\n"
+                + "NAMA: <nama proyek singkat, maksimal 4 kata>\n"
+                + "PENJELASAN: <satu kalimat bahasa Indonesia tentang aplikasi ini>\n"
+                + "```java\n"
+                + "<isi lengkap MainActivity.java>\n"
+                + "```\n"
+                + "Aturan kode MainActivity.java:\n"
+                + "- Baris pertama: package com.buat.aplikasi;\n"
+                + "- Satu kelas public class MainActivity extends android.app.Activity.\n"
+                + "- Antarmuka dibuat seluruhnya dari kode di onCreate (LinearLayout, "
+                + "TextView, Button, EditText, ScrollView seperlunya); jangan memakai "
+                + "R.layout atau berkas sumber daya apa pun.\n"
+                + "- Hanya memakai kelas android.* dan java.* bawaan; jangan memakai "
+                + "AndroidX, AppCompat, atau pustaka luar.\n"
+                + "- Semua teks antarmuka bahasa Indonesia dan tiap tombol/kotak edit "
+                + "diberi contentDescription supaya terbaca pembaca layar TalkBack.\n"
+                + "- Bila perlu menyimpan data, pakai SharedPreferences.\n"
+                + "- Kode harus lengkap dan bisa dikompilasi apa adanya, tanpa potongan "
+                + "yang dihilangkan.";
+    }
+
+    /**
+     * Mengurai jawaban AI online menjadi nama proyek + kode
+     * MainActivity.java. Mengembalikan null bila jawaban tidak bisa
+     * dipakai (tidak ada blok kode berisi MainActivity yang utuh),
+     * supaya pemanggil jatuh kembali ke template lokal dengan pesan
+     * jujur. Nama cadangan dipakai bila AI tidak memberi nama.
+     */
+    public static HasilOnline uraiHasilOnline(String teks, String namaCadangan) {
+        if (teks == null || teks.trim().isEmpty()) return null;
+        String kode = ambilBlokKode(teks);
+        if (kode == null) return null;
+        kode = kode.trim();
+        if (!kodeLayak(kode)) return null;
+        String nama = bersihNamaProyek(ambilBarisBerawalan(teks, "NAMA:"));
+        if (nama.isEmpty()) nama = bersihNamaProyek(namaCadangan);
+        if (nama.isEmpty()) nama = TeksUI.t("Aplikasi Saya");
+        String penjelasan = ambilBarisBerawalan(teks, "PENJELASAN:");
+        penjelasan = penjelasan == null ? "" : penjelasan.trim();
+        if (penjelasan.length() > 500) penjelasan = penjelasan.substring(0, 500);
+        return new HasilOnline(nama, kode + "\n", penjelasan);
+    }
+
+    /**
+     * Menyesuaikan baris package kode AI dengan paket proyek yang
+     * benar-benar dibuat (diturunkan dari nama proyek unik).
+     */
+    public static String sesuaikanPaket(String kode, String paket) {
+        if (kode == null) return "";
+        if (paket == null || paket.trim().isEmpty()) return kode;
+        String barisPaket = "package " + paket.trim() + ";";
+        String hasil = kode.replaceFirst("(?m)^[ \\t]*package[ \\t]+[\\w.]+[ \\t]*;",
+                java.util.regex.Matcher.quoteReplacement(barisPaket));
+        if (hasil.equals(kode)) {
+            hasil = barisPaket + "\n\n" + kode;
+        }
+        return hasil;
+    }
+
+    /** Blok kode ```java ... ``` pertama yang memuat MainActivity. */
+    private static String ambilBlokKode(String teks) {
+        int pos = 0;
+        while (true) {
+            int buka = teks.indexOf("```", pos);
+            if (buka < 0) break;
+            int awalBaris = teks.indexOf('\n', buka);
+            if (awalBaris < 0) break;
+            int tutup = teks.indexOf("```", awalBaris + 1);
+            if (tutup < 0) break;
+            String isi = teks.substring(awalBaris + 1, tutup);
+            if (isi.contains("class MainActivity")) return isi;
+            pos = tutup + 3;
+        }
+        // Tanpa blok kode: terima teks mentah yang jelas berisi kode.
+        if (teks.contains("class MainActivity")) {
+            int awal = teks.indexOf("package ");
+            if (awal < 0) awal = teks.indexOf("import ");
+            if (awal < 0) awal = teks.indexOf("public class MainActivity");
+            if (awal >= 0) return teks.substring(awal);
+        }
+        return null;
+    }
+
+    /** Nilai baris "AWALAN: nilai" pertama (tidak peka huruf besar). */
+    private static String ambilBarisBerawalan(String teks, String awalan) {
+        String[] baris = teks.split("\n");
+        for (int i = 0; i < baris.length; i++) {
+            String b = baris[i].trim();
+            if (b.length() >= awalan.length()
+                    && b.substring(0, awalan.length()).equalsIgnoreCase(awalan)) {
+                return b.substring(awalan.length()).trim();
+            }
+        }
+        return null;
+    }
+
+    /** Nama proyek aman untuk nama folder: tanpa pemisah jalur. */
+    private static String bersihNamaProyek(String nama) {
+        if (nama == null) return "";
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < nama.length(); i++) {
+            char c = nama.charAt(i);
+            if (c == '/' || c == '\\' || c == ':' || c == '*' || c == '?'
+                    || c == '"' || c == '<' || c == '>' || c == '|'
+                    || Character.isISOControl(c)) {
+                sb.append(' ');
+            } else {
+                sb.append(c);
+            }
+        }
+        String hasil = sb.toString().replaceAll("[\\s]+", " ").trim();
+        while (hasil.startsWith(".")) hasil = hasil.substring(1).trim();
+        while (hasil.endsWith(".")) hasil = hasil.substring(0, hasil.length() - 1).trim();
+        if (hasil.length() > 60) hasil = hasil.substring(0, 60).trim();
+        return hasil;
+    }
+
+    /**
+     * Kode layak jadi MainActivity.java proyek: memuat kelas
+     * MainActivity yang mewarisi Activity bawaan (bukan AppCompat),
+     * kurung kurawal seimbang di luar string/komentar, ukuran wajar.
+     */
+    private static boolean kodeLayak(String kode) {
+        if (kode.length() < 100 || kode.length() > 120000) return false;
+        if (!kode.contains("class MainActivity")) return false;
+        if (kode.contains("AppCompatActivity")) return false;
+        if (!kode.contains("extends Activity")
+                && !kode.contains("extends android.app.Activity")) return false;
+        int seimbang = 0;
+        boolean dalamString = false;
+        boolean dalamChar = false;
+        boolean dalamKomentarBaris = false;
+        boolean dalamKomentarBlok = false;
+        for (int i = 0; i < kode.length(); i++) {
+            char c = kode.charAt(i);
+            char berikut = i + 1 < kode.length() ? kode.charAt(i + 1) : '\0';
+            if (dalamKomentarBaris) {
+                if (c == '\n') dalamKomentarBaris = false;
+                continue;
+            }
+            if (dalamKomentarBlok) {
+                if (c == '*' && berikut == '/') {
+                    dalamKomentarBlok = false;
+                    i++;
+                }
+                continue;
+            }
+            if (dalamString) {
+                if (c == '\\') i++;
+                else if (c == '"') dalamString = false;
+                continue;
+            }
+            if (dalamChar) {
+                if (c == '\\') i++;
+                else if (c == '\'') dalamChar = false;
+                continue;
+            }
+            if (c == '/' && berikut == '/') {
+                dalamKomentarBaris = true;
+                i++;
+            } else if (c == '/' && berikut == '*') {
+                dalamKomentarBlok = true;
+                i++;
+            } else if (c == '"') {
+                dalamString = true;
+            } else if (c == '\'') {
+                dalamChar = true;
+            } else if (c == '{') {
+                seimbang++;
+            } else if (c == '}') {
+                seimbang--;
+                if (seimbang < 0) return false;
+            }
+        }
+        return seimbang == 0 && !dalamString && !dalamKomentarBlok;
     }
 
     private static String labelTipe(String tipe) {

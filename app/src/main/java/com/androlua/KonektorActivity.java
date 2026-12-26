@@ -173,7 +173,7 @@ public class KonektorActivity extends Activity {
         }
         final File apk = apkTerpilih;
         final String nama = namaApkTerpilih;
-        tvLaporan.setText(t("Memuat") + "...");
+        tvLaporan.setText(t("Memuat") + TeksUI.t("..."));
         new Thread(new Runnable() {
             @Override
             public void run() {

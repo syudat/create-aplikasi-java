@@ -39,8 +39,10 @@ import java.util.List;
  * TIDAK ikut terekam (supaya tidak berputar).
  */
 public class PerekamAksiActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
     private static final String DIR_BACKUP = Environment.getExternalStorageDirectory().getPath()
             + "/Download/backup";
 
@@ -77,7 +79,7 @@ public class PerekamAksiActivity extends Activity {
                     new AlertDialog.Builder(PerekamAksiActivity.this)
                             .setTitle(PerekamAksi.namaJenis(a.jenis) + " " + a.target)
                             .setMessage(PerekamAksi.rencana(a))
-                            .setPositiveButton("OK", null)
+                            .setPositiveButton(TeksUI.t("OK"), null)
                             .show();
                     announce(PerekamAksi.rencana(a));
                 }
@@ -158,7 +160,7 @@ public class PerekamAksiActivity extends Activity {
     private void putarUlang() {
         List<PerekamAksi.Aksi> semua = PerekamAksi.baca(berkasRekaman());
         if (semua.isEmpty()) {
-            toast("Belum ada aksi yang terekam.");
+            toast(TeksUI.t("Belum ada aksi yang terekam."));
             return;
         }
         StringBuilder log = new StringBuilder();
@@ -194,7 +196,7 @@ public class PerekamAksiActivity extends Activity {
         new AlertDialog.Builder(this)
                 .setTitle(TeksUI.t("Hasil Putar Ulang"))
                 .setMessage(laporan)
-                .setPositiveButton("OK", null)
+                .setPositiveButton(TeksUI.t("OK"), null)
                 .show();
         announce(ringkas);
         if (berhentiAkhir) {
@@ -212,7 +214,7 @@ public class PerekamAksiActivity extends Activity {
      */
     private String jalankanSatu(PerekamAksi.Aksi a) {
         if (a == null) return TeksUI.t("LEWATI:aksi kosong");
-        String dir = ROOT + "/" + a.target;
+        String dir = rootProyek() + "/" + a.target;
         if ("buka".equals(a.jenis) || "simpan".equals(a.jenis)) {
             try {
                 Intent it = new Intent(this, EditorActivity.class);

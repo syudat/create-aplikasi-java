@@ -55,26 +55,36 @@ public class PemasangPembaruan {
         }).start();
     }
 
+    /**
+     * Mengunduh APK dari browser_download_url aset rilis GitHub
+     * (tautan publik, TANPA Authorization/token). GitHub
+     * mengalihkan tautan itu ke penyimpanan berkasnya;
+     * HttpURLConnection mengikuti pengalihan https ke https.
+     */
     private static File unduh(Activity activity, InfoPembaruan info, final KemajuanListener saatKemajuan) {
-        String token = TokenPembaruan.token(activity);
-        String alamat = "https://raw.githubusercontent.com/" + info.pemilik + "/" + info.repo + "/" + info.cabang + "/" + info.namaApk;
+        String alamat = info.urlUnduh == null ? "" : info.urlUnduh.trim();
+        if (!alamat.startsWith("https://")) return null;
         HttpURLConnection koneksi = null;
+        File berkas = null;
         try {
             URL url = new URL(alamat);
             koneksi = (HttpURLConnection) url.openConnection();
             koneksi.setRequestMethod("GET");
-            koneksi.setRequestProperty("Authorization", "token " + token);
-            koneksi.setRequestProperty("User-Agent", "UpdateOtomatis");
+            koneksi.setInstanceFollowRedirects(true);
+            koneksi.setRequestProperty("Accept", "application/octet-stream");
+            koneksi.setRequestProperty("User-Agent",
+                    "KausarAPKBuilderPlus/" + PemeriksaPembaruan.namaVersiTerpasang(activity)
+                            + " (Android)");
             koneksi.setConnectTimeout(15000);
             koneksi.setReadTimeout(30000);
             koneksi.connect();
             if (koneksi.getResponseCode() != HttpURLConnection.HTTP_OK) return null;
-            int total = koneksi.getContentLength();
+            long total = koneksi.getContentLengthLong();
             File dasar = activity.getExternalFilesDir(null);
             if (dasar == null) dasar = activity.getFilesDir();
             File folder = new File(dasar, "update");
             if (!folder.exists()) folder.mkdirs();
-            File berkas = new File(folder, info.namaApk);
+            berkas = new File(folder, namaBerkasAman(info.namaApk));
             InputStream masuk = koneksi.getInputStream();
             try {
                 FileOutputStream keluar = new FileOutputStream(berkas);
@@ -106,12 +116,30 @@ public class PemasangPembaruan {
             } finally {
                 masuk.close();
             }
+            if (berkas.length() <= 0) {
+                berkas.delete();
+                return null;
+            }
             return berkas;
         } catch (Exception e) {
+            // Unduhan gagal di tengah jalan: hapus berkas separuh
+            // supaya tidak terpasang sebagai APK rusak.
+            if (berkas != null) berkas.delete();
             return null;
         } finally {
             if (koneksi != null) koneksi.disconnect();
         }
+    }
+
+    /** Nama berkas APK tanpa jalur; cadangan bila nama rilis aneh. */
+    static String namaBerkasAman(String namaApk) {
+        String nama = namaApk == null ? "" : namaApk.trim();
+        int garis = Math.max(nama.lastIndexOf('/'), nama.lastIndexOf('\\'));
+        if (garis >= 0) nama = nama.substring(garis + 1);
+        if (nama.isEmpty() || !nama.toLowerCase(java.util.Locale.US).endsWith(".apk")) {
+            return "pembaruan.apk";
+        }
+        return nama;
     }
 
     public static void pasang(Activity activity, File berkas) {

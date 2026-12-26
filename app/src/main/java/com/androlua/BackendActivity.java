@@ -88,7 +88,7 @@ public class BackendActivity extends Activity {
     private void buatBackend() {
         String nama = eNama.getText().toString().trim();
         if (nama.isEmpty()) {
-            toast("Nama proyek backend belum diisi.");
+            toast(TeksUI.t("Nama proyek backend belum diisi."));
             return;
         }
         int pos = spJenis.getSelectedItemPosition();

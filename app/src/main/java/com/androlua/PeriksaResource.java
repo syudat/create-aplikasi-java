@@ -72,7 +72,7 @@ public class PeriksaResource {
                 String induk = e.rel.substring(0, e.rel.indexOf('/'));
                 String tipe = awalHuruf(induk);
                 if (TANPA_SUB.contains(tipe)) {
-                    return "Folder res/" + e.rel + TeksUI.t(" tidak boleh ada: di dalam res/") + induk
+                    return TeksUI.t("Folder res/") + e.rel + TeksUI.t(" tidak boleh ada: di dalam res/") + induk
                             + TeksUI.t(" tidak boleh ada subfolder. Pindahkan berkasnya langsung ke res/") + induk
                             + TeksUI.t("/, lalu bangun lagi.");
                 }
@@ -88,7 +88,7 @@ public class PeriksaResource {
             String nama = garis < 0 ? rel : rel.substring(garis + 1);
             if (folder.length() == 0) {
                 return TeksUI.t("Berkas res/") + nama + TeksUI.t(" berada langsung di folder res/. Berkas resource harus ")
-                        + "berada di dalam folder jenisnya (mis. res/drawable/ untuk gambar atau res/layout/ "
+                        + TeksUI.t("berada di dalam folder jenisnya (mis. res/drawable/ untuk gambar atau res/layout/ ")
                         + TeksUI.t("untuk layout). Pindahkan berkasnya ke folder yang sesuai, lalu bangun lagi.");
             }
             String tipeFolder = awalHuruf(folder);
@@ -113,7 +113,7 @@ public class PeriksaResource {
             // (f) nama berkas tidak boleh kata kunci Java.
             if (KATA_KUNCI_JAVA.contains(dasar)) {
                 return TeksUI.t("Berkas res/") + rel + TeksUI.t(" memakai nama \"") + dasar + TeksUI.t("\" yang merupakan kata ")
-                        + "kunci Java, sehingga tidak bisa menjadi nama resource di R.java. Ganti namanya, "
+                        + TeksUI.t("kunci Java, sehingga tidak bisa menjadi nama resource di R.java. Ganti namanya, ")
                         + TeksUI.t("lalu bangun lagi.");
             }
             // (b) di drawable/ dan mipmap/ hanya format gambar yang didukung aapt.
@@ -123,12 +123,12 @@ public class PeriksaResource {
                 if (!boleh) {
                     if (ekst == null) {
                         return TeksUI.t("Berkas res/") + rel + TeksUI.t(" tidak punya ekstensi. Gambar di res/") + tipeFolder
-                                + "/ harus berekstensi .png, .webp, .jpg, .jpeg, .gif, .9.png, atau .xml. "
+                                + TeksUI.t("/ harus berekstensi .png, .webp, .jpg, .jpeg, .gif, .9.png, atau .xml. ")
                                 + TeksUI.t("Tambahkan ekstensi yang sesuai, lalu bangun lagi.");
                     }
                     return TeksUI.t("Berkas res/") + rel + " berekstensi ." + ekstKecil + TeksUI.t(", yang tidak didukung ")
                             + TeksUI.t("sebagai resource Android. Gambar di res/") + tipeFolder + TeksUI.t("/ hanya boleh .png, .webp, ")
-                            + ".jpg, .jpeg, .gif, .9.png, atau .xml (bukan .svg, .bmp, .ico, atau .tiff). "
+                            + TeksUI.t(".jpg, .jpeg, .gif, .9.png, atau .xml (bukan .svg, .bmp, .ico, atau .tiff). ")
                             + TeksUI.t("Ubah berkasnya ke PNG atau WebP, lalu bangun lagi.");
                 }
                 // (c) gambar bukan 0 byte dan magic bytes cocok dengan ekstensinya.
@@ -139,7 +139,7 @@ public class PeriksaResource {
                                 + TeksUI.t("ganti dengan gambar yang utuh, lalu bangun lagi.");
                     }
                     if (!cocokMagic(data, ekstKecil)) {
-                        return TeksUI.t("Berkas res/") + rel + " tampaknya rusak: isinya bukan gambar "
+                        return TeksUI.t("Berkas res/") + rel + TeksUI.t(" tampaknya rusak: isinya bukan gambar ")
                                 + ekstKecil.toUpperCase() + TeksUI.t(" yang valid. Ganti dengan berkas gambar yang utuh, lalu bangun lagi.");
                     }
                 }

@@ -30,8 +30,10 @@ import java.util.Locale;
  * AuditKeamanan (murni Java, sudah diuji di komputer).
  */
 public class AuditKeamananActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
 
     private Spinner spProyek;
     private ArrayAdapter<String> adapterProyek;
@@ -124,7 +126,7 @@ public class AuditKeamananActivity extends Activity {
 
     private void muatDaftar() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (adapterProyek != null) adapterProyek.notifyDataSetChanged();
     }
 
@@ -133,9 +135,9 @@ public class AuditKeamananActivity extends Activity {
             toast(TeksUI.t("Pilih dulu proyeknya."));
             return;
         }
-        final File dir = new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
+        final File dir = new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
         dirAktif = dir;
-        tvRingkasan.setText(TeksUI.t("Memindai ") + dir.getName() + "...");
+        tvRingkasan.setText(TeksUI.t("Memindai ") + dir.getName() + TeksUI.t("..."));
         bPindai.setEnabled(false);
         new Thread(new Runnable() {
             @Override
@@ -157,7 +159,7 @@ public class AuditKeamananActivity extends Activity {
             toast(TeksUI.t("Pilih dulu proyeknya."));
             return;
         }
-        final File dir = new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
+        final File dir = new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
         dirAktif = dir;
         final File apk = AnalisisApkActivity.apkTerbaru(dir);
         if (apk == null) {
@@ -165,7 +167,7 @@ public class AuditKeamananActivity extends Activity {
             announce(TeksUI.t("Belum ada APK hasil build di proyek ini."));
             return;
         }
-        tvRingkasan.setText(TeksUI.t("Memindai DEX ") + apk.getName() + "...");
+        tvRingkasan.setText(TeksUI.t("Memindai DEX ") + apk.getName() + TeksUI.t("..."));
         bPindai.setEnabled(false);
         new Thread(new Runnable() {
             @Override

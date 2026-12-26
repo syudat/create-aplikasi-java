@@ -73,11 +73,11 @@ public final class PaletStudio {
 
     /** Semua tema aksen yang bisa dipilih di Pengaturan > Tema. */
     public static final TemaAksen[] SEMUA_TEMA = {
-        new TemaAksen("biru", "Biru", 0xFF0B6EAD, 0xFF095A8F),
-        new TemaAksen("hijau", "Hijau", 0xFF2E7D32, 0xFF1B5E20),
-        new TemaAksen("ungu", "Ungu", 0xFF6A1B9A, 0xFF4A148C),
-        new TemaAksen("merah", "Merah", 0xFFC62828, 0xFFB71C1C),
-        new TemaAksen("oranye", "Oranye", 0xFFEF6C00, 0xFFE65100),
+        new TemaAksen("biru", TeksUI.t("Biru"), 0xFF0B6EAD, 0xFF095A8F),
+        new TemaAksen("hijau", TeksUI.t("Hijau"), 0xFF2E7D32, 0xFF1B5E20),
+        new TemaAksen("ungu", TeksUI.t("Ungu"), 0xFF6A1B9A, 0xFF4A148C),
+        new TemaAksen("merah", TeksUI.t("Merah"), 0xFFC62828, 0xFFB71C1C),
+        new TemaAksen("oranye", TeksUI.t("Oranye"), 0xFFEF6C00, 0xFFE65100),
     };
 
     /** Terapkan tema aksen berdasarkan id (id tak dikenal = Biru). */
@@ -93,12 +93,12 @@ public final class PaletStudio {
         AKSEN_GELAP = 0xFF095A8F;
     }
 
-    /** Nama tema berdasarkan id (id tak dikenal = "Biru"). */
+    /** Nama tema berdasarkan id (id tak dikenal = TeksUI.t("Biru")). */
     public static String namaTema(String id) {
         for (int i = 0; i < SEMUA_TEMA.length; i++) {
-            if (SEMUA_TEMA[i].id.equals(id)) return SEMUA_TEMA[i].nama;
+            if (SEMUA_TEMA[i].id.equals(id)) return TeksUI.t(SEMUA_TEMA[i].nama);
         }
-        return "Biru";
+        return TeksUI.t("Biru");
     }
 
     // ------------------------------------------------------------ terminal

@@ -137,7 +137,7 @@ public class BahasaActivity extends Activity {
         baris.clear();
         kodeBaris.clear();
         if (kunci == null || kunci.trim().length() == 0) {
-            baris.add(t("Ikuti Sistem") + " — " + Bahasa.labelPilihan(
+            baris.add(Bahasa.labelPilihan(
                     Bahasa.SISTEM, Locale.getDefault().getLanguage()));
             kodeBaris.add(Bahasa.SISTEM);
         }

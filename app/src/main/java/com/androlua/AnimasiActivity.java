@@ -29,8 +29,10 @@ import java.util.List;
  * HTML/Situs Web. Contoh kode pemakaian ditampilkan dan bisa disalin.
  */
 public class AnimasiActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
 
     private Spinner spProyek;
     private Spinner spJenis;
@@ -100,7 +102,7 @@ public class AnimasiActivity extends Activity {
         tvContoh.setTextSize(13);
         tvContoh.setTextIsSelectable(true);
         tvContoh.setPadding(0, dp(4), 0, dp(4));
-        tvContoh.setText("Contoh kode muncul di sini setelah animasi dibuat.");
+        tvContoh.setText(TeksUI.t("Contoh kode muncul di sini setelah animasi dibuat."));
         r.addView(tvContoh);
 
         button(r, TeksUI.t("Buat Animasi"), new View.OnClickListener() {
@@ -128,13 +130,13 @@ public class AnimasiActivity extends Activity {
 
     private void muatDaftar() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (adapterProyek != null) adapterProyek.notifyDataSetChanged();
     }
 
     private void buatAnimasi() {
         if (spProyek == null || spProyek.getSelectedItem() == null) {
-            toast("Pilih dulu proyek yang mau diberi animasi.");
+            toast(TeksUI.t("Pilih dulu proyek yang mau diberi animasi."));
             return;
         }
         String nama = String.valueOf(spProyek.getSelectedItem());
@@ -151,7 +153,7 @@ public class AnimasiActivity extends Activity {
         }
         durasi = PembuatAnimasi.jepitDurasi(durasi);
         String target = String.valueOf(spTarget.getSelectedItem());
-        File dirProyek = new File(ROOT + "/" + nama);
+        File dirProyek = new File(rootProyek() + "/" + nama);
         String galat = PembuatAnimasi.buatAnimasi(dirProyek, jenis.id, durasi);
         if (galat != null) {
             toast(galat);
@@ -170,7 +172,7 @@ public class AnimasiActivity extends Activity {
         new AlertDialog.Builder(this)
                 .setTitle(TeksUI.t("Animasi berhasil dibuat"))
                 .setMessage(ok + "\n" + "\n" + TeksUI.t("Contoh kode:") + "\n" + contoh)
-                .setPositiveButton("OK", null)
+                .setPositiveButton(TeksUI.t("OK"), null)
                 .show();
     }
 

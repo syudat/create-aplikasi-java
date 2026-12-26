@@ -93,7 +93,7 @@ public class GameActivity extends Activity {
         label(r, TeksUI.t("Pesan menang:"), false);
         ePesan = new EditText(this);
         GayaStudio.edit(ePesan);
-        ePesan.setHint("Contoh: Hebat, kamu menang!");
+        ePesan.setHint(TeksUI.t("Contoh: Hebat, kamu menang!"));
         ePesan.setSingleLine(true);
         r.addView(ePesan, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));

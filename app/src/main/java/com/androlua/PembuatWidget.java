@@ -52,24 +52,24 @@ public class PembuatWidget {
      */
     public static String buatWidget(File dirProyek, String paket, String teks) {
         if (dirProyek == null || !dirProyek.isDirectory()) {
-            return "Folder proyek tidak ditemukan.";
+            return TeksUI.t("Folder proyek tidak ditemukan.");
         }
         if (paket == null || paket.length() == 0) {
-            return "Nama paket proyek tidak ditemukan.";
+            return TeksUI.t("Nama paket proyek tidak ditemukan.");
         }
-        if (teks == null || teks.trim().length() == 0) teks = "Aplikasi Saya";
+        if (teks == null || teks.trim().length() == 0) teks = TeksUI.t("Aplikasi Saya");
         String jalurPaket = paket.replace('.', '/');
         File dirJava = new File(dirProyek, "app/src/main/java/" + jalurPaket);
         File dirLayout = new File(dirProyek, "app/src/main/res/layout");
         File dirXml = new File(dirProyek, "app/src/main/res/xml");
         if (!dirJava.mkdirs() && !dirJava.isDirectory()) {
-            return "Tidak bisa membuat folder " + dirJava.getPath() + ".";
+            return TeksUI.t("Tidak bisa membuat folder ") + dirJava.getPath() + ".";
         }
         if (!dirLayout.mkdirs() && !dirLayout.isDirectory()) {
-            return "Tidak bisa membuat folder " + dirLayout.getPath() + ".";
+            return TeksUI.t("Tidak bisa membuat folder ") + dirLayout.getPath() + ".";
         }
         if (!dirXml.mkdirs() && !dirXml.isDirectory()) {
-            return "Tidak bisa membuat folder " + dirXml.getPath() + ".";
+            return TeksUI.t("Tidak bisa membuat folder ") + dirXml.getPath() + ".";
         }
         String galat;
         galat = tulis(new File(dirJava, NAMA_KELAS + ".java"), kodeWidget(paket, teks));
@@ -88,13 +88,13 @@ public class PembuatWidget {
      */
     public static String tambahKeManifest(File manifest, String paket) {
         if (manifest == null || !manifest.isFile()) {
-            return "AndroidManifest.xml proyek tidak ditemukan.";
+            return TeksUI.t("AndroidManifest.xml proyek tidak ditemukan.");
         }
         String isi = baca(manifest);
-        if (isi == null) return "Tidak bisa membaca AndroidManifest.xml proyek.";
+        if (isi == null) return TeksUI.t("Tidak bisa membaca AndroidManifest.xml proyek.");
         if (isi.contains("WidgetSaya")) return null;
         int pos = isi.lastIndexOf("</application>");
-        if (pos < 0) return "AndroidManifest.xml proyek tidak berisi </application>.";
+        if (pos < 0) return TeksUI.t("AndroidManifest.xml proyek tidak berisi </application>.");
         String baru = isi.substring(0, pos) + cuplikanManifest(paket)
                 + isi.substring(pos);
         String galat = tulis(manifest, baru);
@@ -187,7 +187,7 @@ public class PembuatWidget {
             }
             return null;
         } catch (Exception e) {
-            return "Tidak bisa menulis " + target.getName() + ": " + e.getMessage();
+            return TeksUI.t("Tidak bisa menulis ") + target.getName() + ": " + e.getMessage();
         }
     }
 

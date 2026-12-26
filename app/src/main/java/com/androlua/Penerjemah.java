@@ -499,9 +499,9 @@ public class Penerjemah {
 
         lap.append("Ringkasan: ").append(jumlahTeks).append(TeksUI.t(" teks, "))
                 .append(kataDiterjemahkan).append(TeksUI.t(" kata diterjemahkan, "))
-                .append(kataBelum).append(" kata belum diterjemahkan.\n");
+                .append(kataBelum).append(TeksUI.t(" kata belum diterjemahkan.\n"));
         if (!belumUnik.isEmpty()) {
-            lap.append("Kata yang belum ada di kamus: ");
+            lap.append(TeksUI.t("Kata yang belum ada di kamus: "));
             boolean pertama = true;
             for (String k : belumUnik) {
                 if (!pertama) lap.append(", ");
@@ -510,8 +510,8 @@ public class Penerjemah {
             }
             lap.append("\n");
         }
-        lap.append("Catatan: teks di kode tidak diubah otomatis — ubah sendiri memakai ")
-                .append("tabel di atas bila perlu.\n");
+        lap.append(TeksUI.t("Catatan: teks di kode tidak diubah otomatis — ubah sendiri memakai "))
+                .append(TeksUI.t("tabel di atas bila perlu.\n"));
         File lapFile = new File(dirProyek, "terjemahan-" + bahasa + ".txt");
         String galat = tulisBerkas(lapFile, lap.toString());
         if (galat == null) berkasDitulis.add(lapFile.getAbsolutePath());
@@ -606,7 +606,7 @@ public class Penerjemah {
                 w.close();
             }
             if (!f.isFile() || f.length() == 0) {
-                return "Berkas hasil kosong: " + f.getAbsolutePath();
+                return TeksUI.t("Berkas hasil kosong: ") + f.getAbsolutePath();
             }
             return null;
         } catch (Exception e) {

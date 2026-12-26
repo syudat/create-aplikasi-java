@@ -76,7 +76,7 @@ public class RefaktorSemantik {
         public List<String> perBerkas = new ArrayList<String>();
         public String target = "";
         public String ringkasan() {
-            return "Ganti nama " + target + ": " + jumlah + " kemunculan di "
+            return TeksUI.t("Ganti nama ") + target + ": " + jumlah + " kemunculan di "
                     + jumlahBerkas + " berkas.";
         }
     }
@@ -1489,7 +1489,7 @@ public class RefaktorSemantik {
 
     /** Ringkasan hasil dalam bahasa Indonesia. */
     public static String ringkasan(int jumlahSimbol, int jumlahPemanggil) {
-        return "Simbol ditemukan: " + jumlahSimbol + ". Pemanggil ditemukan: "
+        return TeksUI.t("Simbol ditemukan: ") + jumlahSimbol + TeksUI.t(". Pemanggil ditemukan: ")
                 + jumlahPemanggil + ".";
     }
 }

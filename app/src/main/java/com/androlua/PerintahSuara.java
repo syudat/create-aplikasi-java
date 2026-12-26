@@ -98,6 +98,19 @@ public class PerintahSuara {
         "Bantuan",
     };
 
+    /**
+     * Daftar perintah untuk ditampilkan/dibacakan dalam bahasa aplikasi.
+     * Kata kunci pengenalan ucapan di parse() tetap kosakata masukan
+     * bahasa Indonesia (yang diucapkan pengguna), bukan teks tampilan.
+     */
+    public static String[] daftarPerintahTampil() {
+        String[] hasil = new String[DAFTAR_PERINTAH.length];
+        for (int i = 0; i < DAFTAR_PERINTAH.length; i++) {
+            hasil[i] = TeksUI.t(DAFTAR_PERINTAH[i]);
+        }
+        return hasil;
+    }
+
     /** Sinonim kata kunci template: {kata kunci, id template}. */
     private static final String[][] SINONIM_TEMPLATE = {
         {"kalkulator web", "kalkulator-web"},

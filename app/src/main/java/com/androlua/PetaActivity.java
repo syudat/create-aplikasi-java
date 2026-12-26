@@ -28,8 +28,10 @@ import java.util.List;
  * dipetakan karena isinya bisa dibuat ulang.
  */
 public class PetaActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
 
     private Spinner spProyek;
     private ArrayAdapter<String> adapterProyek;
@@ -50,7 +52,7 @@ public class PetaActivity extends Activity {
         label(r, TeksUI.t("Lihat struktur proyek: daftar folder dan berkas beserta ")
                 + TeksUI.t("ukurannya, total ukuran, ukuran per jenis berkas, dan ")
                 + TeksUI.t("berkas penting (berkas utama, manifest, layout, strings, ")
-                + "ikon). Folder bin/ dan .git/ tidak ikut dipetakan.", false);
+                + TeksUI.t("ikon). Folder bin/ dan .git/ tidak ikut dipetakan."), false);
 
         label(r, TeksUI.t("Pilih proyek:"), false);
         spProyek = new Spinner(this);
@@ -99,13 +101,13 @@ public class PetaActivity extends Activity {
 
     private void muatDaftar() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (adapterProyek != null) adapterProyek.notifyDataSetChanged();
     }
 
     private File dirTerpilih() {
         if (spProyek == null || spProyek.getSelectedItem() == null) return null;
-        return new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
+        return new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
     }
 
     private void tampilkanPeta() {
@@ -129,7 +131,7 @@ public class PetaActivity extends Activity {
         }
         File hasil = PetaProyek.tulisPeta(dir);
         if (hasil == null) {
-            toast("Gagal menyimpan peta proyek.");
+            toast(TeksUI.t("Gagal menyimpan peta proyek."));
             return;
         }
         String ok = TeksUI.t("Peta disimpan ke peta-proyek.txt di proyek ") + dir.getName() + ".";

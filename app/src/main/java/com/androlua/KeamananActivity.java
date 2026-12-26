@@ -30,8 +30,10 @@ import java.util.List;
  * Keamanan fokus pada izin, data yang keluar, dan rahasia.
  */
 public class KeamananActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
 
     private Spinner spinnerProyek;
     private TextView hasilView;
@@ -73,7 +75,7 @@ public class KeamananActivity extends Activity {
 
         label(r, TeksUI.t("Hasil:"), false);
         hasilView = new TextView(this);
-        hasilView.setText("Belum ada hasil. Pilih proyek, lalu tekan Periksa Keamanan.");
+        hasilView.setText(TeksUI.t("Belum ada hasil. Pilih proyek, lalu tekan Periksa Keamanan."));
         hasilView.setTextSize(14);
         hasilView.setTextIsSelectable(true);
         hasilView.setPadding(dp(4), dp(4), dp(4), dp(4));
@@ -91,7 +93,7 @@ public class KeamananActivity extends Activity {
 
     private void muatDaftarProyek() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (daftarProyek.isEmpty()) daftarProyek.add(TeksUI.t("(belum ada proyek)"));
     }
 
@@ -103,7 +105,7 @@ public class KeamananActivity extends Activity {
                     Toast.LENGTH_SHORT).show();
             return;
         }
-        File dir = new File(ROOT + "/" + nama);
+        File dir = new File(rootProyek() + "/" + nama);
         List<KeamananOtomatis.Temuan> temuan = KeamananOtomatis.periksa(dir);
         String lap = KeamananOtomatis.laporan(dir, temuan);
         hasilView.setText(lap);

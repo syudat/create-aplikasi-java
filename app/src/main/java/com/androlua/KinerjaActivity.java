@@ -34,8 +34,10 @@ import java.util.List;
  * Logika hitungnya ada di Kinerja (murni Java, sudah diuji di komputer).
  */
 public class KinerjaActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
     private static final long JEDA_MS = 2000;
 
     private Spinner spProyek;
@@ -96,7 +98,7 @@ public class KinerjaActivity extends Activity {
 
         label(r, TeksUI.t("Nama paket yang dipantau:"), false);
         ePaket = new EditText(this);
-        ePaket.setHint("contoh: com.contoh.aplikasi");
+        ePaket.setHint(TeksUI.t("contoh: com.contoh.aplikasi"));
         ePaket.setSingleLine(true);
         ePaket.setText(getPackageName());
         r.addView(ePaket, new LinearLayout.LayoutParams(
@@ -147,7 +149,7 @@ public class KinerjaActivity extends Activity {
 
     private void muatDaftar() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (adapterProyek != null) adapterProyek.notifyDataSetChanged();
     }
 
@@ -156,10 +158,10 @@ public class KinerjaActivity extends Activity {
             toast("Pilih dulu proyeknya.");
             return;
         }
-        File dir = new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
+        File dir = new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
         String paket = InfoProyek.namaPaket(dir);
         if (paket == null || paket.length() == 0) {
-            toast("Nama paket proyek tidak terbaca.");
+            toast(TeksUI.t("Nama paket proyek tidak terbaca."));
             announce(TeksUI.t("Nama paket proyek tidak terbaca."));
             return;
         }

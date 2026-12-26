@@ -32,8 +32,10 @@ import java.util.Locale;
  * AuditAkses (murni Java, sudah diuji di komputer).
  */
 public class AuditAksesActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
 
     private Spinner spProyek;
     private ArrayAdapter<String> adapterProyek;
@@ -137,7 +139,7 @@ public class AuditAksesActivity extends Activity {
 
     private void muatDaftar() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (adapterProyek != null) adapterProyek.notifyDataSetChanged();
     }
 
@@ -169,7 +171,7 @@ public class AuditAksesActivity extends Activity {
             toast(TeksUI.t("Pilih dulu proyeknya."));
             return;
         }
-        File dir = new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
+        File dir = new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
         daftarLayout.clear();
         daftarLayout.addAll(daftarLayout(dir));
         if (adapterLayout != null) adapterLayout.notifyDataSetChanged();
@@ -190,7 +192,7 @@ public class AuditAksesActivity extends Activity {
             toast(TeksUI.t("Pilih dulu berkas layoutnya."));
             return;
         }
-        File dir = new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
+        File dir = new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
         berkasLayoutAktif = new File(folderLayout(dir),
                 String.valueOf(spLayout.getSelectedItem()));
         xmlAktif = SumberDaya.teks(berkasLayoutAktif);

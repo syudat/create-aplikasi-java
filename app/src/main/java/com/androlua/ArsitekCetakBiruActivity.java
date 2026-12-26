@@ -40,8 +40,10 @@ import java.util.Locale;
  * batas itu di layar — tidak diam-diam.
  */
 public class ArsitekCetakBiruActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
 
     private Spinner spProyek;
     private ArrayAdapter<String> adapterProyek;
@@ -142,7 +144,7 @@ public class ArsitekCetakBiruActivity extends Activity {
 
     private void muatDaftar() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (adapterProyek != null) adapterProyek.notifyDataSetChanged();
     }
 
@@ -157,8 +159,8 @@ public class ArsitekCetakBiruActivity extends Activity {
                     + TeksUI.t("Buat Cetak Biru") + ".");
             return;
         }
-        dirAktif = new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
-        tvHasil.setText(TeksUI.t("Meminta cetak biru ke AI") + "...");
+        dirAktif = new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
+        tvHasil.setText(TeksUI.t("Meminta cetak biru ke AI") + TeksUI.t("..."));
         bJalankan.setEnabled(false);
         new Thread(new Runnable() {
             @Override
@@ -275,7 +277,7 @@ public class ArsitekCetakBiruActivity extends Activity {
             toast(TeksUI.t("Pilih dulu proyeknya."));
             return;
         }
-        dirAktif = new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
+        dirAktif = new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
         String isi = bacaTeks(new File(dirAktif, "cetak-biru.txt"));
         if (isi == null || isi.trim().length() == 0) {
             toast(TeksUI.t("Cetak biru tersimpan tidak ditemukan di proyek ini."));

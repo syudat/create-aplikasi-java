@@ -66,7 +66,7 @@ public class VoiceActivity extends Activity {
         label(r, TeksUI.t("Atau tulis perintah di sini:"), false);
         ePerintah = new EditText(this);
         GayaStudio.edit(ePerintah);
-        ePerintah.setHint("Contoh: buat proyek kalkulator");
+        ePerintah.setHint(TeksUI.t("Contoh: buat proyek kalkulator"));
         ePerintah.setSingleLine(true);
         r.addView(ePerintah, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -80,15 +80,15 @@ public class VoiceActivity extends Activity {
 
         label(r, TeksUI.t("Hasil:"), false);
         tvHasil = new TextView(this);
-        tvHasil.setText("Belum ada perintah.");
+        tvHasil.setText(TeksUI.t("Belum ada perintah."));
         tvHasil.setTextSize(14);
         r.addView(tvHasil);
 
         label(r, TeksUI.t("Perintah yang bisa diucapkan:"), false);
         StringBuilder daftar = new StringBuilder();
-        for (int i = 0; i < PerintahSuara.DAFTAR_PERINTAH.length; i++) {
+        for (int i = 0; i < PerintahSuara.daftarPerintahTampil().length; i++) {
             if (i > 0) daftar.append("\n");
-            daftar.append("\u2022 ").append(PerintahSuara.DAFTAR_PERINTAH[i]);
+            daftar.append("\u2022 ").append(PerintahSuara.daftarPerintahTampil()[i]);
         }
         label(r, daftar.toString(), true);
 
@@ -180,8 +180,8 @@ public class VoiceActivity extends Activity {
         String aksi = p.aksi;
         if ("BANTUAN".equals(aksi)) {
             StringBuilder sb = new StringBuilder(TeksUI.t("Perintah yang bisa diucapkan:") + "\n");
-            for (int i = 0; i < PerintahSuara.DAFTAR_PERINTAH.length; i++) {
-                sb.append("\n\u2022 ").append(PerintahSuara.DAFTAR_PERINTAH[i]);
+            for (int i = 0; i < PerintahSuara.daftarPerintahTampil().length; i++) {
+                sb.append("\n\u2022 ").append(PerintahSuara.daftarPerintahTampil()[i]);
             }
             tampilkan(sb.toString());
         } else if ("BUAT_FORM".equals(aksi)) {
@@ -274,7 +274,7 @@ public class VoiceActivity extends Activity {
     private void daftarProyek() {
         String hasil = "";
         try {
-            hasil = InfoProyek.daftar(new File(BuatProyekHelper.root()));
+            hasil = InfoProyek.daftar(new File(BuatProyekHelper.root(this)));
         } catch (Throwable t) {
             tampilkan(TeksUI.t("Gagal memuat daftar proyek: ") + t.getMessage());
             return;
@@ -337,7 +337,7 @@ public class VoiceActivity extends Activity {
      * Proyek Lua lama disembunyikan dari daftar. */
     private File cariFolderProyek(String nama) {
         if (nama == null || nama.isEmpty()) return null;
-        File root = new File(BuatProyekHelper.root());
+        File root = new File(BuatProyekHelper.root(this));
         File[] anak = root.listFiles();
         if (anak == null) return null;
         for (int i = 0; i < anak.length; i++) {

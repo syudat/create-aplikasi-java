@@ -83,9 +83,9 @@ public class AdbKunci {
      * tetap mengenali aplikasi ini setelah pairing.
      */
     public static AdbKunci muatAtauBuat(File folder) throws Exception {
-        if (folder == null) throw new IllegalArgumentException("Folder null.");
+        if (folder == null) throw new IllegalArgumentException(TeksUI.t("Folder null."));
         if (!folder.exists() && !folder.mkdirs()) {
-            throw new IOException("Tidak bisa membuat folder kunci.");
+            throw new IOException(TeksUI.t("Tidak bisa membuat folder kunci."));
         }
         File f = new File(folder, BERKAS_KUNCI);
         if (f.exists()) {
@@ -321,12 +321,12 @@ public class AdbKunci {
                 byte[] b = (byte[]) hasil;
                 if (b.length == 64) return b;
             }
-            throw new IOException("Bahan kunci TLS kosong.");
+            throw new IOException(TeksUI.t("Bahan kunci TLS kosong."));
         } catch (IOException e) {
             throw e;
         } catch (Exception e) {
-            throw new IOException("Perangkat ini tidak mengizinkan ekspor bahan kunci TLS "
-                    + "untuk pairing (" + e.getClass().getSimpleName() + ").", e);
+            throw new IOException(TeksUI.t("Perangkat ini tidak mengizinkan ekspor bahan kunci TLS ")
+                    + TeksUI.t("untuk pairing (") + e.getClass().getSimpleName() + ").", e);
         }
     }
 

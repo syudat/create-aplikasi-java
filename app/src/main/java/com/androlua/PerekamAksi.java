@@ -176,13 +176,13 @@ public class PerekamAksi {
         }
         if ("buat".equals(a.jenis)) {
             return TeksUI.t("Dapat diputar: membuat proyek ") + a.target
-                    + " (jenis " + (a.detail.isEmpty() ? "java" : a.detail) + ").";
+                    + TeksUI.t(" (jenis ") + (a.detail.isEmpty() ? "java" : a.detail) + ").";
         }
         if ("simpan".equals(a.jenis)) {
             return TeksUI.t("Manual: membuka editor proyek ") + a.target
                     + TeksUI.t(" (berkas ") + a.detail + TeksUI.t(" tidak bisa ditulis ulang otomatis).");
         }
-        return "Manual: aksi \"" + a.jenis + TeksUI.t("\" tidak bisa diputar ulang otomatis.");
+        return TeksUI.t("Manual: aksi \"") + a.jenis + TeksUI.t("\" tidak bisa diputar ulang otomatis.");
     }
 
     /** Amankan isi (buang '|' dan baris baru) supaya satu aksi tetap satu baris. */

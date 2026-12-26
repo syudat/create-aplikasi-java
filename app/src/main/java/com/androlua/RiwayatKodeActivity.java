@@ -36,8 +36,10 @@ import java.util.List;
  * sudah diuji di komputer).
  */
 public class RiwayatKodeActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
 
     private Spinner spProyek;
     private ArrayAdapter<String> adapterProyek;
@@ -175,7 +177,7 @@ public class RiwayatKodeActivity extends Activity {
 
     private void muatDaftar() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (adapterProyek != null) adapterProyek.notifyDataSetChanged();
     }
 
@@ -184,14 +186,14 @@ public class RiwayatKodeActivity extends Activity {
             toast(TeksUI.t("Pilih dulu proyeknya."));
             return null;
         }
-        return new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
+        return new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
     }
 
     /** Muat ulang daftar titik waktu proyek terpilih ke layar + spinner A/B. */
     private void muatTitik() {
         File dir = null;
         if (spProyek != null && spProyek.getSelectedItem() != null) {
-            dir = new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
+            dir = new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
         }
         titikAktif.clear();
         barisA.clear();

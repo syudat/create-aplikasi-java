@@ -36,8 +36,10 @@ import java.util.Locale;
  * tanda tangan JAR v1 (seperti jarsigner) memakai ApkSigner.
  */
 public class PabrikAABActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
 
     private Spinner spProyek;
     private ArrayAdapter<String> adapterProyek;
@@ -126,7 +128,7 @@ public class PabrikAABActivity extends Activity {
 
     private void muatDaftar() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (adapterProyek != null) adapterProyek.notifyDataSetChanged();
     }
 
@@ -135,8 +137,8 @@ public class PabrikAABActivity extends Activity {
             toast(TeksUI.t("Pilih dulu proyeknya."));
             return;
         }
-        final File dir = new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
-        tvHasil.setText(TeksUI.t("Bangun Bundel AAB") + "...");
+        final File dir = new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
+        tvHasil.setText(TeksUI.t("Bangun Bundel AAB") + TeksUI.t("..."));
         bJalankan.setEnabled(false);
         new Thread(new Runnable() {
             @Override
@@ -214,7 +216,7 @@ public class PabrikAABActivity extends Activity {
         List<PabrikAAB.Temuan> temuan = PabrikAAB.auditPlay(manifest, target, ada64, ada32);
         StringBuilder b = new StringBuilder();
         b.append(TeksUI.t("Bundel dibuat:")).append(" ").append(aab.getPath())
-                .append(" (").append(aab.length()).append(" ").append(TeksUI.t("bita")).append(").");
+                .append(" (").append(aab.length()).append(" ").append("bita").append(").");
         b.append("\n").append(TeksUI.t("Pemeriksaan bundel:")).append(" ");
         if (validasi.isEmpty()) {
             b.append(TeksUI.t("Tidak ada temuan."));
@@ -234,8 +236,8 @@ public class PabrikAABActivity extends Activity {
             toast(TeksUI.t("Pilih dulu proyeknya."));
             return;
         }
-        final File dir = new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
-        tvHasil.setText(TeksUI.t("Bangun AAB dari APK Jadi") + "...");
+        final File dir = new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
+        tvHasil.setText(TeksUI.t("Bangun AAB dari APK Jadi") + TeksUI.t("..."));
         bJalankan.setEnabled(false);
         new Thread(new Runnable() {
             @Override
@@ -262,7 +264,7 @@ public class PabrikAABActivity extends Activity {
             toast(TeksUI.t("Pilih dulu proyeknya."));
             return;
         }
-        tvHasil.setText(TeksUI.t("Menandatangani bundel") + "...");
+        tvHasil.setText(TeksUI.t("Menandatangani bundel") + TeksUI.t("..."));
         bJalankan.setEnabled(false);
         new Thread(new Runnable() {
             @Override
@@ -292,7 +294,7 @@ public class PabrikAABActivity extends Activity {
         PabrikAAB.HasilVerifikasi verifikasi = PabrikAAB.verifikasiTandaTanganBundel(hasil);
         StringBuilder b = new StringBuilder();
         b.append(TeksUI.t("Bundel ditandatangani:")).append(" ").append(hasil.getPath())
-                .append(" (").append(hasil.length()).append(" ").append(TeksUI.t("bita")).append(").");
+                .append(" (").append(hasil.length()).append(" ").append("bita").append(").");
         b.append("\n").append(verifikasi.toString());
         b.append("\n").append(TeksUI.t("Kunci yang dipakai sama dengan kunci APK proyek ini, jadi tanda tangan bundel cocok dengan tanda tangan APK."));
         return b.toString();

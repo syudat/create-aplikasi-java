@@ -45,8 +45,10 @@ import java.util.regex.Pattern;
  * jalankan hanya pada proyek yang dipercaya.
  */
 public class PabrikUjiActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
 
     private Spinner spProyek;
     private ArrayAdapter<String> adapterProyek;
@@ -142,7 +144,7 @@ public class PabrikUjiActivity extends Activity {
 
     private void muatDaftar() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (adapterProyek != null) adapterProyek.notifyDataSetChanged();
         muatBerkas();
     }
@@ -151,7 +153,7 @@ public class PabrikUjiActivity extends Activity {
         daftarBerkas.clear();
         dirAktif = null;
         if (spProyek != null && spProyek.getSelectedItem() != null) {
-            dirAktif = new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
+            dirAktif = new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
             cariKode(dirAktif, dirAktif);
         }
         if (adapterBerkas != null) adapterBerkas.notifyDataSetChanged();
@@ -405,7 +407,7 @@ public class PabrikUjiActivity extends Activity {
             }
             if (aktual.size() > tampil) {
                 b.append("\n- ... ").append(aktual.size() - tampil).append(" ")
-                        .append(TeksUI.t("lagi"));
+                        .append("lagi");
             }
         }
         // Cakupan baris.
@@ -426,7 +428,7 @@ public class PabrikUjiActivity extends Activity {
                 }
                 if (cakupan.takTerkena.size() > tampil) {
                     b.append(", ... ").append(cakupan.takTerkena.size() - tampil)
-                            .append(" ").append(TeksUI.t("lagi"));
+                            .append(" ").append("lagi");
                 }
             }
         } else {

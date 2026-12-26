@@ -102,7 +102,7 @@ public class AdbSambungUlang {
             case MENUNGGU_WIFI: return "menunggu WiFi";
             case MENCARI: return "mencari";
             case TERSAMBUNG: return "tersambung";
-            case TUNGGU_COBA_LAGI: return "tunggu coba lagi";
+            case TUNGGU_COBA_LAGI: return TeksUI.t("tunggu coba lagi");
             default: return "?";
         }
     }

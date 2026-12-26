@@ -10,6 +10,8 @@ import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.CompoundButton;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Spinner;
@@ -30,16 +32,24 @@ import java.util.List;
  *     Pengaturan GitHub (GithubSettings). Operasi GitHub berjalan di
  *     thread latar supaya layar tidak membeku.
  *
- * JUJUR: ini cadangan + pulihkan manual, BUKAN sinkronisasi otomatis
- * dua arah (butuh server yang membandingkan perubahan). Penjelasan ini
- * juga tertulis di layar.
+ * (c) Sinkronisasi otomatis dua arah (SinkronOtomatis): proyek yang
+ *     berubah diunggah ke repo cadangan pengguna sendiri dan versi
+ *     lebih baru di repo ditarik, berdasarkan hash isi + manifest di
+ *     repo; konflik tidak ditimpa diam-diam. Saklar dan keadaan
+ *     terakhir ada di layar ini; pemicu jalan saat aplikasi dibuka,
+ *     sesudah proyek berubah, dan berkala lewat alarm.
  */
 public class CloudActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
     private static final String DIR_CLOUD = Environment.getExternalStorageDirectory().getPath()
             + "/Download/" + SinkronCloud.DIR_CLOUD;
 
+    private CheckBox cbOtomatis;
+    private TextView tvStatusOtomatis;
+    private boolean mengabaikanCentang;
     private Spinner spProyek;
     private ArrayAdapter<String> adapterProyek;
     private final List<String> daftarProyek = new ArrayList<String>();
@@ -59,7 +69,7 @@ public class CloudActivity extends Activity {
         label(r, TeksUI.t("Cadangkan proyekmu ke cloud supaya aman bila HP hilang atau rusak. ")
                 + TeksUI.t("Ada dua jalan: Cloud Lokal (cadangan tersimpan di folder Download/cloud di HP ini) ")
                 + TeksUI.t("dan GitHub (cadangan diunggah ke repo privatmu di GitHub). ")
-                + TeksUI.t("Ini cadangan manual — tekan tombol untuk mencadangkan; belum ada sinkronisasi otomatis dua arah."),
+                + TeksUI.t("Tombol di bawah untuk cadangan manual; sinkronisasi otomatis dua arah bisa diaktifkan di bagian bawah layar ini."),
                 false);
 
         label(r, TeksUI.t("Pilih proyek:"), false);
@@ -97,6 +107,37 @@ public class CloudActivity extends Activity {
                 unduhGithub();
             }
         });
+        heading(r, TeksUI.t("Sinkronisasi Otomatis"), 17);
+        label(r, TeksUI.t("Bila aktif, proyek yang berubah dicadangkan otomatis ke repo GitHub-mu ")
+                + TeksUI.t("saat aplikasi dibuka dan secara berkala, dan versi lebih baru di repo ditarik ke HP ini. ")
+                + TeksUI.t("Bila proyek berubah di dua tempat, tidak ada yang ditimpa diam-diam; kamu diberi tahu. ")
+                + TeksUI.t("Butuh token GitHub dan repo cadangan privat bernama pembuat-aplikasi-build di akun GitHub-mu; repo itu dibuat otomatis saat pertama kali bangun online, atau buat sendiri repo privat dengan nama itu."),
+                true);
+        label(r, TeksUI.t("Menghapus proyek di HP ini tidak menghapus cadangannya di repo; ")
+                + TeksUI.t("proyek yang terhapus bisa ditarik kembali saat sinkron. ")
+                + TeksUI.t("Bila ada konflik, sinkron berhenti untuk proyek itu dan kamu memilih sendiri ")
+                + TeksUI.t("versi mana yang dipertahankan; tidak ada penggabungan otomatis."),
+                true);
+        cbOtomatis = new CheckBox(this);
+        cbOtomatis.setText(TeksUI.t("Aktifkan sinkronisasi otomatis ke GitHub"));
+        cbOtomatis.setTextSize(15);
+        cbOtomatis.setPadding(0, dp(10), 0, dp(2));
+        cbOtomatis.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                if (mengabaikanCentang) return;
+                ubahCentangOtomatis(isChecked);
+            }
+        });
+        r.addView(cbOtomatis, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        tvStatusOtomatis = label(r, "", false);
+        button(r, TeksUI.t("Sinkronkan sekarang"), new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                sinkronSekarangKlik();
+            }
+        });
         button(r, TeksUI.t("Kembali ke menu sebelumnya"), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -105,6 +146,20 @@ public class CloudActivity extends Activity {
         });
 
         muatDaftar();
+        perbaruiStatusOtomatis();
+        // Membuka layar ini juga pemicu sinkron (dibatasi jeda minimum).
+        if (SinkronOtomatisAndroid.aktif(this)) {
+            SinkronOtomatisAndroid.jadwalkanBerkala(this);
+            SinkronOtomatisAndroid.jalankanDiLatar(this,
+                    SinkronOtomatisAndroid.JEDA_BUKA_MS,
+                    new SinkronOtomatisAndroid.Pendengar() {
+                        @Override
+                        public void selesai(SinkronOtomatis.Hasil hasil) {
+                            perbaruiStatusOtomatis();
+                            muatDaftar();
+                        }
+                    });
+        }
         announce(TeksUI.t("Sinkronisasi Cloud. Pilih proyek, lalu cadangkan ke Cloud Lokal atau GitHub."));
     }
 
@@ -112,15 +167,134 @@ public class CloudActivity extends Activity {
     protected void onResume() {
         super.onResume();
         muatDaftar();
+        perbaruiStatusOtomatis();
+    }
+
+    // ------------------------------------------------ sinkron otomatis
+
+    private void perbaruiStatusOtomatis() {
+        if (cbOtomatis != null) {
+            mengabaikanCentang = true;
+            cbOtomatis.setChecked(SinkronOtomatisAndroid.aktif(this));
+            mengabaikanCentang = false;
+        }
+        if (tvStatusOtomatis != null) {
+            tvStatusOtomatis.setText(SinkronOtomatisAndroid.statusTeks(this));
+        }
+    }
+
+    private void ubahCentangOtomatis(boolean mauAktif) {
+        if (!mauAktif) {
+            SinkronOtomatisAndroid.aturAktif(this, false);
+            perbaruiStatusOtomatis();
+            String pesan = TeksUI.t("Sinkronisasi otomatis dimatikan.");
+            toast(pesan);
+            announce(pesan);
+            return;
+        }
+        // Tidak bisa aktif sebelum token + repo cadangan terbukti ada.
+        final String token = GithubSettings.bacaToken(this);
+        if (token.isEmpty()) {
+            tolakAktifkan(TeksUI.t("Token GitHub belum diisi. Isi dulu token di Pengaturan GitHub, baru aktifkan sinkron otomatis."), true);
+            return;
+        }
+        cbOtomatis.setEnabled(false);
+        String memeriksa = TeksUI.t("Memeriksa token dan repo cadangan GitHub...");
+        tvStatusOtomatis.setText(memeriksa);
+        announce(memeriksa);
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final String galat = SinkronOtomatis.verifikasiSiap(token,
+                        SinkronCloud.API_GITHUB,
+                        new SinkronCloud.PengirimHttpBawaan());
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        cbOtomatis.setEnabled(true);
+                        if (galat != null) {
+                            tolakAktifkan(galat, false);
+                            return;
+                        }
+                        SinkronOtomatisAndroid.aturAktif(CloudActivity.this, true);
+                        perbaruiStatusOtomatis();
+                        String pesan = TeksUI.t("Sinkronisasi otomatis aktif. Sinkron pertama jalan sekarang.");
+                        toast(pesan);
+                        announce(pesan);
+                        sinkronSekarangKlik();
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private void tolakAktifkan(String alasan, boolean tawarkanToken) {
+        mengabaikanCentang = true;
+        cbOtomatis.setChecked(false);
+        mengabaikanCentang = false;
+        SinkronOtomatisAndroid.aturAktif(this, false);
+        tvStatusOtomatis.setText(alasan);
+        announce(alasan);
+        AlertDialog.Builder b = new AlertDialog.Builder(this)
+                .setTitle(TeksUI.t("Sinkronisasi otomatis belum bisa diaktifkan"))
+                .setMessage(alasan);
+        if (tawarkanToken) {
+            b.setPositiveButton(TeksUI.t("Isi token GitHub"),
+                    new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            GithubSettings.tampilkan(CloudActivity.this, new Runnable() {
+                                @Override
+                                public void run() {
+                                    if (!GithubSettings.bacaToken(CloudActivity.this).isEmpty()) {
+                                        mengabaikanCentang = true;
+                                        cbOtomatis.setChecked(true);
+                                        mengabaikanCentang = false;
+                                        ubahCentangOtomatis(true);
+                                    }
+                                }
+                            });
+                        }
+                    });
+            b.setNegativeButton(TeksUI.t("Batal"), null);
+        } else {
+            b.setPositiveButton(TeksUI.t("Mengerti"), null);
+        }
+        b.show();
+    }
+
+    private void sinkronSekarangKlik() {
+        if (GithubSettings.bacaToken(this).isEmpty()) {
+            tolakAktifkan(TeksUI.t("Token GitHub belum diisi. Isi dulu token di Pengaturan GitHub, baru aktifkan sinkron otomatis."), true);
+            return;
+        }
+        String pesan = TeksUI.t("Sinkron otomatis jalan sekarang...");
+        tvStatusOtomatis.setText(pesan);
+        announce(pesan);
+        boolean jalan = SinkronOtomatisAndroid.sinkronSekarang(this,
+                new SinkronOtomatisAndroid.Pendengar() {
+                    @Override
+                    public void selesai(SinkronOtomatis.Hasil hasil) {
+                        perbaruiStatusOtomatis();
+                        muatDaftar();
+                        toast(hasil.ringkasan);
+                        announce(hasil.ringkasan);
+                    }
+                });
+        if (!jalan) {
+            String sibuk = TeksUI.t("Sinkron otomatis sedang jalan, tunggu sampai selesai.");
+            tvStatusOtomatis.setText(sibuk);
+            announce(sibuk);
+        }
     }
 
     private void muatDaftar() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (adapterProyek != null) adapterProyek.notifyDataSetChanged();
         if (tvStatus != null) {
             tvStatus.setText(daftarProyek.isEmpty()
-                    ? TeksUI.t("Belum ada proyek di Download/project.")
+                    ? TeksUI.t("Belum ada proyek di folder proyek aktif.")
                     : daftarProyek.size() + TeksUI.t(" proyek tersedia. Cadangan cloud lokal: ")
                     + SinkronCloud.daftarCadanganCloud(new File(DIR_CLOUD)).size() + TeksUI.t(" berkas."));
         }
@@ -136,25 +310,25 @@ public class CloudActivity extends Activity {
     private void cadangkanLokal() {
         String nama = proyekTerpilih();
         if (nama == null) {
-            toast("Pilih dulu proyek yang mau dicadangkan.");
+            toast(TeksUI.t("Pilih dulu proyek yang mau dicadangkan."));
             return;
         }
-        File hasil = SinkronCloud.buatCadanganCloud(new File(ROOT + "/" + nama),
+        File hasil = SinkronCloud.buatCadanganCloud(new File(rootProyek() + "/" + nama),
                 new File(DIR_CLOUD));
         if (hasil != null) {
-            String ok = "Cadangan tersimpan: " + hasil.getName();
+            String ok = TeksUI.t("Cadangan tersimpan: ") + hasil.getName();
             toast(ok);
             announce(ok);
             muatDaftar();
         } else {
-            toast("Gagal membuat cadangan. Periksa izin penyimpanan.");
+            toast(TeksUI.t("Gagal membuat cadangan. Periksa izin penyimpanan."));
         }
     }
 
     private void pulihkanLokal() {
         final List<File> cadangan = SinkronCloud.daftarCadanganCloud(new File(DIR_CLOUD));
         if (cadangan.isEmpty()) {
-            toast("Belum ada cadangan di Download/cloud.");
+            toast(TeksUI.t("Belum ada cadangan di Download/cloud."));
             return;
         }
         final String[] nama = new String[cadangan.size()];
@@ -165,7 +339,7 @@ public class CloudActivity extends Activity {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         File zip = cadangan.get(which);
-                        String galat = SinkronCloud.pulihkan(zip, new File(ROOT));
+                        String galat = SinkronCloud.pulihkan(zip, new File(rootProyek()));
                         if (galat == null) {
                             String ok = TeksUI.t("Proyek dipulihkan dari ") + zip.getName();
                             toast(ok);
@@ -185,7 +359,7 @@ public class CloudActivity extends Activity {
     private void unggahGithub() {
         final String nama = proyekTerpilih();
         if (nama == null) {
-            toast("Pilih dulu proyek yang mau diunggah.");
+            toast(TeksUI.t("Pilih dulu proyek yang mau diunggah."));
             return;
         }
         final String token = GithubSettings.bacaToken(this);
@@ -226,7 +400,7 @@ public class CloudActivity extends Activity {
         if (pemilik.isEmpty()) {
             return TeksUI.t("Gagal membaca akun GitHub. Periksa token di Pengaturan GitHub.");
         }
-        String jalurZip = EksporProyek.ekspor(ROOT + "/" + nama);
+        String jalurZip = EksporProyek.ekspor(rootProyek() + "/" + nama);
         if (jalurZip == null || jalurZip.isEmpty()) {
             return TeksUI.t("Gagal membuat ZIP proyek. Periksa izin penyimpanan.");
         }
@@ -259,7 +433,7 @@ public class CloudActivity extends Activity {
                 SinkronCloud.PengirimHttp http = new SinkronCloud.PengirimHttpBawaan();
                 final String pemilik = SinkronCloud.namaPengguna(token, SinkronCloud.API_GITHUB, http);
                 if (pemilik.isEmpty()) {
-                    tampilkanGalat("Gagal membaca akun GitHub. Periksa token di Pengaturan GitHub.");
+                    tampilkanGalat(TeksUI.t("Gagal membaca akun GitHub. Periksa token di Pengaturan GitHub."));
                     return;
                 }
                 final List<String> daftar = SinkronCloud.daftarGithub(token,
@@ -278,7 +452,7 @@ public class CloudActivity extends Activity {
     private void pilihUnduhanGithub(final String token, final String pemilik,
                                     final List<String> daftar) {
         if (daftar.isEmpty()) {
-            toast("Belum ada cadangan di repo GitHub " + SinkronCloud.REPO_CADANGAN + ".");
+            toast(TeksUI.t("Belum ada cadangan di repo GitHub ") + SinkronCloud.REPO_CADANGAN + ".");
             return;
         }
         final String[] nama = daftar.toArray(new String[daftar.size()]);
@@ -308,10 +482,10 @@ public class CloudActivity extends Activity {
                     @Override
                     public void run() {
                         if (hasil == null) {
-                            toast("Gagal mengunduh " + namaBerkas + TeksUI.t(" dari GitHub."));
+                            toast(TeksUI.t("Gagal mengunduh ") + namaBerkas + TeksUI.t(" dari GitHub."));
                             return;
                         }
-                        String galat = SinkronCloud.pulihkan(hasil, new File(ROOT));
+                        String galat = SinkronCloud.pulihkan(hasil, new File(rootProyek()));
                         if (galat == null) {
                             String ok = TeksUI.t("Proyek dipulihkan dari GitHub: ") + namaBerkas;
                             toast(ok);

@@ -28,8 +28,10 @@ import java.util.List;
  * contoh, supaya pengguna bisa merasakan alurnya sebelum membangun.
  */
 public class MediaSosialActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
 
     private Spinner spinnerProyek;
     private TextView hasilView;
@@ -97,7 +99,7 @@ public class MediaSosialActivity extends Activity {
 
         label(r, TeksUI.t("Hasil:"), false);
         hasilView = new TextView(this);
-        hasilView.setText("Belum ada hasil. Pilih proyek, lalu pilih platform berbagi.");
+        hasilView.setText(TeksUI.t("Belum ada hasil. Pilih proyek, lalu pilih platform berbagi."));
         hasilView.setTextSize(14);
         hasilView.setTextIsSelectable(true);
         hasilView.setPadding(dp(4), dp(4), dp(4), dp(4));
@@ -116,7 +118,7 @@ public class MediaSosialActivity extends Activity {
 
     private void muatDaftarProyek() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (daftarProyek.isEmpty()) daftarProyek.add(TeksUI.t("(belum ada proyek)"));
     }
 
@@ -124,7 +126,7 @@ public class MediaSosialActivity extends Activity {
         if (spinnerProyek.getSelectedItem() == null) return null;
         String nama = String.valueOf(spinnerProyek.getSelectedItem());
         if ((TeksUI.t("(belum ada proyek)").equals(nama) || TeksUI.t("(belum ada proyek)").equals(nama))) return null;
-        return new File(ROOT + "/" + nama);
+        return new File(rootProyek() + "/" + nama);
     }
 
     private void tambah(String platform) {
@@ -143,7 +145,7 @@ public class MediaSosialActivity extends Activity {
                     + dir.getName() + TeksUI.t(". Bangun proyek, lalu panggil fungsi bagikan")
                     + platform + TeksUI.t(" dari tombol di aplikasimu.");
             hasilView.setText(lap);
-            Toast.makeText(this, TeksUI.t("Berbagi ") + platform + " ditambahkan.",
+            Toast.makeText(this, TeksUI.t("Berbagi ") + platform + TeksUI.t(" ditambahkan."),
                     Toast.LENGTH_SHORT).show();
             announce(lap);
         } else if (hasil.startsWith("Kode berbagi")) {
@@ -177,7 +179,7 @@ public class MediaSosialActivity extends Activity {
                 sb.append("- ").append(p).append(": ").append(hasil).append("\n");
             }
         }
-        hasilView.setText("Hasil tambah berbagi di proyek " + dir.getName() + ":\n" + sb);
+        hasilView.setText(TeksUI.t("Hasil tambah berbagi di proyek ") + dir.getName() + ":\n" + sb);
         Toast.makeText(this, berhasil + TeksUI.t(" dari 3 platform ditambahkan."),
                 Toast.LENGTH_SHORT).show();
         announce(berhasil + TeksUI.t(" dari 3 platform berbagi ditambahkan ke proyek ")

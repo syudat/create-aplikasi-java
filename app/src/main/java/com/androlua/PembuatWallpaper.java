@@ -32,7 +32,7 @@ public class PembuatWallpaper {
      */
     public static Bitmap buatWallpaper(String teks, int warnaLatar,
                                        int warnaTulisan, int lebar, int tinggi) {
-        if (teks == null || teks.trim().length() == 0) teks = "Aplikasi Saya";
+        if (teks == null || teks.trim().length() == 0) teks = TeksUI.t("Aplikasi Saya");
         if (lebar < 100) lebar = 1080;
         if (tinggi < 100) tinggi = 1920;
         Bitmap bmp = Bitmap.createBitmap(lebar, tinggi, Bitmap.Config.ARGB_8888);

@@ -140,13 +140,13 @@ public class AnalisisApk {
         }
         b.append('\n').append(TeksUI.t("Izin yang dipakai (")).append(h.izin.size()).append("):\n");
         if (h.izin.isEmpty()) {
-            b.append("- (tidak ada izin terbaca)\n");
+            b.append(TeksUI.t("- (tidak ada izin terbaca)\n"));
         } else {
             for (String z : h.izin) b.append("- ").append(z).append('\n');
         }
         b.append('\n').append(TeksUI.t("Aktivitas (")).append(h.aktivitas.size()).append("):\n");
         if (h.aktivitas.isEmpty()) {
-            b.append("- (tidak ada aktivitas terbaca)\n");
+            b.append(TeksUI.t("- (tidak ada aktivitas terbaca)\n"));
         } else {
             for (String a : h.aktivitas) b.append("- ").append(a).append('\n');
         }

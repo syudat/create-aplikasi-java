@@ -54,7 +54,7 @@ public class StudioTinjauan {
         public List<String> rekan = new ArrayList<String>();
         public String pilihan = "";
         public String toString() {
-            return "Konflik baris " + barisDasar + ": lokal=" + lokal + ", rekan=" + rekan;
+            return TeksUI.t("Konflik baris ") + barisDasar + TeksUI.t(": lokal=") + lokal + TeksUI.t(", rekan=") + rekan;
         }
     }
 
@@ -101,7 +101,8 @@ public class StudioTinjauan {
         public String idCommit = "";
         public String pesan = "";
         public String toString() {
-            return status + (idCommit.length() > 0 ? " " + idCommit : "") + ": " + pesan;
+            // Status internal tetap, yang ditampilkan terjemahannya.
+            return TeksUI.t(status) + (idCommit.length() > 0 ? " " + idCommit : "") + ": " + pesan;
         }
     }
 
@@ -678,6 +679,21 @@ public class StudioTinjauan {
         return b.toString();
     }
 
+    /**
+     * Papan tugas untuk ditampilkan/didengar pengguna: status internal
+     * (belum/berjalan/selesai) diterjemahkan, judul tugas apa adanya.
+     * Format berkas tetap teksPapan() supaya bisa dibaca ulang.
+     */
+    public static String teksPapanTampil(List<Tugas> papan) {
+        StringBuilder b = new StringBuilder();
+        if (papan == null) return "";
+        for (int i = 0; i < papan.size(); i++) {
+            b.append(TeksUI.t(papan.get(i).status)).append("|")
+                    .append(papan.get(i).judul).append("\n");
+        }
+        return b.toString();
+    }
+
     /** Urai teks papan tugas (baris rusak dilewati). */
     public static List<Tugas> uraiPapan(String teks) {
         List<Tugas> hasil = new ArrayList<Tugas>();
@@ -751,7 +767,7 @@ public class StudioTinjauan {
         HasilSinkron h = new HasilSinkron();
         if (dirProyek == null || !dirProyek.isDirectory()) {
             h.status = "gagal";
-            h.pesan = "Folder proyek tidak ditemukan.";
+            h.pesan = TeksUI.t("Folder proyek tidak ditemukan.");
             return h;
         }
         if (!GitLokal.adaGit(dirProyek)) {
@@ -764,27 +780,27 @@ public class StudioTinjauan {
         }
         if (!tulisPapan(dirProyek, papan)) {
             h.status = "gagal";
-            h.pesan = "Papan tugas tidak bisa ditulis.";
+            h.pesan = TeksUI.t("Papan tugas tidak bisa ditulis.");
             return h;
         }
         String pesanCommit = pesan == null || pesan.trim().length() == 0
-                ? "Perbarui papan tugas" : pesan.trim();
+                ? TeksUI.t("Perbarui papan tugas") : pesan.trim();
         GitLokal.HasilCommit hc = GitLokal.commit(dirProyek, pesanCommit);
         if (hc.berhasil()) {
             h.status = "commit-baru";
             h.idCommit = hc.id;
             String pendek = hc.id.length() > 7 ? hc.id.substring(0, 7) : hc.id;
-            h.pesan = "Papan tugas masuk commit " + pendek + ".";
+            h.pesan = TeksUI.t("Papan tugas masuk commit ") + pendek + ".";
             return h;
         }
         if (hc.galat != null && hc.galat.contains("Tidak ada perubahan")) {
             h.status = "tidak-ada-perubahan";
             h.idCommit = GitLokal.kepala(dirProyek);
-            h.pesan = "Papan tugas sudah sama dengan commit terakhir.";
+            h.pesan = TeksUI.t("Papan tugas sudah sama dengan commit terakhir.");
             return h;
         }
         h.status = "gagal";
-        h.pesan = hc.galat == null ? "Commit gagal." : hc.galat;
+        h.pesan = hc.galat == null ? TeksUI.t("Commit gagal.") : hc.galat;
         return h;
     }
 
@@ -835,8 +851,8 @@ public class StudioTinjauan {
     /** Ringkasan hasil dalam bahasa Indonesia. */
     public static String ringkasan(int jumlahPerubahan, int jumlahKonflik,
                                    int tugasSelesai, int tugasTotal) {
-        return "Perubahan ditinjau: " + jumlahPerubahan + ". Konflik ditemukan: "
-                + jumlahKonflik + ". Tugas selesai: " + tugasSelesai
-                + " dari " + tugasTotal + ".";
+        return TeksUI.t("Perubahan ditinjau: ") + jumlahPerubahan + TeksUI.t(". Konflik ditemukan: ")
+                + jumlahKonflik + TeksUI.t(". Tugas selesai: ") + tugasSelesai
+                + TeksUI.t(" dari ") + tugasTotal + ".";
     }
 }

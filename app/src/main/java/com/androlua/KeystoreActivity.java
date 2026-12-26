@@ -31,8 +31,10 @@ import android.widget.Toast;
  * info.txt).
  */
 public class KeystoreActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
 
     private EditText eName;
     private EditText ePass;
@@ -262,31 +264,31 @@ public class KeystoreActivity extends Activity {
 
         // Validasi, urutan dan pesan SAMA PERSIS seperti showKeystore().
         if (name.length() == 0) {
-            toast("Nama tanda tangan belum diisi");
+            toast(TeksUI.t("Nama tanda tangan belum diisi"));
             return;
         }
         if (berisiKarakterTerlarang(name) || ".".equals(name) || "..".equals(name)) {
-            toast("Nama tanda tangan tidak boleh memuat karakter / \\ : * ? \" < > |");
+            toast(TeksUI.t("Nama tanda tangan tidak boleh memuat karakter / \\ : * ? \" < > |"));
             return;
         }
         if (pass.length() < 6) {
-            toast("Kata sandi minimal 6 karakter");
+            toast(TeksUI.t("Kata sandi minimal 6 karakter"));
             return;
         }
         if (!pass.equals(pass2)) {
-            toast("Kata sandi dan pengulangannya tidak sama");
+            toast(TeksUI.t("Kata sandi dan pengulangannya tidak sama"));
             return;
         }
         if (!aliasValid(alias)) {
-            toast("Nama samaran hanya boleh huruf, angka, garis bawah, dan strip");
+            toast(TeksUI.t("Nama samaran hanya boleh huruf, angka, garis bawah, dan strip"));
             return;
         }
         if (cn.length() == 0) {
-            toast("Nama lengkap (CN) belum diisi");
+            toast(TeksUI.t("Nama lengkap (CN) belum diisi"));
             return;
         }
         if (!kodeNegaraValid(negara)) {
-            toast("Kode negara harus 2 huruf, contoh: ID");
+            toast(TeksUI.t("Kode negara harus 2 huruf, contoh: ID"));
             return;
         }
         if (years < 1 || years > 100) {
@@ -305,7 +307,7 @@ public class KeystoreActivity extends Activity {
 
         // Sama seperti pemanggilan Penandatangan.buatKeystore di showKeystore():
         // kind 0 = progres, 1 = berhasil, selain itu = gagal.
-        Penandatangan.buatKeystore(this, ROOT + "/signing/" + name, alias, pass,
+        Penandatangan.buatKeystore(this, rootProyek() + "/signing/" + name, alias, pass,
                 cn, ou, o, kota, provinsi, negara, years,
                 new BangunLokal.Listener() {
                     @Override

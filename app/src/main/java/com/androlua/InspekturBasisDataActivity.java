@@ -46,8 +46,10 @@ import java.util.Locale;
  * ditampilkan sebagai tampilan medan generik.
  */
 public class InspekturBasisDataActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
 
     private Spinner spProyek;
     private ArrayAdapter<String> adapterProyek;
@@ -242,7 +244,7 @@ public class InspekturBasisDataActivity extends Activity {
 
     private void muatDaftar() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (adapterProyek != null) adapterProyek.notifyDataSetChanged();
         muatDb();
     }
@@ -251,7 +253,7 @@ public class InspekturBasisDataActivity extends Activity {
         daftarDb.clear();
         dirAktif = null;
         if (spProyek != null && spProyek.getSelectedItem() != null) {
-            dirAktif = new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
+            dirAktif = new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
             cariDb(dirAktif, dirAktif);
         }
         if (adapterDb != null) adapterDb.notifyDataSetChanged();
@@ -287,7 +289,7 @@ public class InspekturBasisDataActivity extends Activity {
         jenisBerkasAktif = "";
         daftarTabel.clear();
         if (adapterTabel != null) adapterTabel.notifyDataSetChanged();
-        tvHasil.setText(TeksUI.t("Buka Basis Data") + "...");
+        tvHasil.setText(TeksUI.t("Buka Basis Data") + TeksUI.t("..."));
         bJalankan.setEnabled(false);
         new Thread(new Runnable() {
             @Override
@@ -462,7 +464,7 @@ public class InspekturBasisDataActivity extends Activity {
     private void muatTabelTerpilih() {
         if (spTabel == null || spTabel.getSelectedItem() == null) return;
         final String nama = String.valueOf(spTabel.getSelectedItem());
-        tvHasil.setText(TeksUI.t("Buka Basis Data") + "...");
+        tvHasil.setText(TeksUI.t("Buka Basis Data") + TeksUI.t("..."));
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -523,7 +525,7 @@ public class InspekturBasisDataActivity extends Activity {
                     null, SQLiteDatabase.OPEN_READONLY);
             c = db.rawQuery(sql, null);
             StringBuilder b = new StringBuilder();
-            b.append(TeksUI.t("Hasil kueri:")).append(" ").append(c.getCount()).append(" baris.");
+            b.append(TeksUI.t("Hasil kueri:")).append(" ").append(c.getCount()).append(TeksUI.t(" baris."));
             int tampil = 0;
             while (c.moveToNext() && tampil < 50) {
                 b.append("\n").append(tampil + 1).append(". ");
@@ -565,7 +567,7 @@ public class InspekturBasisDataActivity extends Activity {
         List<List<String>> hasil = InspekturBasisData.jalankanKueri(tabelModelAktif, sql);
         if (hasil == null) return null;
         StringBuilder b = new StringBuilder();
-        b.append(TeksUI.t("Hasil kueri:")).append(" ").append(hasil.size()).append(" baris.");
+        b.append(TeksUI.t("Hasil kueri:")).append(" ").append(hasil.size()).append(TeksUI.t(" baris."));
         for (int i = 0; i < hasil.size(); i++) {
             b.append("\n").append(i + 1).append(". ");
             List<String> baris = hasil.get(i);

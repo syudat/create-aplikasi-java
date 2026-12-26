@@ -39,8 +39,10 @@ import java.util.Locale;
  * batas itu — narasi luring dan aliran data tetap ditampilkan.
  */
 public class NaratorLogikaActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
 
     private Spinner spProyek;
     private ArrayAdapter<String> adapterProyek;
@@ -136,7 +138,7 @@ public class NaratorLogikaActivity extends Activity {
 
     private void muatDaftar() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (adapterProyek != null) adapterProyek.notifyDataSetChanged();
         muatBerkas();
     }
@@ -145,7 +147,7 @@ public class NaratorLogikaActivity extends Activity {
         daftarBerkas.clear();
         dirAktif = null;
         if (spProyek != null && spProyek.getSelectedItem() != null) {
-            dirAktif = new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
+            dirAktif = new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
             cariKode(dirAktif, dirAktif);
         }
         if (adapterBerkas != null) adapterBerkas.notifyDataSetChanged();
@@ -171,7 +173,7 @@ public class NaratorLogikaActivity extends Activity {
             return;
         }
         final File berkas = new File(dirAktif, String.valueOf(spBerkas.getSelectedItem()));
-        tvHasil.setText(TeksUI.t("Narasi Kode") + "...");
+        tvHasil.setText(TeksUI.t("Narasi Kode") + TeksUI.t("..."));
         bJalankan.setEnabled(false);
         new Thread(new Runnable() {
             @Override

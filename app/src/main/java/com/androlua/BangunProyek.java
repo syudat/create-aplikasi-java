@@ -46,9 +46,40 @@ import java.util.Locale;
  */
 public class BangunProyek {
 
-    /** Folder proyek: Download/project. */
-    public static final File FOLDER_PROYEK =
-            new File(Environment.getExternalStorageDirectory(), "Download/project");
+    /**
+     * Folder proyek bawaan: Download/project. Dipertahankan untuk
+     * pemanggil lama; jalur aktif mengikuti Pengaturan > Folder Proyek
+     * lewat FolderProyek (lihat folderSigning()).
+     */
+    public static final File FOLDER_PROYEK = FolderProyek.bawaan();
+
+    /**
+     * Folder keystore tanda tangan pribadi. Dicari di folder proyek
+     * aktif dulu; bila di sana belum ada keystore tetapi di folder
+     * bawaan ada (pengguna mengganti folder proyek sesudah membuat
+     * keystore), folder bawaan dipakai supaya tanda tangan lama tidak
+     * hilang. Bila dua-duanya kosong, folder aktif yang dikembalikan
+     * (jalur itu yang disebut di pesan).
+     */
+    private File folderSigning() {
+        File aktif = new File(FolderProyek.folder(activity), "signing");
+        if (adaKeystore(aktif)) return aktif;
+        File bawaan = new File(FOLDER_PROYEK, "signing");
+        if (adaKeystore(bawaan)) return bawaan;
+        return aktif;
+    }
+
+    private static boolean adaKeystore(File folderSigning) {
+        File[] isi = folderSigning.listFiles();
+        if (isi == null) return false;
+        for (int i = 0; i < isi.length; i++) {
+            if (isi[i].isDirectory()
+                    && new File(isi[i], "kunci.p12").isFile()) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     /** Jalur APK yang menunggu izin pasang. */
     private static String jalurPasangTertunda = null;
@@ -135,7 +166,7 @@ public class BangunProyek {
         if (masalahRes != null) {
             new AlertDialog.Builder(activity).setTitle(TeksUI.t("Resource bermasalah"))
                     .setMessage(masalahRes + "\n" + "\n" + TeksUI.t("Perbaiki dulu sebelum membangun."))
-                    .setPositiveButton("OK", null).show();
+                    .setPositiveButton(TeksUI.t("OK"), null).show();
             return;
         }
         // 2) data proyek (init.lua dibaca sebagai teks, tanpa menjalankan Lua).
@@ -282,6 +313,15 @@ public class BangunProyek {
     }
 
     private void putarSuaraBuild(boolean sukses) {
+        // Centang "Bunyi saat build selesai" di Pengaturan > Notifikasi
+        // benar-benar mengendalikan bunyi ini (audit 1.1).
+        try {
+            boolean bunyiAktif = activity.getSharedPreferences(
+                    PengaturanActivity.NAMA_PREF, Activity.MODE_PRIVATE)
+                    .getBoolean(PengaturanActivity.KUNCI_BUNYI_BUILD, true);
+            if (!bunyiAktif) return;
+        } catch (Throwable ignored) {
+        }
         try {
             MediaPlayer mp = new MediaPlayer();
             AssetFileDescriptor afd = activity.getAssets().openFd(sukses ? "suara/build_sukses.mp3" : "suara/build_gagal.mp3");
@@ -346,7 +386,7 @@ public class BangunProyek {
 
     /** Pilih keystore pribadi bila proyek memakai tanda tangan pribadi. */
     private void tanyaTandaTangan(final String raw) {
-        File folderSigning = new File(FOLDER_PROYEK, "signing");
+        final File folderSigning = folderSigning();
         List<String> daftar = new ArrayList<String>();
         File[] isi = folderSigning.listFiles();
         if (isi != null) {
@@ -368,7 +408,8 @@ public class BangunProyek {
         });
         if (daftar.isEmpty()) {
             new AlertDialog.Builder(activity).setTitle(TeksUI.t("Belum ada tanda tangan pribadi"))
-                    .setMessage("Project ini memakai tanda tangan pribadi, tetapi belum ada keystore di Download/project/signing. "
+                    .setMessage(TeksUI.t("Project ini memakai tanda tangan pribadi, tetapi belum ada keystore di ")
+                            + folderSigning.getAbsolutePath() + ". "
                             + TeksUI.t("Buat dulu lewat menu utama, Buat Keystore, lalu bangun lagi.") + "\n" + "\n" + TeksUI.t("APK yang belum ditandatangani ada di:") + "\n" + raw)
                     .setPositiveButton(TeksUI.t("Pakai kunci bawaan"), new DialogInterface.OnClickListener() {
                         @Override
@@ -401,7 +442,7 @@ public class BangunProyek {
             String tersimpan = PengaturanActivity.bacaKataSandiKeystore(activity, nama);
             if (tersimpan != null && !tersimpan.isEmpty()) {
                 tandatangani(raw,
-                        new File(new File(FOLDER_PROYEK, "signing"), nama).getAbsolutePath()
+                        new File(folderSigning(), nama).getAbsolutePath()
                                 + "/kunci.p12",
                         tersimpan);
                 return;
@@ -410,7 +451,7 @@ public class BangunProyek {
         LinearLayout box = new LinearLayout(activity);
         box.setPadding(dp(16), dp(8), dp(16), dp(8));
         final EditText pass = new EditText(activity);
-        pass.setHint("Masukkan kata sandi tanda tangan di sini");
+        pass.setHint(TeksUI.t("Masukkan kata sandi tanda tangan di sini"));
         pass.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         box.addView(pass, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
@@ -426,7 +467,7 @@ public class BangunProyek {
                             PengaturanActivity.simpanKataSandiKeystore(activity, nama, sandi);
                         }
                         tandatangani(raw,
-                                new File(new File(FOLDER_PROYEK, "signing"), nama).getAbsolutePath()
+                                new File(folderSigning(), nama).getAbsolutePath()
                                         + "/kunci.p12",
                                 sandi);
                     }
@@ -544,11 +585,11 @@ public class BangunProyek {
         }
         jalurPasangTertunda = null;
         if (jalur == null || jalur.isEmpty()) {
-            toast("Izin pasang APK sudah aktif");
+            toast(TeksUI.t("Izin pasang APK sudah aktif"));
             return;
         }
         if (!new File(jalur).exists()) {
-            toast("APK tidak ditemukan: " + jalur);
+            toast(TeksUI.t("APK tidak ditemukan: ") + jalur);
             return;
         }
         try {

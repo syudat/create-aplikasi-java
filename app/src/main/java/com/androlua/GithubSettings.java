@@ -70,32 +70,32 @@ public class GithubSettings {
         r.setPadding(dp(activity, 16), dp(activity, 8), dp(activity, 16), dp(activity, 8));
 
         TextView judul = new TextView(activity);
-        judul.setText("Token akses GitHub");
+        judul.setText(TeksUI.t("Token akses GitHub"));
         judul.setTextSize(14);
         judul.setPadding(0, dp(activity, 10), 0, dp(activity, 2));
         r.addView(judul);
 
         final EditText eToken = new EditText(activity);
-        eToken.setHint("Tempel token di sini, contoh: ghp_xxxxxxxx");
+        eToken.setHint(TeksUI.t("Tempel token di sini, contoh: ghp_xxxxxxxx"));
         eToken.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         eToken.setText(bacaToken(activity));
         r.addView(eToken, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView p1 = new TextView(activity);
-        p1.setText("Cukup token. Repo privat \"pembuat-aplikasi-build\" dibuat otomatis di akun GitHub Anda, lalu workflow dan mesin build diunggah sendiri.");
+        p1.setText(TeksUI.t("Cukup token. Repo privat \"pembuat-aplikasi-build\" dibuat otomatis di akun GitHub Anda, lalu workflow dan mesin build diunggah sendiri."));
         p1.setTextSize(12);
         p1.setPadding(0, dp(activity, 10), 0, dp(activity, 2));
         r.addView(p1);
 
         TextView p2 = new TextView(activity);
-        p2.setText("Cara membuat token: GitHub > Settings > Developer settings > Personal access tokens > Tokens (classic) > Generate new token. Centang izin \"repo\" dan \"workflow\".");
+        p2.setText(TeksUI.t("Cara membuat token: GitHub > Settings > Developer settings > Personal access tokens > Tokens (classic) > Generate new token. Centang izin \"repo\" dan \"workflow\"."));
         p2.setTextSize(12);
         p2.setPadding(0, dp(activity, 2), 0, dp(activity, 2));
         r.addView(p2);
 
         TextView p3 = new TextView(activity);
-        p3.setText("Token disimpan hanya di penyimpanan privat aplikasi ini.");
+        p3.setText(TeksUI.t("Token disimpan hanya di penyimpanan privat aplikasi ini."));
         p3.setTextSize(12);
         p3.setPadding(0, dp(activity, 2), 0, dp(activity, 2));
         r.addView(p3);

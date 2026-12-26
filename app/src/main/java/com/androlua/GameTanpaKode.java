@@ -32,7 +32,7 @@ public class GameTanpaKode {
         public final String nama;
         /** Deskripsi singkat. */
         public final String deskripsi;
-        /** Label pengaturan jumlah ("Jumlah level" / "Jumlah soal" / ...). */
+        /** Label pengaturan jumlah ("Jumlah level" / TeksUI.t("Jumlah soal") / ...). */
         public final String labelJumlah;
         /** Batas jumlah (maksimal). */
         public final int jumlahMaks;
@@ -51,14 +51,14 @@ public class GameTanpaKode {
     }
 
     public static final Info[] SEMUA = {
-        new Info("tebak-angka", "Tebak Angka",
-                "Tebak angka rahasia. Setiap level, rentang angkanya membesar.",
+        new Info("tebak-angka", TeksUI.t("Tebak Angka"),
+                TeksUI.t("Tebak angka rahasia. Setiap level, rentang angkanya membesar."),
                 "Jumlah level", 10, 3),
-        new Info("kuis", "Kuis",
-                "Kuis pilihan ganda: jawab soal, kumpulkan skor.",
-                "Jumlah soal", 10, 5),
-        new Info("tangkap-bintang", "Tangkap Bintang",
-                "Ketuk bintang yang berpindah-pindah sampai target tercapai.",
+        new Info("kuis", TeksUI.t("Kuis"),
+                TeksUI.t("Kuis pilihan ganda: jawab soal, kumpulkan skor."),
+                TeksUI.t("Jumlah soal"), 10, 5),
+        new Info("tangkap-bintang", TeksUI.t("Tangkap Bintang"),
+                TeksUI.t("Ketuk bintang yang berpindah-pindah sampai target tercapai."),
                 "Jumlah bintang", 20, 10),
     };
 
@@ -149,7 +149,7 @@ public class GameTanpaKode {
         "        tebakan = 0;",
         "        petunjuk.setText(\"Level \" + level + \" dari \" + JUMLAH_LEVEL",
         "                + \": tebak angka 1 sampai \" + batasAtas() + \".\");",
-        "        hasil.setText(\"Belum ada tebakan.\");",
+        TeksUI.t("        hasil.setText(\"Belum ada tebakan.\");"),
         "        angka.setText(\"\");",
         "    }",
         "",
@@ -170,18 +170,18 @@ public class GameTanpaKode {
         "        }",
         "        tebakan = tebakan + 1;",
         "        if (t < target) {",
-        "            hasil.setText(\"Terlalu kecil! Coba angka yang lebih besar. (Tebakan ke-\" + tebakan + \")\");",
+        TeksUI.t("            hasil.setText(\"Terlalu kecil! Coba angka yang lebih besar. (Tebakan ke-\" + tebakan + \")\");"),
         "        } else if (t > target) {",
-        "            hasil.setText(\"Terlalu besar! Coba angka yang lebih kecil. (Tebakan ke-\" + tebakan + \")\");",
+        TeksUI.t("            hasil.setText(\"Terlalu besar! Coba angka yang lebih kecil. (Tebakan ke-\" + tebakan + \")\");"),
         "        } else {",
         "            if (level < JUMLAH_LEVEL) {",
-        "                hasil.setText(\"Benar! Lanjut ke level \" + (level + 1) + \".\");",
+        TeksUI.t("                hasil.setText(\"Benar! Lanjut ke level \" + (level + 1) + \".\");"),
         "                level = level + 1;",
         "                rondeBaru();",
         "            } else {",
         "                menang = true;",
-        "                tombol.setText(\"Main Lagi\");",
-        "                hasil.setText(PESAN_MENANG + \" Kamu menang dalam \" + tebakan",
+        TeksUI.t("                tombol.setText(\"Main Lagi\");"),
+        TeksUI.t("                hasil.setText(PESAN_MENANG + \" Kamu menang dalam \" + tebakan"),
         "                        + \" tebakan di level terakhir!\");",
         "            }",
         "        }",
@@ -218,7 +218,7 @@ public class GameTanpaKode {
         "        {\"Berapa jumlah hari dalam seminggu?\", \"5\", \"6\", \"7\", \"8\"},",
         "        {\"Sungai terpanjang di dunia?\", \"Amazon\", \"Nil\", \"Yangtze\", \"Mississippi\"},",
         "    };",
-        "    // Indeks jawaban benar (0-based) untuk tiap soal di atas.",
+        TeksUI.t("    // Indeks jawaban benar (0-based) untuk tiap soal di atas."),
         "    private static final int[] JAWABAN = {2, 0, 1, 1, 0, 2, 1, 1, 2, 1};",
         "",
         "    private int nomor = 1;",
@@ -296,7 +296,7 @@ public class GameTanpaKode {
         "            skor = skor + 1;",
         "            status.setText(\"Benar!\");",
         "        } else {",
-        "            status.setText(\"Salah. Jawaban benar: \" + s[1 + JAWABAN[nomor - 1]] + \".\");",
+        TeksUI.t("            status.setText(\"Salah. Jawaban benar: \" + s[1 + JAWABAN[nomor - 1]] + \".\");"),
         "        }",
         "        skorView.setText(\"Skor: \" + skor);",
         "        if (nomor < JUMLAH_SOAL) {",
@@ -305,13 +305,13 @@ public class GameTanpaKode {
         "        } else {",
         "            selesai = true;",
         "            for (int i = 0; i < 4; i++) {",
-        "                tombol[i].setText(\"Main Lagi\");",
+        TeksUI.t("                tombol[i].setText(\"Main Lagi\");"),
         "            }",
         "            if (skor * 2 >= JUMLAH_SOAL) {",
         "                soal.setText(PESAN_MENANG + \" Skormu \" + skor + \" dari \" + JUMLAH_SOAL + \".\");",
         "            } else {",
-        "                soal.setText(\"Kuis selesai. Skormu \" + skor + \" dari \" + JUMLAH_SOAL",
-        "                        + \". Coba lagi untuk menang!\");",
+        TeksUI.t("                soal.setText(\"Kuis selesai. Skormu \" + skor + \" dari \" + JUMLAH_SOAL"),
+        TeksUI.t("                        + \". Coba lagi untuk menang!\");"),
         "            }",
         "        }",
         "    }",
@@ -430,17 +430,17 @@ public class GameTanpaKode {
         Info info = cari(gameId);
         if (info == null) return "Jenis game tidak dikenal: " + gameId;
         if (dirProyek == null || !dirProyek.isDirectory()) {
-            return "Folder proyek tidak ditemukan.";
+            return TeksUI.t("Folder proyek tidak ditemukan.");
         }
         if (jumlah < 1) jumlah = 1;
         if (jumlah > info.jumlahMaks) jumlah = info.jumlahMaks;
         if (namaGame == null || namaGame.trim().length() == 0) namaGame = info.nama;
         if (pesanMenang == null || pesanMenang.trim().length() == 0) {
-            pesanMenang = "Selamat, kamu menang!";
+            pesanMenang = TeksUI.t("Selamat, kamu menang!");
         }
         String paket = InfoProyek.namaPaket(dirProyek);
         if (paket == null || paket.isEmpty()) {
-            return "Nama paket proyek tidak terbaca dari init.lua.";
+            return TeksUI.t("Nama paket proyek tidak terbaca dari init.lua.");
         }
         String[] badan;
         if ("tebak-angka".equals(gameId)) {
@@ -464,7 +464,7 @@ public class GameTanpaKode {
             }
             String isi = sb.toString();
             if (isi.indexOf("{{") >= 0) {
-                return "Game gagal diterapkan: masih ada placeholder yang belum terisi.";
+                return TeksUI.t("Game gagal diterapkan: masih ada placeholder yang belum terisi.");
             }
             File target = new File(dirProyek,
                     "app/src/main/java/" + paket.replace('.', '/') + "/MainActivity.java");
@@ -492,7 +492,7 @@ public class GameTanpaKode {
                 w.close();
             }
             if (!f.isFile() || f.length() == 0) {
-                return "Berkas hasil kosong: " + f.getAbsolutePath();
+                return TeksUI.t("Berkas hasil kosong: ") + f.getAbsolutePath();
             }
             return null;
         } catch (Exception e) {

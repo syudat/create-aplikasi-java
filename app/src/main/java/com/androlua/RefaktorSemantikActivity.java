@@ -41,8 +41,10 @@ import java.util.Locale;
  * menerapkan.
  */
 public class RefaktorSemantikActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
 
     private Spinner spProyek;
     private ArrayAdapter<String> adapterProyek;
@@ -200,7 +202,7 @@ public class RefaktorSemantikActivity extends Activity {
 
     private void muatDaftar() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (adapterProyek != null) adapterProyek.notifyDataSetChanged();
     }
 
@@ -209,9 +211,9 @@ public class RefaktorSemantikActivity extends Activity {
             toast(TeksUI.t("Pilih dulu proyeknya."));
             return;
         }
-        final File dir = new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
+        final File dir = new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
         final String simbol = eSimbol.getText().toString().trim();
-        tvHasil.setText(TeksUI.t("Pindai Simbol Proyek") + "...");
+        tvHasil.setText(TeksUI.t("Pindai Simbol Proyek") + TeksUI.t("..."));
         bJalankan.setEnabled(false);
         new Thread(new Runnable() {
             @Override
@@ -243,7 +245,7 @@ public class RefaktorSemantikActivity extends Activity {
         List<RefaktorSemantik.Simbol> cocok =
                 RefaktorSemantik.cariDefinisiSemuaAst(units, simbol);
         if (cocok.isEmpty()) {
-            return TeksUI.t("Simbol ditemukan:") + " 0. " + simbol + " tidak ditemukan di proyek ini.";
+            return TeksUI.t("Simbol ditemukan:") + " 0. " + simbol + TeksUI.t(" tidak ditemukan di proyek ini.");
         }
         if (cocok.size() > 1) {
             b.append(TeksUI.t("Nama simbol ada di beberapa kelas:"));
@@ -291,8 +293,8 @@ public class RefaktorSemantikActivity extends Activity {
             toast(TeksUI.t("Nama baru sama dengan nama lama."));
             return;
         }
-        final File dir = new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
-        tvHasil.setText(TeksUI.t("Pratinjau Ganti Nama") + "...");
+        final File dir = new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
+        tvHasil.setText(TeksUI.t("Pratinjau Ganti Nama") + TeksUI.t("..."));
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -356,8 +358,8 @@ public class RefaktorSemantikActivity extends Activity {
             toast(TeksUI.t("Nama baru sama dengan nama lama."));
             return;
         }
-        final File dir = new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
-        tvHasil.setText(TeksUI.t("Terapkan Ganti Nama") + "...");
+        final File dir = new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
+        tvHasil.setText(TeksUI.t("Terapkan Ganti Nama") + TeksUI.t("..."));
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -428,8 +430,8 @@ public class RefaktorSemantikActivity extends Activity {
             toast(TeksUI.t("Ekstraksi gagal. Periksa nomor barisnya."));
             return;
         }
-        final File dir = new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
-        tvHasil.setText(TeksUI.t("Ekstrak Blok Menjadi Fungsi") + "...");
+        final File dir = new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
+        tvHasil.setText(TeksUI.t("Ekstrak Blok Menjadi Fungsi") + TeksUI.t("..."));
         new Thread(new Runnable() {
             @Override
             public void run() {

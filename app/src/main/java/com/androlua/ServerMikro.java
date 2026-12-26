@@ -823,33 +823,33 @@ public class ServerMikro {
      */
     public static String bundelKeProyek(File dirProyek, String definisi, int port, String kunci) {
         if (dirProyek == null || !dirProyek.isDirectory()) {
-            return "GAGAL: folder proyek tidak ditemukan.";
+            return TeksUI.t("GAGAL: folder proyek tidak ditemukan.");
         }
         if (port < 1024 || port > 65535) {
-            return "GAGAL: port harus 1024 sampai 65535.";
+            return TeksUI.t("GAGAL: port harus 1024 sampai 65535.");
         }
         List<Rute> rute = uraiDefinisi(definisi);
         if (rute.isEmpty()) {
-            return "GAGAL: definisi rute kosong atau rusak.";
+            return TeksUI.t("GAGAL: definisi rute kosong atau rusak.");
         }
         File manifest = AgenUji.cariManifest(dirProyek);
         if (manifest == null) {
-            return "GAGAL: AndroidManifest.xml proyek tidak ditemukan.";
+            return TeksUI.t("GAGAL: AndroidManifest.xml proyek tidak ditemukan.");
         }
         String xml = AgenUji.bacaTeks(manifest);
-        if (xml == null) return "GAGAL: manifest proyek tidak bisa dibaca.";
+        if (xml == null) return TeksUI.t("GAGAL: manifest proyek tidak bisa dibaca.");
         String paket = AgenUji.paketDariManifest(xml);
-        if (paket.length() == 0) return "GAGAL: package di manifest tidak terbaca.";
+        if (paket.length() == 0) return TeksUI.t("GAGAL: package di manifest tidak terbaca.");
         File dirJava = new File(dirProyek, "app/src/main/java/" + paket.replace('.', '/'));
         dirJava.mkdirs();
         if (!AgenUji.tulisTeks(new File(dirJava, NAMA_KELAS_PELADEN + ".java"),
                 hasilkanKodePeladen(paket, definisi, port, kunci))) {
-            return "GAGAL: tidak bisa menulis sumber peladen.";
+            return TeksUI.t("GAGAL: tidak bisa menulis sumber peladen.");
         }
         File dirAset = new File(dirProyek, "app/src/main/assets");
         dirAset.mkdirs();
         if (!AgenUji.tulisTeks(new File(dirAset, NAMA_ASET_RUTE), definisi)) {
-            return "GAGAL: tidak bisa menulis aset rute.";
+            return TeksUI.t("GAGAL: tidak bisa menulis aset rute.");
         }
         String blok = "<activity android:name=\"." + NAMA_KELAS_PELADEN + "\"\n"
                 + "            android:exported=\"true\"\n"
@@ -860,25 +860,25 @@ public class ServerMikro {
                 + "            </intent-filter>\n"
                 + "        </activity>";
         String baru = AgenUji.sisipAtauGantiAktivitas(xml, NAMA_KELAS_PELADEN, blok);
-        if (baru == null) return "GAGAL: tidak bisa mendaftarkan peladen di manifest proyek.";
+        if (baru == null) return TeksUI.t("GAGAL: tidak bisa mendaftarkan peladen di manifest proyek.");
         baru = tambahIzin(baru, "INTERNET");
         if (!AgenUji.tulisTeks(manifest, baru)) {
-            return "GAGAL: tidak bisa menulis manifest proyek.";
+            return TeksUI.t("GAGAL: tidak bisa menulis manifest proyek.");
         }
         return "OK: server dibundel (" + rute.size() + " rute, port " + port
-                + "). Build APK proyek ini, pasang, lalu buka ikon \"Server Mikro\" — "
-                + "server berjalan dari dalam aplikasi hasil build.";
+                + TeksUI.t("). Build APK proyek ini, pasang, lalu buka ikon \"Server Mikro\" — ")
+                + TeksUI.t("server berjalan dari dalam aplikasi hasil build.");
     }
 
     /** Melepas bundel server dari proyek (sumber + aset + blok activity). Izin INTERNET dibiarkan. */
     public static String lepasBundel(File dirProyek) {
         if (dirProyek == null || !dirProyek.isDirectory()) {
-            return "GAGAL: folder proyek tidak ditemukan.";
+            return TeksUI.t("GAGAL: folder proyek tidak ditemukan.");
         }
         File manifest = AgenUji.cariManifest(dirProyek);
-        if (manifest == null) return "GAGAL: AndroidManifest.xml proyek tidak ditemukan.";
+        if (manifest == null) return TeksUI.t("GAGAL: AndroidManifest.xml proyek tidak ditemukan.");
         String xml = AgenUji.bacaTeks(manifest);
-        if (xml == null) return "GAGAL: manifest proyek tidak bisa dibaca.";
+        if (xml == null) return TeksUI.t("GAGAL: manifest proyek tidak bisa dibaca.");
         String paket = AgenUji.paketDariManifest(xml);
         File sumber = null;
         if (paket.length() > 0) {
@@ -891,9 +891,9 @@ public class ServerMikro {
         String baru = AgenUji.hapusBlokAktivitas(xml, NAMA_KELAS_PELADEN);
         boolean hapusManifest = baru != null && !baru.equals(xml) && AgenUji.tulisTeks(manifest, baru);
         if (!hapusSumber && !hapusAset && !hapusManifest) {
-            return "GAGAL: bundel server tidak ditemukan di proyek ini.";
+            return TeksUI.t("GAGAL: bundel server tidak ditemukan di proyek ini.");
         }
-        return "OK: bundel server dilepas dari proyek (izin INTERNET dibiarkan).";
+        return TeksUI.t("OK: bundel server dilepas dari proyek (izin INTERNET dibiarkan).");
     }
 
     /** Tambahkan <uses-permission android:name="android.permission.X" /> bila belum ada. */

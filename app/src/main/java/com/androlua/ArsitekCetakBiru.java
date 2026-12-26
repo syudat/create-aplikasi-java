@@ -48,7 +48,7 @@ public class ArsitekCetakBiru {
         public List<String> berkas = new ArrayList<String>();
         public boolean selesai = false;
         public String toString() {
-            return (selesai ? "[selesai] " : "[belum] ") + nama;
+            return (selesai ? TeksUI.t("[selesai] ") : TeksUI.t("[belum] ")) + nama;
         }
     }
 
@@ -58,7 +58,7 @@ public class ArsitekCetakBiru {
         public List<String> modul = new ArrayList<String>();
         public List<String> berkas = new ArrayList<String>();
         public List<Tonggak> tonggak = new ArrayList<Tonggak>();
-        /** Asal cetak biru, mis. "AI Gemini (gemini-3.5-flash-lite)" atau "Luring: pola kata kunci di perangkat". */
+        /** Asal cetak biru, mis. "AI Gemini (gemini-3.5-flash-lite)" atau TeksUI.t("Luring: pola kata kunci di perangkat"). */
         public String sumber = "";
     }
 
@@ -76,7 +76,7 @@ public class ArsitekCetakBiru {
     public static CetakBiru buat(String gagasan) {
         CetakBiru b = new CetakBiru();
         b.gagasan = gagasan == null ? "" : gagasan.trim();
-        b.sumber = "Luring: pola kata kunci di perangkat";
+        b.sumber = TeksUI.t("Luring: pola kata kunci di perangkat");
         String kecil = b.gagasan.toLowerCase();
         boolean kasir = kecil.contains("kasir") || kecil.contains("jualan")
                 || kecil.contains("toko") || kecil.contains("belanja");
@@ -89,17 +89,17 @@ public class ArsitekCetakBiru {
         boolean kamus = kecil.contains("kamus") || kecil.contains("belajar")
                 || kecil.contains("kuis") || kecil.contains("soal");
 
-        b.modul.add("Model data");
-        b.modul.add("Penyimpanan lokal");
-        b.modul.add("Layar utama");
-        b.modul.add("Logika bisnis");
-        if (kasir) b.modul.add("Keranjang dan pembayaran");
-        if (chat) b.modul.add("Pesan dan notifikasi");
-        if (simpanPinjam) b.modul.add("Perhitungan bunga");
-        if (jadwal) b.modul.add("Jadwal dan rute");
-        if (kamus) b.modul.add("Bank soal");
+        b.modul.add(TeksUI.t("Model data"));
+        b.modul.add(TeksUI.t("Penyimpanan lokal"));
+        b.modul.add(TeksUI.t("Layar utama"));
+        b.modul.add(TeksUI.t("Logika bisnis"));
+        if (kasir) b.modul.add(TeksUI.t("Keranjang dan pembayaran"));
+        if (chat) b.modul.add(TeksUI.t("Pesan dan notifikasi"));
+        if (simpanPinjam) b.modul.add(TeksUI.t("Perhitungan bunga"));
+        if (jadwal) b.modul.add(TeksUI.t("Jadwal dan rute"));
+        if (kamus) b.modul.add(TeksUI.t("Bank soal"));
 
-        tambahTonggak(b, "Model data dan penyimpanan",
+        tambahTonggak(b, TeksUI.t("Model data dan penyimpanan"),
                 new String[]{"model/Model.java", "data/Penyimpanan.java"});
         if (simpanPinjam || kasir) {
             tambahTonggak(b, "Perhitungan",
@@ -110,18 +110,18 @@ public class ArsitekCetakBiru {
                     new String[]{"logika/Pesan.java", "layar/LayarChat.java"});
         }
         if (jadwal) {
-            tambahTonggak(b, "Jadwal dan rute",
+            tambahTonggak(b, TeksUI.t("Jadwal dan rute"),
                     new String[]{"model/Jadwal.java", "layar/LayarJadwal.java"});
         }
         if (kamus) {
-            tambahTonggak(b, "Bank soal dan kuis",
+            tambahTonggak(b, TeksUI.t("Bank soal dan kuis"),
                     new String[]{"model/Soal.java", "logika/Kuis.java"});
         }
-        tambahTonggak(b, "Layar utama",
+        tambahTonggak(b, TeksUI.t("Layar utama"),
                 new String[]{"layar/LayarUtama.java", "res/layout/utama.xml"});
-        tambahTonggak(b, "Logika bisnis",
+        tambahTonggak(b, TeksUI.t("Logika bisnis"),
                 new String[]{"logika/Logika.java"});
-        tambahTonggak(b, "Pengujian dan rilis",
+        tambahTonggak(b, TeksUI.t("Pengujian dan rilis"),
                 new String[]{"uji/UjiLogika.java"});
         return b;
     }
@@ -175,8 +175,8 @@ public class ArsitekCetakBiru {
 
     /** Ringkasan hasil dalam bahasa Indonesia. */
     public static String ringkasan(CetakBiru b) {
-        if (b == null) return "Tonggak dibuat: 0. Berkas direncanakan: 0.";
-        return "Tonggak dibuat: " + b.tonggak.size() + ". Berkas direncanakan: "
+        if (b == null) return TeksUI.t("Tonggak dibuat: 0. Berkas direncanakan: 0.");
+        return TeksUI.t("Tonggak dibuat: ") + b.tonggak.size() + TeksUI.t(". Berkas direncanakan: ")
                 + b.berkas.size() + ". Kemajuan: " + kemajuan(b) + "%.";
     }
 
@@ -228,9 +228,15 @@ public class ArsitekCetakBiru {
                 if (titik > 0) {
                     String isi = s.substring(titik + 2);
                     Tonggak t = new Tonggak();
-                    if (isi.startsWith("[selesai] ")) {
+                    if (isi.startsWith(TeksUI.t("[selesai] "))) {
+                        t.selesai = true;
+                        t.nama = isi.substring(TeksUI.t("[selesai] ").length());
+                    } else if (isi.startsWith("[selesai] ")) {
                         t.selesai = true;
                         t.nama = isi.substring("[selesai] ".length());
+                    } else if (isi.startsWith(TeksUI.t("[belum] "))) {
+                        t.selesai = false;
+                        t.nama = isi.substring(TeksUI.t("[belum] ").length());
                     } else if (isi.startsWith("[belum] ")) {
                         t.selesai = false;
                         t.nama = isi.substring("[belum] ".length());
@@ -379,8 +385,8 @@ public class ArsitekCetakBiru {
 
         @Override
         public String tanya(String perintah) throws Exception {
-            if (baseUrl.length() == 0) throw new Exception("Provider AI tidak dikenal");
-            if (kunci.length() == 0) throw new Exception("Kunci API kosong");
+            if (baseUrl.length() == 0) throw new Exception(TeksUI.t("Provider AI tidak dikenal"));
+            if (kunci.length() == 0) throw new Exception(TeksUI.t("Kunci API kosong"));
             if (perintah == null) perintah = "";
             boolean gemini = "gemini".equals(kodeProvider);
             String url;
@@ -413,13 +419,13 @@ public class ArsitekCetakBiru {
                 }
                 String teks = ambilStringJson(r.tubuh, gemini ? "text" : "content");
                 if (teks == null || teks.trim().length() == 0) {
-                    throw new Exception("Jawaban AI kosong");
+                    throw new Exception(TeksUI.t("Jawaban AI kosong"));
                 }
                 return teks;
             } catch (UnknownHostException e) {
-                throw new Exception("Tidak ada internet atau nama host AI tidak dapat dihubungi");
+                throw new Exception(TeksUI.t("Tidak ada internet atau nama host AI tidak dapat dihubungi"));
             } catch (SocketTimeoutException e) {
-                throw new Exception("Waktu habis saat menghubungi AI");
+                throw new Exception(TeksUI.t("Waktu habis saat menghubungi AI"));
             }
         }
     }
@@ -438,7 +444,7 @@ public class ArsitekCetakBiru {
     /** Pesan "message" dari tubuh galat JSON, dipangkas 200 huruf. */
     public static String pesanGalatJson(String json) {
         String m = ambilStringJson(json, "message");
-        if (m == null || m.length() == 0) return "tanpa keterangan";
+        if (m == null || m.length() == 0) return TeksUI.t("tanpa keterangan");
         if (m.length() > 200) m = m.substring(0, 200);
         return m;
     }
@@ -548,12 +554,12 @@ public class ArsitekCetakBiru {
         JawabanAi hasil = new JawabanAi();
         PenyediaAi.Provider p = PenyediaAi.dariKode(kodeProvider);
         if (p == null) {
-            hasil.galat = "Provider AI tidak dikenal";
+            hasil.galat = TeksUI.t("Provider AI tidak dikenal");
             return hasil;
         }
         hasil.penyedia = p.nama;
         if (simpan == null || pabrik == null) {
-            hasil.galat = "Penyimpanan kunci tidak tersedia";
+            hasil.galat = TeksUI.t("Penyimpanan kunci tidak tersedia");
             return hasil;
         }
         List<String> namaKunci = new ArrayList<String>();
@@ -567,7 +573,7 @@ public class ArsitekCetakBiru {
             e = KunciApi.kunciBerikutnya(simpan, kodeProvider, e.nama);
         }
         if (namaKunci.isEmpty()) {
-            hasil.galat = "Tidak ada kunci API untuk " + p.nama + " di Pengaturan AI";
+            hasil.galat = TeksUI.t("Tidak ada kunci API untuk ") + p.nama + TeksUI.t(" di Pengaturan AI");
             return hasil;
         }
         String[] rantai = (rantaiKhusus != null && rantaiKhusus.length > 0)
@@ -588,14 +594,14 @@ public class ArsitekCetakBiru {
                         hasil.model = rantai[m];
                         return hasil;
                     }
-                    galatTerakhir = "Jawaban AI kosong";
+                    galatTerakhir = TeksUI.t("Jawaban AI kosong");
                 } catch (Exception ex) {
-                    galatTerakhir = ex.getMessage() == null ? "Galat AI" : ex.getMessage();
+                    galatTerakhir = ex.getMessage() == null ? TeksUI.t("Galat AI") : ex.getMessage();
                 }
             }
         }
         hasil.galat = galatTerakhir.length() == 0
-                ? "AI tidak dapat dihubungi" : galatTerakhir;
+                ? TeksUI.t("AI tidak dapat dihubungi") : galatTerakhir;
         return hasil;
     }
 
@@ -605,15 +611,22 @@ public class ArsitekCetakBiru {
     public static String perintahCetakBiru(String gagasan) {
         String g = gagasan == null ? "" : gagasan.trim();
         if (g.length() > 500) g = g.substring(0, 500);
-        return "Susun cetak biru proyek aplikasi dari gagasan berikut: " + g + "\n"
-                + "Jawab HANYA dengan format berikut, tanpa penjelasan lain, tanpa blok kode:\n"
+        // Penanda format (Cetak biru:/Modul:/Tonggak:/Kemajuan:) tetap
+        // persis supaya jawaban bisa diurai; isi nama modul/tonggak
+        // diminta dalam bahasa aplikasi aktif.
+        Bahasa.Entri bahasa = Bahasa.dariKode(TeksUI.kodeAktif);
+        String namaBahasa = bahasa == null ? TeksUI.t("Bahasa Indonesia") : bahasa.namaAsli;
+        return TeksUI.t("Susun cetak biru proyek aplikasi dari gagasan berikut: ") + g + "\n"
+                + TeksUI.t("Jawab HANYA dengan format berikut, tanpa penjelasan lain, tanpa blok kode:\n")
                 + "Cetak biru: " + g + "\n"
-                + "Modul:\n- <nama modul>\n"
-                + "Tonggak:\n1. [belum] <nama tonggak>\n   - <berkas, contoh: model/Model.java>\n"
+                + "Modul:\n- <" + TeksUI.t("nama modul") + ">\n"
+                + "Tonggak:\n1. [belum] <" + TeksUI.t("nama tonggak") + ">\n   - <"
+                + TeksUI.t("berkas, contoh: model/Model.java") + ">\n"
                 + "Kemajuan: 0%\n"
-                + "Aturan: 3 sampai 8 tonggak, urut dari fondasi (model dan penyimpanan) "
-                + "sampai pengujian dan rilis. Tiap tonggak berisi 1 sampai 4 berkas "
-                + "dengan jalur relatif. Tulis semua dalam bahasa Indonesia.";
+                + TeksUI.t("Aturan: 3 sampai 8 tonggak, urut dari fondasi (model dan penyimpanan) ")
+                + TeksUI.t("sampai pengujian dan rilis. Tiap tonggak berisi 1 sampai 4 berkas ")
+                + TeksUI.t("dengan jalur relatif. Tulis nama modul dan tonggak dalam bahasa: ")
+                + namaBahasa + ".";
     }
 
     /**

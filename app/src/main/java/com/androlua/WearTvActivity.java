@@ -34,8 +34,10 @@ import java.util.List;
  * sendiri.
  */
 public class WearTvActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
 
     private Spinner spProyek;
     private Spinner spTarget;
@@ -61,7 +63,7 @@ public class WearTvActivity extends Activity {
                 + TeksUI.t("ramah D-pad). Ini template proyek — build + uji tetap ")
                 + TeksUI.t("butuh perangkat/emulator Wear OS atau Android TV. Banner ")
                 + TeksUI.t("TV (banner.png 320x180) tidak dibuat otomatis, harus ")
-                + "ditambahkan sendiri (mis. lewat Pembuat Ikon).", false);
+                + TeksUI.t("ditambahkan sendiri (mis. lewat Pembuat Ikon)."), false);
 
         label(r, TeksUI.t("Target perangkat:"), false);
         spTarget = new Spinner(this);
@@ -122,7 +124,7 @@ public class WearTvActivity extends Activity {
 
     private void muatDaftar() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (adapterProyek != null) adapterProyek.notifyDataSetChanged();
     }
 
@@ -135,14 +137,14 @@ public class WearTvActivity extends Activity {
     private void buatProyekBaru() {
         String nama = eNama == null ? "" : eNama.getText().toString().trim();
         if (nama.isEmpty()) {
-            toast("Isi dulu nama proyek barunya.");
+            toast(TeksUI.t("Isi dulu nama proyek barunya."));
             return;
         }
         String dir = BuatProyekHelper.buat(this, nama, "java", "kosong");
         if (dir == null) return;
         String galat = ProyekWearTv.terapkan(new File(dir), targetTerpilih());
         if (galat != null) {
-            toast("Proyek dibuat, tetapi penyesuaian Wear/TV gagal: " + galat);
+            toast(TeksUI.t("Proyek dibuat, tetapi penyesuaian Wear/TV gagal: ") + galat);
             return;
         }
         String ok = TeksUI.t("Proyek ") + nama + " (" + ProyekWearTv.namaTarget(targetTerpilih())
@@ -158,7 +160,7 @@ public class WearTvActivity extends Activity {
             return;
         }
         String nama = String.valueOf(spProyek.getSelectedItem());
-        String galat = ProyekWearTv.terapkan(new File(ROOT + "/" + nama), targetTerpilih());
+        String galat = ProyekWearTv.terapkan(new File(rootProyek() + "/" + nama), targetTerpilih());
         if (galat != null) {
             toast(galat);
             return;

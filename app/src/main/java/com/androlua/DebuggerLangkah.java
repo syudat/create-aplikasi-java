@@ -271,11 +271,11 @@ public class DebuggerLangkah {
 
     /** Ringkasan hasil dalam bahasa Indonesia. */
     public static String ringkasan(Sesi sesi) {
-        if (sesi == null) return "Baris aktif: tidak ada.";
+        if (sesi == null) return TeksUI.t("Baris aktif: tidak ada.");
         Langkah a = sesi.aktif();
-        if (a == null) return "Baris aktif: belum mulai. Jejak: " + sesi.jejak.size() + " langkah.";
-        return "Baris aktif: " + a.baris + ". Variabel: " + a.variabel.size()
-                + ". Titik henti: " + sesi.titikHenti.size() + ".";
+        if (a == null) return TeksUI.t("Baris aktif: belum mulai. Jejak: ") + sesi.jejak.size() + TeksUI.t(" langkah.");
+        return TeksUI.t("Baris aktif: ") + a.baris + TeksUI.t(". Variabel: ") + a.variabel.size()
+                + TeksUI.t(". Titik henti: ") + sesi.titikHenti.size() + ".";
     }
 
     /**
@@ -283,14 +283,14 @@ public class DebuggerLangkah {
      * disiapkan pengguna (tetap jujur soal batasnya).
      */
     public static String diagnosisTanpaAdb() {
-        return "Sambungan ke proses sungguhan butuh jembatan adb di "
-                + "perangkat ini. Yang dibutuhkan: (1) aplikasi target "
-                + "dibangun debuggable, (2) debugging nirkabel diaktifkan "
-                + "di Opsi Pengembang lalu dipasangkan dengan kode pairing "
-                + "di layar ini (atau debugging USB + adb TCP), (3) proses "
-                + "target sedang berjalan saat tombol daftar proses ditekan. "
-                + "Bila adbd menolak kunci, hapus pairing lama di Opsi "
-                + "Pengembang lalu pasangkan ulang dari layar ini.";
+        return TeksUI.t("Sambungan ke proses sungguhan butuh jembatan adb di ")
+                + TeksUI.t("perangkat ini. Yang dibutuhkan: (1) aplikasi target ")
+                + TeksUI.t("dibangun debuggable, (2) debugging nirkabel diaktifkan ")
+                + TeksUI.t("di Opsi Pengembang lalu dipasangkan dengan kode pairing ")
+                + TeksUI.t("di layar ini (atau debugging USB + adb TCP), (3) proses ")
+                + TeksUI.t("target sedang berjalan saat tombol daftar proses ditekan. ")
+                + TeksUI.t("Bila adbd menolak kunci, hapus pairing lama di Opsi ")
+                + TeksUI.t("Pengembang lalu pasangkan ulang dari layar ini.");
     }
 
     // ============================ KLIEN JDWP ============================
@@ -386,7 +386,7 @@ public class DebuggerLangkah {
         double f64() { return Double.longBitsToDouble(u64()); }
         String str() throws IOException {
             int n = u32();
-            if (n < 0 || p + n > d.length) throw new IOException("String JDWP rusak.");
+            if (n < 0 || p + n > d.length) throw new IOException(TeksUI.t("String JDWP rusak."));
             String s = new String(d, p, n, "UTF-8");
             p += n;
             return s;
@@ -429,7 +429,7 @@ public class DebuggerLangkah {
             int baca = 0;
             while (baca < buf.length) {
                 int n = in.read(buf, baca, buf.length - baca);
-                if (n < 0) throw new IOException("Sambungan JDWP terputus.");
+                if (n < 0) throw new IOException(TeksUI.t("Sambungan JDWP terputus."));
                 baca += n;
             }
         }
@@ -442,7 +442,7 @@ public class DebuggerLangkah {
             bacaTepat(masuk, balas);
             for (int i = 0; i < j.length; i++) {
                 if (j[i] != balas[i]) {
-                    throw new IOException("Jawaban jabat tangan JDWP tidak cocok.");
+                    throw new IOException(TeksUI.t("Jawaban jabat tangan JDWP tidak cocok."));
                 }
             }
         }
@@ -453,7 +453,7 @@ public class DebuggerLangkah {
             bacaTepat(masuk, balas);
             for (int i = 0; i < j.length; i++) {
                 if (j[i] != balas[i]) {
-                    throw new IOException("Jawaban jabat tangan JDWP tidak cocok.");
+                    throw new IOException(TeksUI.t("Jawaban jabat tangan JDWP tidak cocok."));
                 }
             }
             keluar.write(j);
@@ -503,9 +503,9 @@ public class DebuggerLangkah {
             } catch (IOException e) {
                 try { s.close(); } catch (Throwable ignored) {
                 }
-                throw new IOException("Tidak bisa tersambung ke JDWP " + host + ":" + port
-                        + " (" + e.getMessage() + "). Tanpa adb forward atau agen "
-                        + "--attach-agent, tidak ada yang mendengarkan di port itu.", e);
+                throw new IOException(TeksUI.t("Tidak bisa tersambung ke JDWP ") + host + ":" + port
+                        + " (" + e.getMessage() + TeksUI.t("). Tanpa adb forward atau agen ")
+                        + TeksUI.t("--attach-agent, tidak ada yang mendengarkan di port itu."), e);
             }
             soket = s;
             masuk = new DataInputStream(s.getInputStream());
@@ -530,9 +530,9 @@ public class DebuggerLangkah {
             } catch (IOException e) {
                 try { pelayan.close(); } catch (Throwable ignored) {
                 }
-                throw new IOException("Tidak ada agen JDWP yang menelepon balik ke port "
-                        + port + " (" + e.getMessage() + "). Target harus diluncurkan "
-                        + "lewat shell dengan am --attach-agent libjdwp.so.", e);
+                throw new IOException(TeksUI.t("Tidak ada agen JDWP yang menelepon balik ke port ")
+                        + port + " (" + e.getMessage() + TeksUI.t("). Target harus diluncurkan ")
+                        + TeksUI.t("lewat shell dengan am --attach-agent libjdwp.so."), e);
             } finally {
                 try { pelayan.close(); } catch (Throwable ignored) {
                 }
@@ -595,7 +595,7 @@ public class DebuggerLangkah {
             int panjang = ((kepala[0] & 0xFF) << 24) | ((kepala[1] & 0xFF) << 16)
                     | ((kepala[2] & 0xFF) << 8) | (kepala[3] & 0xFF);
             if (panjang < 11 || panjang > 16 * 1024 * 1024) {
-                throw new IOException("Panjang paket JDWP tidak sah: " + panjang + ".");
+                throw new IOException(TeksUI.t("Panjang paket JDWP tidak sah: ") + panjang + ".");
             }
             byte[] paket = new byte[panjang];
             System.arraycopy(kepala, 0, paket, 0, 4);
@@ -608,7 +608,7 @@ public class DebuggerLangkah {
             int baca = 0;
             while (baca < len) {
                 int n = in.read(buf, off + baca, len - baca);
-                if (n < 0) throw new IOException("Sambungan JDWP terputus.");
+                if (n < 0) throw new IOException(TeksUI.t("Sambungan JDWP terputus."));
                 baca += n;
             }
         }
@@ -619,7 +619,7 @@ public class DebuggerLangkah {
          * untuk bacaPeristiwa().
          */
         public byte[] kirim(int setPerintah, int perintah, byte[] data) throws IOException {
-            if (!tersambung) throw new IOException("Belum tersambung ke JDWP.");
+            if (!tersambung) throw new IOException(TeksUI.t("Belum tersambung ke JDWP."));
             int id = idBerikut;
             idBerikut += 2;
             java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream();
@@ -645,8 +645,8 @@ public class DebuggerLangkah {
                 if (idBalas != id) continue;
                 int galat = ((paket[9] & 0xFF) << 8) | (paket[10] & 0xFF);
                 if (galat != 0) {
-                    throw new JdwpGalat(galat, "Perintah JDWP " + setPerintah + "/"
-                            + perintah + " ditolak: " + pesanGalat(galat) + " (" + galat + ").");
+                    throw new JdwpGalat(galat, TeksUI.t("Perintah JDWP ") + setPerintah + "/"
+                            + perintah + TeksUI.t(" ditolak: ") + pesanGalat(galat) + " (" + galat + ").");
                 }
                 byte[] isi = new byte[paket.length - 11];
                 System.arraycopy(paket, 11, isi, 0, isi.length);
@@ -850,7 +850,7 @@ public class DebuggerLangkah {
         public List<NilaiJdwp> nilaiBingkai(long frameId, int[] slot, byte[] penanda)
                 throws IOException {
             if (slot == null || penanda == null || slot.length != penanda.length) {
-                throw new IOException("Daftar slot dan penanda tidak cocok.");
+                throw new IOException(TeksUI.t("Daftar slot dan penanda tidak cocok."));
             }
             java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream();
             DataOutputStream o = new DataOutputStream(b);
@@ -905,7 +905,7 @@ public class DebuggerLangkah {
                     long id = k.u64();
                     v.idObjek = id;
                     if (id == 0) return "null";
-                    return (tag == 'a' ? "larik#" : "objek#") + id;
+                    return (tag == 'a' ? TeksUI.t("larik#") : TeksUI.t("objek#")) + id;
                 }
                 case 'V': return "void";
                 default: return "?";
@@ -953,7 +953,7 @@ public class DebuggerLangkah {
             k.p = 11;
             k.u8(); // kebijakan penangguhan
             int jumlah = k.u32();
-            if (jumlah <= 0) throw new IOException("Paket peristiwa JDWP kosong.");
+            if (jumlah <= 0) throw new IOException(TeksUI.t("Paket peristiwa JDWP kosong."));
             PeristiwaJdwp p = new PeristiwaJdwp();
             p.jenis = k.u8();
             p.idPermintaan = k.u32();
@@ -969,22 +969,22 @@ public class DebuggerLangkah {
 
         static String pesanGalat(int kode) {
             switch (kode) {
-                case 10: return "thread tidak sah";
-                case 11: return "thread tidak ditangguhkan";
-                case 13: return "objek tidak sah";
-                case 20: return "kelas belum dimuat";
-                case 21: return "perintah belum diimplementasikan";
-                case 23: return "tipe tidak sah";
-                case 30: return "tidak ada lagi bingkai";
-                case 31: return "informasi tidak tersedia";
-                case 32: return "operasi tidak didukung";
-                case 35: return "metode tidak sah";
-                case 41: return "kelas tidak siap";
-                case 51: return "slot tidak sah";
-                case 52: return "lokasi tidak sah";
-                case 99: return "VM sudah mati";
-                case 112: return "tipe tidak ditemukan";
-                default: return "galat JDWP";
+                case 10: return TeksUI.t("thread tidak sah");
+                case 11: return TeksUI.t("thread tidak ditangguhkan");
+                case 13: return TeksUI.t("objek tidak sah");
+                case 20: return TeksUI.t("kelas belum dimuat");
+                case 21: return TeksUI.t("perintah belum diimplementasikan");
+                case 23: return TeksUI.t("tipe tidak sah");
+                case 30: return TeksUI.t("tidak ada lagi bingkai");
+                case 31: return TeksUI.t("informasi tidak tersedia");
+                case 32: return TeksUI.t("operasi tidak didukung");
+                case 35: return TeksUI.t("metode tidak sah");
+                case 41: return TeksUI.t("kelas tidak siap");
+                case 51: return TeksUI.t("slot tidak sah");
+                case 52: return TeksUI.t("lokasi tidak sah");
+                case 99: return TeksUI.t("VM sudah mati");
+                case 112: return TeksUI.t("tipe tidak ditemukan");
+                default: return TeksUI.t("galat JDWP");
             }
         }
     }

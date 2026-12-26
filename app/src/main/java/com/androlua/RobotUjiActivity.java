@@ -35,8 +35,10 @@ import java.util.List;
  * Logika skenarionya ada di AgenUji (murni Java, sudah diuji di komputer).
  */
 public class RobotUjiActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
     private static final String DIR_LOG = "uji-robot";
 
     private Spinner spProyek;
@@ -141,7 +143,7 @@ public class RobotUjiActivity extends Activity {
 
     private void muatDaftar() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (adapterProyek != null) adapterProyek.notifyDataSetChanged();
     }
 
@@ -150,7 +152,7 @@ public class RobotUjiActivity extends Activity {
             toast("Pilih dulu proyeknya.");
             return null;
         }
-        return new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
+        return new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
     }
 
     private void buatSkenario() {
@@ -217,7 +219,7 @@ public class RobotUjiActivity extends Activity {
             dirProyekAktif = dir;
         }
         if (skenario == null || skenario.isEmpty()) {
-            toast("Belum ada skenario. Tekan Buat Skenario Otomatis dulu.");
+            toast(TeksUI.t("Belum ada skenario. Tekan Buat Skenario Otomatis dulu."));
             announce(TeksUI.t("Belum ada skenario. Tekan Buat Skenario Otomatis dulu."));
             return;
         }
@@ -237,7 +239,7 @@ public class RobotUjiActivity extends Activity {
 
     private void suntikkanAgen() {
         if (skenario == null || skenario.isEmpty()) {
-            toast("Belum ada skenario. Tekan Buat Skenario Otomatis dulu.");
+            toast(TeksUI.t("Belum ada skenario. Tekan Buat Skenario Otomatis dulu."));
             announce(TeksUI.t("Belum ada skenario. Tekan Buat Skenario Otomatis dulu."));
             return;
         }

@@ -3,6 +3,7 @@ package com.androlua;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Katalog 50 bahasa aplikasi (perintah al kautsar 2026-11-23) — logika
@@ -30,9 +31,37 @@ public class Bahasa {
             this.namaAsli = namaAsli;
         }
 
-        /** Label satu baris untuk daftar: "Spanyol — Español". */
+        /**
+         * Nama bahasa ini dalam bahasa aplikasi aktif, dari data
+         * Locale perangkat (mis. bahasa aktif Inggris: "Spanish";
+         * aktif Spanyol: "español"). Bila Locale tidak mengenal
+         * pasangan itu (hasilnya hanya kode), nama asli dipakai.
+         */
+        public String namaDalamBahasaAktif() {
+            try {
+                Locale sendiri = new Locale(kode);
+                Locale aktif = new Locale(TeksUI.kodeAktif);
+                String hasil = sendiri.getDisplayLanguage(aktif);
+                if (hasil != null && hasil.length() > 0
+                        && !hasil.equalsIgnoreCase(kode)) {
+                    return Character.toUpperCase(hasil.charAt(0))
+                            + hasil.substring(1);
+                }
+            } catch (Throwable ignored) {
+            }
+            return namaAsli;
+        }
+
+        /**
+         * Label satu baris untuk daftar, mengikuti bahasa aplikasi:
+         * nama dalam bahasa aktif + nama aslinya, mis. aktif Inggris
+         * "Spanish — Español", aktif Indonesia "Spanyol — Español".
+         * Bila keduanya sama, cukup satu nama.
+         */
         public String label() {
-            return nama + " — " + namaAsli;
+            String dalam = namaDalamBahasaAktif();
+            if (dalam.equalsIgnoreCase(namaAsli)) return namaAsli;
+            return dalam + " — " + namaAsli;
         }
     }
 
@@ -121,7 +150,8 @@ public class Bahasa {
         List<Entri> hasil = new ArrayList<Entri>();
         for (Entri e : SEMUA) {
             if (e.kode.contains(k) || e.nama.toLowerCase().contains(k)
-                    || e.namaAsli.toLowerCase().contains(k)) {
+                    || e.namaAsli.toLowerCase().contains(k)
+                    || e.namaDalamBahasaAktif().toLowerCase().contains(k)) {
                 hasil.add(e);
             }
         }
@@ -147,9 +177,9 @@ public class Bahasa {
     public static String labelPilihan(String pilihan, String kodeSistem) {
         if (pilihan == null || SISTEM.equals(pilihan)) {
             Entri s = dariKode(kodeSistem);
-            return "Ikuti Sistem" + (s != null ? " (" + s.nama + ")" : "");
+            return TeksUI.t("Ikuti Sistem") + (s != null ? " (" + s.label() + ")" : "");
         }
         Entri e = dariKode(pilihan);
-        return e != null ? e.label() : "Ikuti Sistem";
+        return e != null ? e.label() : TeksUI.t("Ikuti Sistem");
     }
 }

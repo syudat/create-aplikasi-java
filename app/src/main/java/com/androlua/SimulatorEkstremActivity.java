@@ -62,8 +62,10 @@ import java.util.regex.Pattern;
  * yang sebenarnya dilaporkan dari ConnectivityManager.
  */
 public class SimulatorEkstremActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
 
     private Spinner spProyek;
     private ArrayAdapter<String> adapterProyek;
@@ -105,7 +107,7 @@ public class SimulatorEkstremActivity extends Activity {
             @Override
             public void onItemSelected(android.widget.AdapterView<?> p, View v, int pos, long id) {
                 if (spProyek.getSelectedItem() != null) {
-                    dirAktif = new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
+                    dirAktif = new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
                 }
             }
 
@@ -175,10 +177,10 @@ public class SimulatorEkstremActivity extends Activity {
 
     private void muatDaftar() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (adapterProyek != null) adapterProyek.notifyDataSetChanged();
         if (spProyek != null && spProyek.getSelectedItem() != null) {
-            dirAktif = new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
+            dirAktif = new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
         }
     }
 
@@ -215,7 +217,7 @@ public class SimulatorEkstremActivity extends Activity {
             toast(TeksUI.t("Pilih dulu proyeknya."));
             return;
         }
-        tvHasil.setText(TeksUI.t("Jalankan Simulasi") + "...");
+        tvHasil.setText(TeksUI.t("Jalankan Simulasi") + TeksUI.t("..."));
         bJalankan.setEnabled(false);
         new Thread(new Runnable() {
             @Override
@@ -549,7 +551,7 @@ public class SimulatorEkstremActivity extends Activity {
             toast(TeksUI.t("Pilih dulu proyeknya."));
             return;
         }
-        tvHasil.setText(TeksUI.t("Matikan Proses Aplikasi Proyek") + "...");
+        tvHasil.setText(TeksUI.t("Matikan Proses Aplikasi Proyek") + TeksUI.t("..."));
         bMatikanProyek.setEnabled(false);
         new Thread(new Runnable() {
             @Override

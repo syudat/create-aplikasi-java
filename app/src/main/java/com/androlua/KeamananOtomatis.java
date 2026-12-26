@@ -69,7 +69,7 @@ public class KeamananOtomatis {
         "Kirim data via HTTP",
         "Kirim SMS",
         "Telepon keluar",
-        "Kata sandi/kunci hardcoded",
+        TeksUI.t("Kata sandi/kunci hardcoded"),
         "WebView tanpa perlindungan",
         "Komponen diekspor",
         "Lalu lintas teks biasa (http)",
@@ -77,22 +77,22 @@ public class KeamananOtomatis {
 
     /** Izin berbahaya beserta penjelasan risikonya. */
     private static final String[][] IZIN_BERBAHAYA = {
-        {"ACCESS_FINE_LOCATION", "lokasi tepat pengguna"},
-        {"ACCESS_COARSE_LOCATION", "lokasi kasar pengguna"},
-        {"ACCESS_BACKGROUND_LOCATION", "lokasi pengguna di latar belakang"},
-        {"SEND_SMS", "mengirim SMS (bisa berbayar)"},
-        {"READ_SMS", "membaca SMS pengguna"},
-        {"RECEIVE_SMS", "menerima SMS pengguna"},
-        {"CALL_PHONE", "menelpon tanpa lewat aplikasi telepon"},
+        {"ACCESS_FINE_LOCATION", TeksUI.t("lokasi tepat pengguna")},
+        {"ACCESS_COARSE_LOCATION", TeksUI.t("lokasi kasar pengguna")},
+        {"ACCESS_BACKGROUND_LOCATION", TeksUI.t("lokasi pengguna di latar belakang")},
+        {"SEND_SMS", TeksUI.t("mengirim SMS (bisa berbayar)")},
+        {"READ_SMS", TeksUI.t("membaca SMS pengguna")},
+        {"RECEIVE_SMS", TeksUI.t("menerima SMS pengguna")},
+        {"CALL_PHONE", TeksUI.t("menelpon tanpa lewat aplikasi telepon")},
         {"READ_CALL_LOG", "membaca riwayat panggilan"},
         {"CAMERA", "membuka kamera"},
         {"RECORD_AUDIO", "merekam suara/mikrofon"},
-        {"READ_CONTACTS", "membaca kontak pengguna"},
-        {"WRITE_CONTACTS", "mengubah kontak pengguna"},
-        {"READ_EXTERNAL_STORAGE", "membaca penyimpanan pengguna"},
-        {"WRITE_EXTERNAL_STORAGE", "menulis penyimpanan pengguna"},
-        {"READ_MEDIA_IMAGES", "membaca foto pengguna"},
-        {"BODY_SENSORS", "membaca sensor tubuh pengguna"},
+        {"READ_CONTACTS", TeksUI.t("membaca kontak pengguna")},
+        {"WRITE_CONTACTS", TeksUI.t("mengubah kontak pengguna")},
+        {"READ_EXTERNAL_STORAGE", TeksUI.t("membaca penyimpanan pengguna")},
+        {"WRITE_EXTERNAL_STORAGE", TeksUI.t("menulis penyimpanan pengguna")},
+        {"READ_MEDIA_IMAGES", TeksUI.t("membaca foto pengguna")},
+        {"BODY_SENSORS", TeksUI.t("membaca sensor tubuh pengguna")},
     };
 
     /** Pola pengiriman data via HTTP (kode). */
@@ -159,26 +159,26 @@ public class KeamananOtomatis {
             if ("BAHAYA".equals(temuan.get(i).level)) bahaya++;
             else if ("PERINGATAN".equals(temuan.get(i).level)) peringatan++;
         }
-        sb.append("Hasil periksa keamanan proyek ").append(dirProyek.getName())
-                .append(": ").append(bahaya).append(" BAHAYA, ")
-                .append(peringatan).append(" PERINGATAN.\n");
-        sb.append("Ringkasan per pemeriksaan:\n");
+        sb.append(TeksUI.t("Hasil periksa keamanan proyek ")).append(dirProyek.getName())
+                .append(": ").append(bahaya).append(" ").append(TeksUI.t("BAHAYA")).append(", ")
+                .append(peringatan).append(" ").append(TeksUI.t("PERINGATAN")).append(".\n");
+        sb.append(TeksUI.t("Ringkasan per pemeriksaan:\n"));
         for (int i = 0; i < NAMA_JENIS.length; i++) {
-            sb.append("- ").append(NAMA_JENIS[i]).append(": ")
-                    .append(levelJenis(temuan, NAMA_JENIS[i])).append("\n");
+            sb.append("- ").append(TeksUI.t(NAMA_JENIS[i])).append(": ")
+                    .append(TeksUI.t(levelJenis(temuan, NAMA_JENIS[i]))).append("\n");
         }
         if (temuan.isEmpty()) {
-            sb.append("Semua pemeriksaan AMAN — tidak ada temuan keamanan.\n");
+            sb.append(TeksUI.t("Semua pemeriksaan AMAN — tidak ada temuan keamanan.\n"));
             return sb.toString();
         }
-        sb.append("Temuan:\n");
+        sb.append(TeksUI.t("Temuan:\n"));
         for (int i = 0; i < temuan.size(); i++) {
             Temuan t = temuan.get(i);
             sb.append(t.berkas);
             if (t.baris > 0) sb.append(":").append(t.baris);
-            sb.append(" [").append(t.level).append("] [").append(t.jenis)
+            sb.append(" [").append(TeksUI.t(t.level)).append("] [").append(TeksUI.t(t.jenis))
                     .append("] ").append(t.pesan)
-                    .append(" Saran: ").append(t.saran).append("\n");
+                    .append(TeksUI.t(" Saran: ")).append(t.saran).append("\n");
         }
         return sb.toString();
     }
@@ -203,9 +203,9 @@ public class KeamananOtomatis {
                 int barisKe = cariBaris(baris, izin);
                 if (barisKe >= 0) {
                     hasil.add(new Temuan(rel, barisKe + 1, NAMA_JENIS[0], "PERINGATAN",
-                            "Memakai izin " + izin + " (" + IZIN_BERBAHAYA[i][1] + ").",
-                            "Pastikan izin itu memang dibutuhkan; jelaskan ke pengguna "
-                                    + "kenapa aplikasi membutuhkannya sebelum meminta izin."));
+                            TeksUI.t("Memakai izin ") + izin + " (" + IZIN_BERBAHAYA[i][1] + ").",
+                            TeksUI.t("Pastikan izin itu memang dibutuhkan; jelaskan ke pengguna ")
+                                    + TeksUI.t("kenapa aplikasi membutuhkannya sebelum meminta izin.")));
                 }
             }
         }
@@ -226,19 +226,19 @@ public class KeamananOtomatis {
                     if (launcher) continue;
                     hasil.add(new Temuan(rel, i + 1, NAMA_JENIS[6],
                             adaIzin ? "PERINGATAN" : "BAHAYA",
-                            "Komponen diekspor (android:exported=\"true\")"
-                                    + (adaIzin ? " dengan izin." : " TANPA izin pelindung")
-                                    + " — aplikasi lain bisa membukanya.",
+                            TeksUI.t("Komponen diekspor (android:exported=\"true\")")
+                                    + (adaIzin ? TeksUI.t(" dengan izin.") : TeksUI.t(" TANPA izin pelindung"))
+                                    + TeksUI.t(" — aplikasi lain bisa membukanya."),
                             adaIzin
-                                    ? "Periksa lagi apakah komponen ini memang harus bisa dibuka aplikasi lain."
-                                    : "Tambahkan android:permission, atau ubah jadi exported=\"false\" "
-                                            + "bila tidak perlu dibuka aplikasi lain."));
+                                    ? TeksUI.t("Periksa lagi apakah komponen ini memang harus bisa dibuka aplikasi lain.")
+                                    : TeksUI.t("Tambahkan android:permission, atau ubah jadi exported=\"false\" ")
+                                            + TeksUI.t("bila tidak perlu dibuka aplikasi lain.")));
                 }
                 // (8b) Lalu lintas teks biasa dipaksa aktif.
                 if (t.contains("android:usesCleartextTraffic=\"true\"")) {
                     hasil.add(new Temuan(rel, i + 1, NAMA_JENIS[7], "BAHAYA",
-                            "usesCleartextTraffic=\"true\" — aplikasi diizinkan memakai http tanpa enkripsi.",
-                            "Hapus atribut ini dan pakai https; data lewat http bisa dibaca orang lain."));
+                            TeksUI.t("usesCleartextTraffic=\"true\" — aplikasi diizinkan memakai http tanpa enkripsi."),
+                            TeksUI.t("Hapus atribut ini dan pakai https; data lewat http bisa dibaca orang lain.")));
                 }
             }
         }
@@ -252,9 +252,9 @@ public class KeamananOtomatis {
             for (int k = 0; k < POLA_HTTP.length; k++) {
                 if (t.contains(POLA_HTTP[k])) {
                     hasil.add(new Temuan(rel, i + 1, NAMA_JENIS[1], "PERINGATAN",
-                            "Mengirim data via HTTP (\"" + POLA_HTTP[k] + "\").",
-                            "Pastikan data yang dikirim memang perlu dan tujuannya tepercaya; "
-                                    + "pakai https, bukan http."));
+                            TeksUI.t("Mengirim data via HTTP (\"") + POLA_HTTP[k] + "\").",
+                            TeksUI.t("Pastikan data yang dikirim memang perlu dan tujuannya tepercaya; ")
+                                    + TeksUI.t("pakai https, bukan http.")));
                     break;
                 }
             }
@@ -262,8 +262,8 @@ public class KeamananOtomatis {
             for (int k = 0; k < POLA_SMS.length; k++) {
                 if (t.contains(POLA_SMS[k])) {
                     hasil.add(new Temuan(rel, i + 1, NAMA_JENIS[2], "PERINGATAN",
-                            "Mengirim SMS (\"" + POLA_SMS[k] + "\").",
-                            "SMS bisa berbayar; pastikan pengguna tahu dan menyetujui sebelum SMS dikirim."));
+                            TeksUI.t("Mengirim SMS (\"") + POLA_SMS[k] + "\").",
+                            TeksUI.t("SMS bisa berbayar; pastikan pengguna tahu dan menyetujui sebelum SMS dikirim.")));
                     break;
                 }
             }
@@ -271,9 +271,9 @@ public class KeamananOtomatis {
             for (int k = 0; k < POLA_TELEPON.length; k++) {
                 if (t.contains(POLA_TELEPON[k])) {
                     hasil.add(new Temuan(rel, i + 1, NAMA_JENIS[3], "PERINGATAN",
-                            "Menelpon langsung (\"" + POLA_TELEPON[k] + "\").",
-                            "Telepon langsung bisa berbayar; lebih aman pakai ACTION_DIAL "
-                                    + "(pengguna yang menekan tombol panggil)."));
+                            TeksUI.t("Menelpon langsung (\"") + POLA_TELEPON[k] + "\").",
+                            TeksUI.t("Telepon langsung bisa berbayar; lebih aman pakai ACTION_DIAL ")
+                                    + TeksUI.t("(pengguna yang menekan tombol panggil).")));
                     break;
                 }
             }
@@ -281,16 +281,16 @@ public class KeamananOtomatis {
             Matcher m = POLA_RAHASIA.matcher(t);
             if (m.find()) {
                 hasil.add(new Temuan(rel, i + 1, NAMA_JENIS[4], "BAHAYA",
-                        "Kata sandi/kunci tertulis langsung di kode (\"" + m.group(1) + "\").",
-                        "Jangan tulis kata sandi di kode — siapa pun yang membongkar APK bisa "
-                                + "membacanya. Minta pengguna memasukkannya sendiri, atau simpan di server."));
+                        TeksUI.t("Kata sandi/kunci tertulis langsung di kode (\"") + m.group(1) + "\").",
+                        TeksUI.t("Jangan tulis kata sandi di kode — siapa pun yang membongkar APK bisa ")
+                                + TeksUI.t("membacanya. Minta pengguna memasukkannya sendiri, atau simpan di server.")));
             } else if (nama.endsWith(".xml")) {
                 Matcher mx = POLA_RAHASIA_XML.matcher(t);
                 if (mx.find()) {
                     hasil.add(new Temuan(rel, i + 1, NAMA_JENIS[4], "BAHAYA",
-                            "Kata sandi/kunci tertulis di XML (\"" + mx.group(1) + "\").",
-                            "Jangan tulis kata sandi di berkas proyek — siapa pun yang membongkar "
-                                    + "APK bisa membacanya."));
+                            TeksUI.t("Kata sandi/kunci tertulis di XML (\"") + mx.group(1) + "\").",
+                            TeksUI.t("Jangan tulis kata sandi di berkas proyek — siapa pun yang membongkar ")
+                                    + TeksUI.t("APK bisa membacanya.")));
                 }
             }
             // (6) WebView tanpa perlindungan.
@@ -298,27 +298,27 @@ public class KeamananOtomatis {
                 jsAktif = true;
                 barisJs = i;
                 hasil.add(new Temuan(rel, i + 1, NAMA_JENIS[5], "PERINGATAN",
-                        "WebView mengaktifkan JavaScript.",
-                        "JavaScript di WebView bisa dipakai halaman jahat; aktifkan hanya "
-                                + "bila memang dibutuhkan."));
+                        TeksUI.t("WebView mengaktifkan JavaScript."),
+                        TeksUI.t("JavaScript di WebView bisa dipakai halaman jahat; aktifkan hanya ")
+                                + TeksUI.t("bila memang dibutuhkan.")));
             }
             if (t.contains("setAllowFileAccess(true)")
                     || t.contains("addJavascriptInterface")) {
                 hasil.add(new Temuan(rel, i + 1, NAMA_JENIS[5], "BAHAYA",
                         "WebView " + (t.contains("addJavascriptInterface")
-                                ? "memasang addJavascriptInterface"
-                                : "mengizinkan akses berkas")
-                                + " — halaman web bisa mengakses kode/berkas aplikasi.",
-                        "Matikan akses berkas (setAllowFileAccess(false)) dan hindari "
-                                + "addJavascriptInterface kecuali benar-benar perlu dan terpercaya."));
+                                ? TeksUI.t("memasang addJavascriptInterface")
+                                : TeksUI.t("mengizinkan akses berkas"))
+                                + TeksUI.t(" — halaman web bisa mengakses kode/berkas aplikasi."),
+                        TeksUI.t("Matikan akses berkas (setAllowFileAccess(false)) dan hindari ")
+                                + TeksUI.t("addJavascriptInterface kecuali benar-benar perlu dan terpercaya.")));
             }
             // (8a) URL http:// di kode — lewati deklarasi xmlns Android
             // (http://schemas.android.com/...) yang ada di setiap manifest;
             // itu pengenal namespace, bukan alamat jaringan.
             if (t.contains("http://") && !t.contains("schemas.android.com")) {
                 hasil.add(new Temuan(rel, i + 1, NAMA_JENIS[7], "PERINGATAN",
-                        "Memakai alamat http:// (tanpa enkripsi).",
-                        "Ganti ke https:// supaya data tidak bisa dibaca orang lain di jalan."));
+                        TeksUI.t("Memakai alamat http:// (tanpa enkripsi)."),
+                        TeksUI.t("Ganti ke https:// supaya data tidak bisa dibaca orang lain di jalan.")));
             }
         }
         // Catatan gabungan: JS aktif + akses berkas sudah ditandai BAHAYA di

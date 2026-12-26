@@ -154,19 +154,19 @@ public class BangunCompose {
         try {
             pluginDexJar = ekstrakAset("alat/compose/compose-compiler-dex.jar", new File(cache, "compose-compiler-dex.jar"));
         } catch (IOException e) {
-            throw new IOException("Plugin compiler Compose tidak ditemukan di aplikasi (alat/compose/compose-compiler-dex.jar hilang). Coba pasang ulang aplikasi Kautsar Builder.", e);
+            throw new IOException(TeksUI.t("Plugin compiler Compose tidak ditemukan di aplikasi (alat/compose/compose-compiler-dex.jar hilang). Coba pasang ulang aplikasi Kautsar Builder."), e);
         }
         if (pluginDexJar.length() < 100L * 1024)
-            throw new IOException("Plugin compiler Compose rusak (alat/compose/compose-compiler-dex.jar hanya "
+            throw new IOException(TeksUI.t("Plugin compiler Compose rusak (alat/compose/compose-compiler-dex.jar hanya ")
                     + pluginDexJar.length() + TeksUI.t(" bita, seharusnya sekitar 400 KB). Coba pasang ulang aplikasi Kautsar Builder."));
         File runtimeJar;
         try {
             runtimeJar = ekstrakAset("alat/compose/compose-runtime.jar", new File(cache, "compose-runtime.jar"));
         } catch (IOException e) {
-            throw new IOException("Runtime Compose tidak ditemukan di aplikasi (alat/compose/compose-runtime.jar hilang). Coba pasang ulang aplikasi Kautsar Builder.", e);
+            throw new IOException(TeksUI.t("Runtime Compose tidak ditemukan di aplikasi (alat/compose/compose-runtime.jar hilang). Coba pasang ulang aplikasi Kautsar Builder."), e);
         }
         if (runtimeJar.length() < 10L * 1024 * 1024)
-            throw new IOException("Runtime Compose rusak (alat/compose/compose-runtime.jar hanya "
+            throw new IOException(TeksUI.t("Runtime Compose rusak (alat/compose/compose-runtime.jar hanya ")
                     + runtimeJar.length() + TeksUI.t(" bita, seharusnya sekitar 16 MB). Coba pasang ulang aplikasi Kautsar Builder."));
         File stdlibJar = ekstrakAset("alat/kotlin-stdlib-1.9.24.jar", new File(cache, "kotlin-stdlib-1.9.24.jar"));
         File scriptJar = ekstrakAset("alat/kotlin-script-runtime-1.9.24.jar", new File(cache, "kotlin-script-runtime-1.9.24.jar"));

@@ -100,7 +100,7 @@ public class PenerjemahKodeActivity extends Activity {
 
         label(r, TeksUI.t("Kode sumber:"), false);
         tvSumber = new TextView(this);
-        tvSumber.setText("Belum ada berkas yang dipilih.");
+        tvSumber.setText(TeksUI.t("Belum ada berkas yang dipilih."));
         tvSumber.setTextSize(13);
         tvSumber.setTypeface(android.graphics.Typeface.MONOSPACE);
         tvSumber.setTextIsSelectable(true);
@@ -109,7 +109,7 @@ public class PenerjemahKodeActivity extends Activity {
 
         label(r, TeksUI.t("Hasil terjemahan:"), false);
         tvHasil = new TextView(this);
-        tvHasil.setText("Belum ada hasil.");
+        tvHasil.setText(TeksUI.t("Belum ada hasil."));
         tvHasil.setTextSize(13);
         tvHasil.setTypeface(android.graphics.Typeface.MONOSPACE);
         tvHasil.setTextIsSelectable(true);
@@ -145,7 +145,7 @@ public class PenerjemahKodeActivity extends Activity {
     }
 
     private void pilihProyek() {
-        final List<String> nama = InfoProyek.daftarNama(new File(BuatProyekHelper.root()));
+        final List<String> nama = InfoProyek.daftarNama(new File(BuatProyekHelper.root(this)));
         if (nama.isEmpty()) {
             Toast.makeText(this, TeksUI.t("Belum ada proyek."), Toast.LENGTH_SHORT).show();
             announce(TeksUI.t("Belum ada proyek. Buat dulu lewat Buat Project."));
@@ -157,14 +157,14 @@ public class PenerjemahKodeActivity extends Activity {
                 .setItems(item, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int which) {
-                        dirProyek = new File(BuatProyekHelper.root(), item[which]);
+                        dirProyek = new File(BuatProyekHelper.root(PenerjemahKodeActivity.this), item[which]);
                         berkasSumber = null;
                         kodeSumber = "";
                         hasilTerjemah = null;
-                        tvProyek.setText("Proyek: " + item[which]);
-                        tvBerkas.setText("Berkas: belum dipilih.");
-                        tvSumber.setText("Belum ada berkas yang dipilih.");
-                        tvHasil.setText("Belum ada hasil.");
+                        tvProyek.setText(TeksUI.t("Proyek: ") + item[which]);
+                        tvBerkas.setText(TeksUI.t("Berkas: belum dipilih."));
+                        tvSumber.setText(TeksUI.t("Belum ada berkas yang dipilih."));
+                        tvHasil.setText(TeksUI.t("Belum ada hasil."));
                         btnSimpan.setEnabled(false);
                         announce(TeksUI.t("Proyek dipilih: ") + item[which]);
                     }
@@ -202,7 +202,7 @@ public class PenerjemahKodeActivity extends Activity {
                         tvSumber.setText(kodeSumber.isEmpty()
                                 ? TeksUI.t("(berkas kosong atau gagal dibaca)")
                                 : kodeSumber);
-                        tvHasil.setText("Belum ada hasil.");
+                        tvHasil.setText(TeksUI.t("Belum ada hasil."));
                         btnSimpan.setEnabled(false);
                         // Arah bawaan mengikuti ekstensi sumber.
                         String nama = berkasSumber.getName().toLowerCase(Locale.ROOT);

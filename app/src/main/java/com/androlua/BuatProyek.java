@@ -1,5 +1,6 @@
 package com.androlua;
 
+import android.content.Context;
 import android.os.Environment;
 import android.util.Base64;
 import com.androlua.TemplateDasar.Param;
@@ -28,9 +29,14 @@ public class BuatProyek {
     private static final String AKSARA_SEED =
             "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
 
-    /** Folder proyek: Download/project. */
+    /** Folder proyek bawaan: Download/project (tanpa konteks). */
     public static File folderProyek() {
-        return new File(Environment.getExternalStorageDirectory(), "Download/project");
+        return FolderProyek.bawaan();
+    }
+
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    public static File folderProyek(Context ctx) {
+        return FolderProyek.folder(ctx);
     }
 
     /** Buat kata sandi proyek acak 16 karakter (lisensi). */
@@ -251,7 +257,19 @@ public class BuatProyek {
         return "OK:" + dir.getAbsolutePath();
     }
 
-    /** Buat proyek di folder Download/project (dipakai layar Buat Proyek). */
+    /**
+     * Buat proyek di folder proyek aktif menurut Pengaturan
+     * (dipakai layar Buat Proyek).
+     */
+    public static String buat(Param p, Context ctx) {
+        return buat(p, folderProyek(ctx));
+    }
+
+    /**
+     * Buat proyek di folder bawaan Download/project. Hanya untuk
+     * pemanggil lama tanpa konteks; layar baru memakai buat(Param, Context)
+     * supaya folder proyek kustom dihormati.
+     */
     public static String buat(Param p) {
         return buat(p, folderProyek());
     }

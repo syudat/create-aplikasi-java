@@ -305,10 +305,10 @@ public class PemasangApkActivity extends Activity {
         try {
             File dir = new File(getCacheDir(), "pemasang");
             if (!dir.exists()) dir.mkdirs();
-            String namaAman = namaBerkas.replaceAll("[^A-Za-z0-9._-]", "_");
+            String namaAman = namaBerkas.replaceAll("[^A-Za-z0-9._-]TeksUI.t(", ")_");
             berkasSalinan = new File(dir, namaAman);
             InputStream in = getContentResolver().openInputStream(uriApk);
-            if (in == null) throw new java.io.IOException("Tidak bisa membaca berkas.");
+            if (in == null) throw new java.io.IOException(TeksUI.t("Tidak bisa membaca berkas."));
             OutputStream out = new FileOutputStream(berkasSalinan);
             try {
                 byte[] buf = new byte[65536];
@@ -336,26 +336,26 @@ public class PemasangApkActivity extends Activity {
                 // Semua bagian harus satu paket yang sama; bagian pertama = base.
                 infoArsip = bacaArsip(berkasBagian.get(0).getAbsolutePath());
                 if (infoArsip == null) {
-                    throw new java.io.IOException("Berkas APK utama di bundel rusak.");
+                    throw new java.io.IOException(TeksUI.t("Berkas APK utama di bundel rusak."));
                 }
                 namaPaket = infoArsip.packageName;
                 for (int i = 1; i < berkasBagian.size(); i++) {
                     PackageInfo pi = bacaArsip(berkasBagian.get(i).getAbsolutePath());
                     if (pi == null || !namaPaket.equals(pi.packageName)) {
-                        throw new java.io.IOException("Semua bagian bundel harus dari paket yang sama.");
+                        throw new java.io.IOException(TeksUI.t("Semua bagian bundel harus dari paket yang sama."));
                     }
                 }
                 if (bundel.paketDariManifest.length() > 0
                         && !bundel.paketDariManifest.equals(namaPaket)) {
-                    throw new java.io.IOException("Paket di manifest bundel berbeda dengan isi APK.");
+                    throw new java.io.IOException(TeksUI.t("Paket di manifest bundel berbeda dengan isi APK."));
                 }
             } else {
                 if (!namaAman.toLowerCase(Locale.US).endsWith(".apk")) {
-                    throw new java.io.IOException("Berkas bukan APK atau bundel yang dikenal.");
+                    throw new java.io.IOException(TeksUI.t("Berkas bukan APK atau bundel yang dikenal."));
                 }
                 infoArsip = bacaArsip(berkasSalinan.getAbsolutePath());
                 if (infoArsip == null) {
-                    throw new java.io.IOException("Berkas bukan APK yang sah atau rusak.");
+                    throw new java.io.IOException(TeksUI.t("Berkas bukan APK yang sah atau rusak."));
                 }
                 namaPaket = infoArsip.packageName;
                 berkasBagian.clear();
@@ -386,31 +386,31 @@ public class PemasangApkActivity extends Activity {
      */
     private String pesanGalat(String mentah) {
         if (mentah == null) return "";
-        if (mentah.equals("Tidak bisa membaca berkas.")) {
+        if (mentah.equals(TeksUI.t("Tidak bisa membaca berkas."))) {
             return TeksUI.t("Tidak bisa membaca berkas.");
         }
-        if (mentah.equals("Berkas bukan APK yang sah atau rusak.")) {
+        if (mentah.equals(TeksUI.t("Berkas bukan APK yang sah atau rusak."))) {
             return TeksUI.t("Berkas bukan APK yang sah atau rusak.");
         }
-        if (mentah.equals("Berkas bukan APK atau bundel yang dikenal.")) {
+        if (mentah.equals(TeksUI.t("Berkas bukan APK atau bundel yang dikenal."))) {
             return TeksUI.t("Berkas bukan APK atau bundel yang dikenal.");
         }
-        if (mentah.equals("Berkas APK utama di bundel rusak.")) {
+        if (mentah.equals(TeksUI.t("Berkas APK utama di bundel rusak."))) {
             return TeksUI.t("Berkas APK utama di bundel rusak.");
         }
-        if (mentah.equals("Semua bagian bundel harus dari paket yang sama.")) {
+        if (mentah.equals(TeksUI.t("Semua bagian bundel harus dari paket yang sama."))) {
             return TeksUI.t("Semua bagian bundel harus dari paket yang sama.");
         }
-        if (mentah.equals("Paket di manifest bundel berbeda dengan isi APK.")) {
+        if (mentah.equals(TeksUI.t("Paket di manifest bundel berbeda dengan isi APK."))) {
             return TeksUI.t("Paket di manifest bundel berbeda dengan isi APK.");
         }
-        if (mentah.equals("Bundel tidak berisi berkas APK.")) {
+        if (mentah.equals(TeksUI.t("Bundel tidak berisi berkas APK."))) {
             return TeksUI.t("Bundel tidak berisi berkas APK.");
         }
-        if (mentah.startsWith("Entri bundel tidak aman")) {
+        if (mentah.startsWith(TeksUI.t("Entri bundel tidak aman"))) {
             return TeksUI.t("Entri bundel tidak aman.");
         }
-        if (mentah.equals("Berkas bundel tidak ditemukan.")) {
+        if (mentah.equals(TeksUI.t("Berkas bundel tidak ditemukan."))) {
             return TeksUI.t("Berkas bundel tidak ditemukan.");
         }
         return mentah;
@@ -469,13 +469,13 @@ public class PemasangApkActivity extends Activity {
         if (infoArsip.versionName != null) {
             info.append("\n").append(TeksUI.t("Versi:")).append(" ").append(infoArsip.versionName);
         }
-        info.append(" (").append(TeksUI.t("kode")).append(" ").append(kodeVersi(infoArsip)).append(")");
+        info.append(" (").append("kode").append(" ").append(kodeVersi(infoArsip)).append(")");
         try {
             ApplicationInfo ai = infoArsip.applicationInfo;
             info.append("\n").append(TeksUI.t("Android minimal:")).append(" ")
-                    .append("API ").append(ai.minSdkVersion);
+                    .append(TeksUI.t("API ")).append(ai.minSdkVersion);
             if (Build.VERSION.SDK_INT >= 24) {
-                info.append(", ").append(TeksUI.t("target:")).append(" API ")
+                info.append(TeksUI.t(", ")).append(TeksUI.t("target:")).append(" API ")
                         .append(ai.targetSdkVersion);
             }
         } catch (Throwable ignored) {
@@ -930,7 +930,7 @@ public class PemasangApkActivity extends Activity {
     private void pasangLewatAdb() {
         try {
             File luar = getExternalCacheDir();
-            if (luar == null) throw new java.io.IOException("Penyimpanan luar tidak tersedia.");
+            if (luar == null) throw new java.io.IOException(TeksUI.t("Penyimpanan luar tidak tersedia."));
             File dir = new File(luar, "pemasang");
             if (!dir.exists()) dir.mkdirs();
             berkasLuarBagian.clear();
@@ -953,7 +953,7 @@ public class PemasangApkActivity extends Activity {
                                 pemegang, keluaran, galat, kunciSelesai);
                     } else {
                         String jalur = berkasLuarBagian.get(0).getAbsolutePath()
-                                .replace("'", "'\\''");
+                                .replace("'TeksUI.t(", ")'\\''");
                         jalankanPm(port, new String[]{"127.0.0.1", host},
                                 jalur, pemegang, keluaran, galat, kunciSelesai);
                     }
@@ -966,7 +966,7 @@ public class PemasangApkActivity extends Activity {
                                 pemegang, keluaran, galat, kunciSelesai);
                     } else {
                         String jalur = berkasLuarBagian.get(0).getAbsolutePath()
-                                .replace("'", "'\\''");
+                                .replace("'TeksUI.t(", ")'\\''");
                         jalankanPm(5555, new String[]{"127.0.0.1"},
                                 jalur, pemegang, keluaran, galat, kunciSelesai);
                     }
@@ -1035,7 +1035,7 @@ public class PemasangApkActivity extends Activity {
                     }
                     for (int i = 0; i < berkasLuarBagian.size(); i++) {
                         String jalur = berkasLuarBagian.get(i).getAbsolutePath()
-                                .replace("'", "'\\''");
+                                .replace("'TeksUI.t(", ")'\\''");
                         String tulis = klien.jalankanShell("cmd package install-write "
                                 + sesi + " bagian" + i + " '" + jalur + "'");
                         if (tulis == null || !tulis.contains("Success")) {

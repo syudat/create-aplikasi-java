@@ -2,7 +2,9 @@ package com.androlua;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.speech.RecognizerIntent;
 import android.speech.tts.TextToSpeech;
@@ -14,20 +16,31 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStreamWriter;
 import java.util.ArrayList;
 import java.util.Locale;
 
 /**
- * AI Pembuat Aplikasi (Tahap 3D).
+ * AI Pembuat Aplikasi (Tahap 3D, AI online menyusul).
  *
- * Pengguna mengetik (atau mendikte) deskripsi aplikasi yang diinginkan,
- * lalu AiPembuat menganalisis kata kuncinya SECARA LOKAL (tanpa internet,
- * tanpa API berbayar) dan membuat proyek sungguhan dari template yang
- * paling cocok. Hasil + penjelasan ditampilkan sebagai teks dan dibacakan
- * lewat TextToSpeech.
+ * Pengguna mengetik (atau mendikte) deskripsi aplikasi yang diinginkan.
+ * Bila kunci API provider terpilih di Pengaturan AI tersedia, tombol
+ * Buat dengan AI mengirim deskripsi ke provider online itu (lewat
+ * ArsitekCetakBiru.tanyaDenganCadangan, dengan cadangan kunci/model)
+ * dan meminta hasil terstruktur: nama proyek + MainActivity.java
+ * lengkap. Jawaban diurai AiPembuat.uraiHasilOnline, proyek Java
+ * dibuat lewat BuatProyekHelper, lalu MainActivity.java proyek itu
+ * ditimpa kode dari AI (baris package disesuaikan).
  *
- * Pembuatan proyek memakai BuatProyekHelper (jembatan buatProyek yang
- * sama seperti CreateProjectActivity).
+ * Bila kunci tidak ada, jaringan/provider gagal, atau jawaban AI
+ * tidak bisa dipakai, pembuatan jatuh kembali ke AiPembuat lokal
+ * (template kata kunci, tanpa internet) dengan pesan alasan yang
+ * jelas. Nilai kunci API tidak pernah ditampilkan.
+ *
+ * Hasil + penjelasan ditampilkan sebagai teks, diumumkan untuk
+ * TalkBack, dan dibacakan lewat TextToSpeech.
  */
 public class AiActivity extends Activity {
     private static final int MINTA_DIKTE = 1;
@@ -36,6 +49,11 @@ public class AiActivity extends Activity {
     private boolean ttsSiap = false;
     private EditText eDeskripsi;
     private TextView tvHasil;
+    private TextView tvMode;
+    private TextView tvProvider;
+    private TextView tvKunci;
+    private Button tombolBuat;
+    private boolean sedangMembuat = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -50,11 +68,14 @@ public class AiActivity extends Activity {
         heading(r, TeksUI.t("AI Pembuat Aplikasi"), 20);
         label(r, TeksUI.t("Tulis atau diktekan aplikasi yang kamu mau, saya buatkan ")
                 + TeksUI.t("proyeknya dari template yang paling cocok."), false);
+        // Label mode jujur online/lokal, diisi perbaruiLabelProvider()
+        // menurut ada tidaknya kunci provider terpilih.
+        tvMode = label(r, "", true);
 
         eDeskripsi = new EditText(this);
 
         GayaStudio.edit(eDeskripsi);
-        eDeskripsi.setHint("Contoh: aplikasi catatan dengan tombol simpan");
+        eDeskripsi.setHint(TeksUI.t("Contoh: aplikasi catatan dengan tombol simpan"));
         eDeskripsi.setSingleLine(false);
         eDeskripsi.setMinLines(2);
         r.addView(eDeskripsi, new LinearLayout.LayoutParams(
@@ -67,27 +88,20 @@ public class AiActivity extends Activity {
             }
         });
 
-        button(r, TeksUI.t("Buat dengan AI"), new View.OnClickListener() {
+        tombolBuat = button(r, TeksUI.t("Buat dengan AI"), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 buatDariDeskripsi();
             }
         });
 
-        // Pengaturan AI (2026-11-24): provider yang dipakai pembuatan
-        // aplikasi berbasis AI online + status kunci API-nya. Pembuatan
-        // proyeknya sendiri masih memakai AiPembuat lokal (tanpa
-        // internet); sambungan online penuh menyusul bertahap.
-        final String kodeProviderAi = PengaturanAiActivity.providerTerpilih(this);
-        final PenyediaAi.Provider provAi = PenyediaAi.dariKode(kodeProviderAi);
-        label(r, TeksUI.t("Provider AI aktif: ")
-                + (provAi == null ? kodeProviderAi : provAi.nama)
-                + " (" + PengaturanAiActivity.modelUtamaAktif(this) + ")", false);
-        if (PengaturanAiActivity.kunciTersedia(this, kodeProviderAi)) {
-            label(r, TeksUI.t("Kunci API untuk provider ini tersimpan"), true);
-        } else {
-            label(r, TeksUI.t("Kunci API untuk provider ini belum ada"), true);
-        }
+        // Pengaturan AI: provider terpilih + status kunci API-nya
+        // (tanpa pernah menampilkan nilai kunci). Isi label diisi
+        // perbaruiLabelProvider() dan disegarkan di onResume, supaya
+        // sesudah kembali dari Pengaturan AI labelnya tidak basi.
+        tvProvider = label(r, "", false);
+        tvKunci = label(r, "", true);
+        perbaruiLabelProvider();
         button(r, TeksUI.t("Buka Pengaturan AI"), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -104,7 +118,7 @@ public class AiActivity extends Activity {
 
         label(r, TeksUI.t("Hasil:"), false);
         tvHasil = new TextView(this);
-        tvHasil.setText("Belum ada deskripsi.");
+        tvHasil.setText(TeksUI.t("Belum ada deskripsi."));
         tvHasil.setTextSize(14);
         r.addView(tvHasil);
 
@@ -142,6 +156,35 @@ public class AiActivity extends Activity {
             ttsSiap = false;
         }
         announce(TeksUI.t("AI Pembuat Aplikasi. Tulis atau diktekan deskripsi aplikasimu."));
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        perbaruiLabelProvider();
+    }
+
+    /** Label mode online/lokal + provider + status kunci (tanpa nilai kunci). */
+    private void perbaruiLabelProvider() {
+        if (tvMode == null || tvProvider == null || tvKunci == null) return;
+        String kodeProvider = PengaturanAiActivity.providerTerpilih(this);
+        PenyediaAi.Provider prov = PenyediaAi.dariKode(kodeProvider);
+        boolean adaKunci = PengaturanAiActivity.kunciTersedia(this, kodeProvider);
+        String mode = adaKunci
+                ? TeksUI.t("Kunci API tersedia. Tombol Buat dengan AI akan meminta kode ke provider online. Bila AI online gagal, dipakai template lokal.")
+                : TeksUI.t("Belum ada kunci API, jadi tombol Buat dengan AI memakai template lokal. Tambahkan kunci di Pengaturan AI untuk memakai AI online.");
+        tvMode.setText(mode);
+        tvMode.setContentDescription(mode);
+        String provider = TeksUI.t("Provider AI aktif: ")
+                + (prov == null ? kodeProvider : prov.nama)
+                + " (" + PengaturanAiActivity.modelUtamaAktif(this) + ")";
+        tvProvider.setText(provider);
+        tvProvider.setContentDescription(provider);
+        String kunci = adaKunci
+                ? TeksUI.t("Kunci API untuk provider ini tersimpan")
+                : TeksUI.t("Kunci API untuk provider ini belum ada");
+        tvKunci.setText(kunci);
+        tvKunci.setContentDescription(kunci);
     }
 
     @Override
@@ -186,21 +229,145 @@ public class AiActivity extends Activity {
     }
 
     private void buatDariDeskripsi() {
-        String deskripsi = eDeskripsi.getText().toString().trim();
+        if (sedangMembuat) return;
+        final String deskripsi = eDeskripsi.getText().toString().trim();
         if (deskripsi.isEmpty()) {
             tampilkan(TeksUI.t("Deskripsi masih kosong. Tulis atau diktekan dulu aplikasimu."));
             return;
         }
-        AiPembuat.Hasil hasil = AiPembuat.analisis(deskripsi);
-        String dir = BuatProyekHelper.buat(this, hasil.namaProyek, hasil.tipe,
-                hasil.templateId);
+        final String kodeProvider = PengaturanAiActivity.providerTerpilih(this);
+        if (!PengaturanAiActivity.kunciTersedia(this, kodeProvider)) {
+            buatLokal(deskripsi,
+                    TeksUI.t("Belum ada kunci API untuk provider terpilih, jadi proyek dibuat dari template lokal."));
+            return;
+        }
+        // AI online di utas latar; hasil ditangani di utas UI.
+        final boolean beralihModel = PengaturanAiActivity.beralihModelAktif(this);
+        sedangMembuat = true;
+        if (tombolBuat != null) tombolBuat.setEnabled(false);
+        tampilkan(TeksUI.t("Meminta kode ke AI online. Tunggu sebentar."));
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final ArsitekCetakBiru.JawabanAi jawaban =
+                        ArsitekCetakBiru.tanyaDenganCadangan(
+                                penyimpananKunci(), kodeProvider, beralihModel,
+                                AiPembuat.perintahOnline(deskripsi),
+                                new ArsitekCetakBiru.PabrikPemanggil() {
+                                    @Override
+                                    public ArsitekCetakBiru.PemanggilAi buat(
+                                            String kode, String model, String kunci) {
+                                        return new ArsitekCetakBiru.PemanggilAiHttp(
+                                                kode, model, kunci);
+                                    }
+                                });
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        sedangMembuat = false;
+                        if (tombolBuat != null) tombolBuat.setEnabled(true);
+                        if (isFinishing()) return;
+                        if (!jawaban.dariAi) {
+                            buatLokal(deskripsi,
+                                    TeksUI.t("AI online tidak dapat dihubungi, jadi proyek dibuat dari template lokal. Alasan: ")
+                                            + jawaban.galat);
+                            return;
+                        }
+                        AiPembuat.HasilOnline hasilOnline = AiPembuat.uraiHasilOnline(
+                                jawaban.teks,
+                                AiPembuat.analisis(deskripsi).namaProyek);
+                        if (hasilOnline == null) {
+                            buatLokal(deskripsi,
+                                    TeksUI.t("Jawaban AI online tidak dapat dipakai sebagai proyek, jadi proyek dibuat dari template lokal."));
+                            return;
+                        }
+                        buatProyekOnline(hasilOnline, jawaban);
+                    }
+                });
+            }
+        }, "AiPembuatOnline").start();
+    }
+
+    /** Proyek Java dari hasil AI online + tulis MainActivity.java-nya. */
+    private void buatProyekOnline(AiPembuat.HasilOnline hasilOnline,
+                                  ArsitekCetakBiru.JawabanAi jawaban) {
+        String dir = BuatProyekHelper.buat(this, hasilOnline.namaProyek,
+                "java", "kosong");
         if (dir == null) {
             tampilkan(TeksUI.t("Proyek gagal dibuat. Coba lagi dengan deskripsi lain."));
             return;
         }
-        String teks = hasil.penjelasan + "\n" + "\n" + TeksUI.t("Proyek \"") + hasil.namaProyek
+        String namaFolder = new File(dir).getName();
+        String paket = BuatProyekHelper.paketDariNama(namaFolder);
+        boolean tertulis = tulisKodeMainActivity(dir, paket,
+                AiPembuat.sesuaikanPaket(hasilOnline.kodeMainActivity, paket));
+        StringBuilder teks = new StringBuilder();
+        teks.append(TeksUI.t("Proyek dibuat oleh AI online"))
+                .append(" ").append(jawaban.penyedia)
+                .append(" (").append(jawaban.model).append(").");
+        if (!hasilOnline.penjelasan.isEmpty()) {
+            teks.append("\n").append(hasilOnline.penjelasan);
+        }
+        teks.append("\n\n").append(TeksUI.t("Proyek \"")).append(namaFolder)
+                .append(TeksUI.t("\" sudah dibuat dan bisa dibuka di Kelola Project."));
+        if (!tertulis) {
+            teks.append("\n").append(TeksUI.t(
+                    "Proyek sudah dibuat, tetapi kode dari AI online gagal ditulis ke berkas MainActivity.java."));
+        }
+        tampilkan(teks.toString());
+    }
+
+    /** Cadangan template lokal, dengan alasan jujur di baris pertama. */
+    private void buatLokal(String deskripsi, String alasan) {
+        AiPembuat.Hasil hasil = AiPembuat.analisis(deskripsi);
+        String dir = BuatProyekHelper.buat(this, hasil.namaProyek, hasil.tipe,
+                hasil.templateId);
+        if (dir == null) {
+            tampilkan(alasan + "\n"
+                    + TeksUI.t("Proyek gagal dibuat. Coba lagi dengan deskripsi lain."));
+            return;
+        }
+        String teks = alasan + "\n\n" + hasil.penjelasan + "\n\n"
+                + TeksUI.t("Proyek \"") + new File(dir).getName()
                 + TeksUI.t("\" sudah dibuat dan bisa dibuka di Kelola Project.");
         tampilkan(teks);
+    }
+
+    /** Menulis MainActivity.java proyek (UTF-8); false bila gagal. */
+    private boolean tulisKodeMainActivity(String dirProyek, String paket, String kode) {
+        try {
+            File target = new File(dirProyek, "app/src/main/java/"
+                    + paket.replace('.', '/') + "/MainActivity.java");
+            File folder = target.getParentFile();
+            if (folder != null && !folder.exists()) folder.mkdirs();
+            OutputStreamWriter penulis = new OutputStreamWriter(
+                    new FileOutputStream(target), "UTF-8");
+            try {
+                penulis.write(kode);
+            } finally {
+                penulis.close();
+            }
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** Penyimpanan kunci (SharedPreferences privat "kunci_api", sama seperti Pengaturan AI). */
+    private KunciApi.Penyimpanan penyimpananKunci() {
+        final SharedPreferences pref = getSharedPreferences(
+                "kunci_api", Context.MODE_PRIVATE);
+        return new KunciApi.Penyimpanan() {
+            @Override
+            public String baca(String kunci, String bawaan) {
+                return pref.getString(kunci, bawaan);
+            }
+
+            @Override
+            public void tulis(String kunci, String nilai) {
+                pref.edit().putString(kunci, nilai).apply();
+            }
+        };
     }
 
     /** Menampilkan hasil di teks + mengumumkan + membacakan lewat TTS. */

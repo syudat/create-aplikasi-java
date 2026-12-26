@@ -99,7 +99,7 @@ public class MesinOTA {
         public String sha256Baru = "";
         public String toString() {
             return berhasil ? "Patch diterapkan (" + ukuranBaru + " bita)."
-                    : "Gagal: " + galat;
+                    : TeksUI.t("Gagal: ") + galat;
         }
     }
 
@@ -337,7 +337,7 @@ public class MesinOTA {
             try {
                 tulisEntri(zip, "patch.txt", teksPatch(patch).getBytes("UTF-8"));
                 String manifest = "rilis: " + (namaRilis == null ? "" : namaRilis) + "\n"
-                        + "berkas: " + berkasBaru.getName() + "\n"
+                        + TeksUI.t("berkas: ") + berkasBaru.getName() + "\n"
                         + "sha256-baru: " + sha256Hex(baru) + "\n"
                         + "baris-patch: " + patch.size() + "\n";
                 tulisEntri(zip, "MANIFEST.txt", manifest.getBytes("UTF-8"));
@@ -669,16 +669,16 @@ public class MesinOTA {
      */
     public static byte[] terapkanDelta(byte[] lama, byte[] delta) {
         if (lama == null) lama = new byte[0];
-        if (delta == null) throw new IllegalArgumentException("Delta kosong.");
+        if (delta == null) throw new IllegalArgumentException(TeksUI.t("Delta kosong."));
         try {
             DataInputStream in = new DataInputStream(new ByteArrayInputStream(delta));
             byte[] magic = new byte[4];
             in.readFully(magic);
             if (magic[0] != 'O' || magic[1] != 'T' || magic[2] != 'A' || magic[3] != 'D') {
-                throw new IllegalArgumentException("Bukan delta OTA (magic salah).");
+                throw new IllegalArgumentException(TeksUI.t("Bukan delta OTA (magic salah)."));
             }
             int blok = in.readInt();
-            if (blok <= 0) throw new IllegalArgumentException("Ukuran blok delta tidak sah.");
+            if (blok <= 0) throw new IllegalArgumentException(TeksUI.t("Ukuran blok delta tidak sah."));
             long panjangLama = in.readLong();
             long panjangBaru = in.readLong();
             byte[] hashLama = new byte[32];
@@ -686,13 +686,13 @@ public class MesinOTA {
             in.readFully(hashLama);
             in.readFully(hashBaru);
             if (panjangLama != lama.length) {
-                throw new IllegalArgumentException("Delta dibuat untuk berkas lama yang berbeda.");
+                throw new IllegalArgumentException(TeksUI.t("Delta dibuat untuk berkas lama yang berbeda."));
             }
             if (!samaBita(hashLama, sha256Bita(lama))) {
-                throw new IllegalArgumentException("SHA-256 berkas lama tidak cocok dengan delta.");
+                throw new IllegalArgumentException(TeksUI.t("SHA-256 berkas lama tidak cocok dengan delta."));
             }
             if (panjangBaru < 0 || panjangBaru > 512L * 1024L * 1024L) {
-                throw new IllegalArgumentException("Panjang hasil delta tidak masuk akal.");
+                throw new IllegalArgumentException(TeksUI.t("Panjang hasil delta tidak masuk akal."));
             }
             ByteArrayOutputStream hasil = new ByteArrayOutputStream();
             while (in.available() > 0) {
@@ -701,7 +701,7 @@ public class MesinOTA {
                     int off = in.readInt();
                     int panjang = in.readInt();
                     if (off < 0 || panjang < 0 || (long) off + panjang > lama.length) {
-                        throw new IllegalArgumentException("Operasi COPY di luar berkas lama.");
+                        throw new IllegalArgumentException(TeksUI.t("Operasi COPY di luar berkas lama."));
                     }
                     hasil.write(lama, off, panjang);
                 } else if (jenis == 1) {
@@ -713,21 +713,21 @@ public class MesinOTA {
                     in.readFully(buf);
                     hasil.write(buf);
                 } else {
-                    throw new IllegalArgumentException("Jenis operasi delta tidak dikenal: " + jenis);
+                    throw new IllegalArgumentException(TeksUI.t("Jenis operasi delta tidak dikenal: ") + jenis);
                 }
             }
             byte[] baru = hasil.toByteArray();
             if (baru.length != panjangBaru) {
-                throw new IllegalArgumentException("Panjang hasil tidak cocok dengan delta.");
+                throw new IllegalArgumentException(TeksUI.t("Panjang hasil tidak cocok dengan delta."));
             }
             if (!samaBita(hashBaru, sha256Bita(baru))) {
-                throw new IllegalArgumentException("SHA-256 hasil tidak cocok dengan delta.");
+                throw new IllegalArgumentException(TeksUI.t("SHA-256 hasil tidak cocok dengan delta."));
             }
             return baru;
         } catch (IllegalArgumentException e) {
             throw e;
         } catch (Throwable t) {
-            throw new IllegalArgumentException("Delta rusak: " + t.getMessage());
+            throw new IllegalArgumentException(TeksUI.t("Delta rusak: ") + t.getMessage());
         }
     }
 
@@ -745,7 +745,7 @@ public class MesinOTA {
                                String tambahan) {
         StringBuilder b = new StringBuilder();
         b.append("rilis: ").append(namaRilis == null ? "" : namaRilis).append("\n");
-        b.append("berkas: ").append(namaBerkas == null ? "" : namaBerkas).append("\n");
+        b.append(TeksUI.t("berkas: ")).append(namaBerkas == null ? "" : namaBerkas).append("\n");
         b.append("sha256-lama: ").append(shaLama == null ? "" : shaLama).append("\n");
         b.append("sha256-baru: ").append(shaBaru == null ? "" : shaBaru).append("\n");
         b.append("ukuran-baru: ").append(ukuranBaru).append("\n");
@@ -887,38 +887,38 @@ public class MesinOTA {
                                                PublicKey tepercaya, File keluar) {
         HasilTerap h = new HasilTerap();
         if (berkasLama == null || !berkasLama.isFile()) {
-            h.galat = "Berkas lama tidak ditemukan.";
+            h.galat = TeksUI.t("Berkas lama tidak ditemukan.");
             return h;
         }
         if (!verifikasiPaketPatch(paket, tepercaya)) {
-            h.galat = "Tanda tangan patch tidak sah atau kunci tidak tepercaya.";
+            h.galat = TeksUI.t("Tanda tangan patch tidak sah atau kunci tidak tepercaya.");
             return h;
         }
         PaketPatch p = bacaPaketPatch(paket);
         if (p == null || p.patchTeks == null) {
-            h.galat = "Paket patch tidak berisi patch teks.";
+            h.galat = TeksUI.t("Paket patch tidak berisi patch teks.");
             return h;
         }
         String shaLama = p.nilai.get("sha256-lama");
         String shaBaru = p.nilai.get("sha256-baru");
         if (shaLama != null && !shaLama.equalsIgnoreCase(sha256Berkas(berkasLama))) {
-            h.galat = "SHA-256 berkas lama tidak cocok dengan manifest patch.";
+            h.galat = TeksUI.t("SHA-256 berkas lama tidak cocok dengan manifest patch.");
             return h;
         }
         String lama = bacaTeks(berkasLama);
         if (lama == null) {
-            h.galat = "Berkas lama tidak bisa dibaca sebagai teks.";
+            h.galat = TeksUI.t("Berkas lama tidak bisa dibaca sebagai teks.");
             return h;
         }
         String baru;
         try {
             baru = terapkanSelisih(lama, uraiPatch(new String(p.patchTeks, "UTF-8")));
         } catch (Throwable t) {
-            h.galat = "Patch teks rusak: " + t.getMessage();
+            h.galat = TeksUI.t("Patch teks rusak: ") + t.getMessage();
             return h;
         }
         if (shaBaru != null && !shaBaru.equalsIgnoreCase(sha256Hex(baru))) {
-            h.galat = "SHA-256 hasil tidak cocok dengan manifest patch.";
+            h.galat = TeksUI.t("SHA-256 hasil tidak cocok dengan manifest patch.");
             return h;
         }
         return tulisHasilAtomik(keluar, baru.getBytes(), shaBaru);
@@ -973,31 +973,31 @@ public class MesinOTA {
                                                 PublicKey tepercaya, File keluar) {
         HasilTerap h = new HasilTerap();
         if (berkasLama == null || !berkasLama.isFile()) {
-            h.galat = "Berkas lama tidak ditemukan.";
+            h.galat = TeksUI.t("Berkas lama tidak ditemukan.");
             return h;
         }
         if (keluar == null) {
-            h.galat = "Berkas tujuan tidak ditentukan.";
+            h.galat = TeksUI.t("Berkas tujuan tidak ditentukan.");
             return h;
         }
         if (!verifikasiPaketPatch(paket, tepercaya)) {
-            h.galat = "Tanda tangan patch tidak sah atau kunci tidak tepercaya.";
+            h.galat = TeksUI.t("Tanda tangan patch tidak sah atau kunci tidak tepercaya.");
             return h;
         }
         PaketPatch p = bacaPaketPatch(paket);
         if (p == null || p.patchBiner == null) {
-            h.galat = "Paket patch tidak berisi patch biner.";
+            h.galat = TeksUI.t("Paket patch tidak berisi patch biner.");
             return h;
         }
         String shaLama = p.nilai.get("sha256-lama");
         String shaBaru = p.nilai.get("sha256-baru");
         if (shaLama != null && !shaLama.equalsIgnoreCase(sha256Berkas(berkasLama))) {
-            h.galat = "SHA-256 berkas lama tidak cocok dengan manifest patch.";
+            h.galat = TeksUI.t("SHA-256 berkas lama tidak cocok dengan manifest patch.");
             return h;
         }
         byte[] lama = bacaBerkas(berkasLama);
         if (lama == null) {
-            h.galat = "Berkas lama tidak bisa dibaca.";
+            h.galat = TeksUI.t("Berkas lama tidak bisa dibaca.");
             return h;
         }
         byte[] baru;
@@ -1008,7 +1008,7 @@ public class MesinOTA {
             return h;
         }
         if (shaBaru != null && !shaBaru.equalsIgnoreCase(sha256Hex(baru))) {
-            h.galat = "SHA-256 hasil tidak cocok dengan manifest patch.";
+            h.galat = TeksUI.t("SHA-256 hasil tidak cocok dengan manifest patch.");
             return h;
         }
         return tulisHasilAtomik(keluar, baru, shaBaru);
@@ -1019,22 +1019,22 @@ public class MesinOTA {
         HasilTerap h = new HasilTerap();
         File sementara = new File(keluar.getPath() + ".sementara");
         if (!tulisBerkas(sementara, data)) {
-            h.galat = "Hasil patch tidak bisa ditulis.";
+            h.galat = TeksUI.t("Hasil patch tidak bisa ditulis.");
             return h;
         }
         if (shaBaru != null && !shaBaru.equalsIgnoreCase(sha256Hex(data))) {
             sementara.delete();
-            h.galat = "SHA-256 hasil tidak cocok dengan manifest patch.";
+            h.galat = TeksUI.t("SHA-256 hasil tidak cocok dengan manifest patch.");
             return h;
         }
         if (keluar.exists() && !keluar.delete()) {
             sementara.delete();
-            h.galat = "Berkas tujuan lama tidak bisa diganti.";
+            h.galat = TeksUI.t("Berkas tujuan lama tidak bisa diganti.");
             return h;
         }
         if (!sementara.renameTo(keluar)) {
             sementara.delete();
-            h.galat = "Hasil patch tidak bisa dipindah ke tujuan.";
+            h.galat = TeksUI.t("Hasil patch tidak bisa dipindah ke tujuan.");
             return h;
         }
         h.berhasil = true;
@@ -1216,8 +1216,8 @@ public class MesinOTA {
                 ? (int) ((ukuranPenuh - ukuranPatch) * 100 / ukuranPenuh) : 0;
         boolean tahap = kelompokPeluncuran(idPerangkat, namaRilis, persen);
         return "Ukuran patch: " + ukuranPatch + " bita (hemat " + hemat
-                + "% dari " + ukuranPenuh + " bita). Pengguna tahap awal: "
-                + persen + "% (" + (tahap ? "perangkat ini masuk" : "perangkat ini belum masuk")
+                + TeksUI.t("% dari ") + ukuranPenuh + TeksUI.t(" bita). Pengguna tahap awal: ")
+                + persen + "% (" + (tahap ? TeksUI.t("perangkat ini masuk") : TeksUI.t("perangkat ini belum masuk"))
                 + ").";
     }
 
@@ -1226,6 +1226,6 @@ public class MesinOTA {
         int hemat = ukuranBaru > 0
                 ? (int) ((ukuranBaru - ukuranDelta) * 100 / ukuranBaru) : 0;
         return "Ukuran patch biner: " + ukuranDelta + " bita (hemat " + hemat
-                + "% dari " + ukuranBaru + " bita berkas baru).";
+                + TeksUI.t("% dari ") + ukuranBaru + TeksUI.t(" bita berkas baru).");
     }
 }

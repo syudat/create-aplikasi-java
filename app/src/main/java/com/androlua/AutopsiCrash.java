@@ -172,7 +172,7 @@ public class AutopsiCrash {
     /** Baris kode asal, atau komentar pengganti bila tidak ada. */
     static String barisAsal(String barisKode) {
         if (barisKode == null || barisKode.trim().length() == 0) {
-            return "// (baris sumber tidak terbaca dari proyek)";
+            return TeksUI.t("// (baris sumber tidak terbaca dari proyek)");
         }
         return barisKode.trim();
     }
@@ -451,25 +451,25 @@ public class AutopsiCrash {
      */
     public static String suntikkanPenangkap(File dirProyek) {
         if (dirProyek == null || !dirProyek.isDirectory()) {
-            return "GAGAL: folder proyek tidak ditemukan.";
+            return TeksUI.t("GAGAL: folder proyek tidak ditemukan.");
         }
         File manifest = AgenUji.cariManifest(dirProyek);
         if (manifest == null) {
-            return "GAGAL: AndroidManifest.xml proyek tidak ditemukan.";
+            return TeksUI.t("GAGAL: AndroidManifest.xml proyek tidak ditemukan.");
         }
         String xml = AgenUji.bacaTeks(manifest);
-        if (xml == null) return "GAGAL: manifest proyek tidak bisa dibaca.";
+        if (xml == null) return TeksUI.t("GAGAL: manifest proyek tidak bisa dibaca.");
         String paket = AgenUji.paketDariManifest(xml);
-        if (paket.length() == 0) return "GAGAL: package di manifest tidak terbaca.";
+        if (paket.length() == 0) return TeksUI.t("GAGAL: package di manifest tidak terbaca.");
         File dirJava = new File(dirProyek, "app/src/main/java/" + paket.replace('.', '/'));
         dirJava.mkdirs();
         if (!AgenUji.tulisTeks(new File(dirJava, NAMA_KELAS_PENANGKAP + ".java"),
                 hasilkanKodePenangkap(paket))) {
-            return "GAGAL: tidak bisa menulis sumber penangkap crash.";
+            return TeksUI.t("GAGAL: tidak bisa menulis sumber penangkap crash.");
         }
         Matcher mApp = Pattern.compile("<application\\b[^>]*>").matcher(xml);
         if (!mApp.find()) {
-            return "GAGAL: tag <application> tidak ditemukan di manifest proyek.";
+            return TeksUI.t("GAGAL: tag <application> tidak ditemukan di manifest proyek.");
         }
         String tag = mApp.group();
         Matcher mNama = Pattern.compile("android:name=\"([^\"]+)\"").matcher(tag);
@@ -477,10 +477,10 @@ public class AutopsiCrash {
             String nama = mNama.group(1);
             if (nama.equals("." + NAMA_KELAS_PENANGKAP)
                     || nama.equals(paket + "." + NAMA_KELAS_PENANGKAP)) {
-                return "OK: penangkap crash sudah terpasang di proyek ini.";
+                return TeksUI.t("OK: penangkap crash sudah terpasang di proyek ini.");
             }
-            return "OK (SEBAGIAN): sumber penangkap ditulis, tetapi proyek sudah punya Application sendiri ("
-                    + nama + "). Tambahkan satu baris ini di onCreate Application itu: "
+            return TeksUI.t("OK (SEBAGIAN): sumber penangkap ditulis, tetapi proyek sudah punya Application sendiri (")
+                    + nama + TeksUI.t("). Tambahkan satu baris ini di onCreate Application itu: ")
                     + NAMA_KELAS_PENANGKAP + ".pasang(this);";
         }
         String tagBaru = tag.substring(0, tag.length() - 1)
@@ -488,22 +488,22 @@ public class AutopsiCrash {
         String baru = xml.substring(0, mApp.start()) + tagBaru + xml.substring(mApp.end());
         baru = ServerMikro.tambahIzin(baru, "WRITE_EXTERNAL_STORAGE");
         if (!AgenUji.tulisTeks(manifest, baru)) {
-            return "GAGAL: tidak bisa menulis manifest proyek.";
+            return TeksUI.t("GAGAL: tidak bisa menulis manifest proyek.");
         }
-        return "OK: penangkap crash dipasang. Build APK proyek ini — bila aplikasi hasil build crash, "
-                + "log-nya ditulis ke folder crash aplikasi dan (bila diizinkan HP) ke Download/crash-"
+        return TeksUI.t("OK: penangkap crash dipasang. Build APK proyek ini — bila aplikasi hasil build crash, ")
+                + TeksUI.t("log-nya ditulis ke folder crash aplikasi dan (bila diizinkan HP) ke Download/crash-")
                 + paket + ", lalu bisa dibaca di Autopsi Crash.";
     }
 
     /** Melepas penangkap crash dari proyek (sumber + android:name bila itu milik kita). */
     public static String lepasPenangkap(File dirProyek) {
         if (dirProyek == null || !dirProyek.isDirectory()) {
-            return "GAGAL: folder proyek tidak ditemukan.";
+            return TeksUI.t("GAGAL: folder proyek tidak ditemukan.");
         }
         File manifest = AgenUji.cariManifest(dirProyek);
-        if (manifest == null) return "GAGAL: AndroidManifest.xml proyek tidak ditemukan.";
+        if (manifest == null) return TeksUI.t("GAGAL: AndroidManifest.xml proyek tidak ditemukan.");
         String xml = AgenUji.bacaTeks(manifest);
-        if (xml == null) return "GAGAL: manifest proyek tidak bisa dibaca.";
+        if (xml == null) return TeksUI.t("GAGAL: manifest proyek tidak bisa dibaca.");
         String paket = AgenUji.paketDariManifest(xml);
         File sumber = null;
         if (paket.length() > 0) {
@@ -523,9 +523,9 @@ public class AutopsiCrash {
             }
         }
         if (!hapusSumber && !hapusManifest) {
-            return "GAGAL: penangkap crash tidak ditemukan di proyek ini.";
+            return TeksUI.t("GAGAL: penangkap crash tidak ditemukan di proyek ini.");
         }
-        return "OK: penangkap crash dilepas dari proyek.";
+        return TeksUI.t("OK: penangkap crash dilepas dari proyek.");
     }
 
     /**

@@ -520,18 +520,18 @@ public class PabrikAAB {
      * tangan JAR v1 di kelas ini.
      */
     public static String penilaianBundletool() {
-        return "bundletool TIDAK BISA dijalankan di HP. Alasannya: "
-                + "1) bundletool adalah berkas .jar yang butuh JVM (dijalankan "
-                + "dengan \"java -jar\", Java 11 atau lebih baru); Android tidak "
-                + "punya JVM — ART hanya menjalankan kode DEX, bukan bytecode JVM. "
-                + "2) bundletool juga butuh biner aapt2 untuk mengolah sumber daya; "
-                + "aapt2 memang sudah dibundel di aplikasi ini sebagai pustaka "
-                + "native, tetapi tanpa JVM bundletool sendiri tidak bisa mulai. "
-                + "3) bundletool adalah jar gemuk belasan MB (Guava, protobuf) yang "
-                + "tidak bisa diubah menjadi DEX di perangkat. "
-                + "Jalur terdekat yang nyata di HP: validasi struktur bundel "
-                + "(validasiBundel), pemecahan nyata menjadi APK varian dengan "
-                + "ukuran terukur (bangunPecahan), dan tanda tangan JAR v1 seperti "
+        return TeksUI.t("bundletool TIDAK BISA dijalankan di HP. Alasannya: ")
+                + TeksUI.t("1) bundletool adalah berkas .jar yang butuh JVM (dijalankan ")
+                + TeksUI.t("dengan \"java -jar\", Java 11 atau lebih baru); Android tidak ")
+                + TeksUI.t("punya JVM — ART hanya menjalankan kode DEX, bukan bytecode JVM. ")
+                + TeksUI.t("2) bundletool juga butuh biner aapt2 untuk mengolah sumber daya; ")
+                + TeksUI.t("aapt2 memang sudah dibundel di aplikasi ini sebagai pustaka ")
+                + TeksUI.t("native, tetapi tanpa JVM bundletool sendiri tidak bisa mulai. ")
+                + TeksUI.t("3) bundletool adalah jar gemuk belasan MB (Guava, protobuf) yang ")
+                + TeksUI.t("tidak bisa diubah menjadi DEX di perangkat. ")
+                + TeksUI.t("Jalur terdekat yang nyata di HP: validasi struktur bundel ")
+                + TeksUI.t("(validasiBundel), pemecahan nyata menjadi APK varian dengan ")
+                + TeksUI.t("ukuran terukur (bangunPecahan), dan tanda tangan JAR v1 seperti ")
                 + "jarsigner memakai ApkSigner (tandatanganiBundel).";
     }
 
@@ -544,14 +544,14 @@ public class PabrikAAB {
     public static List<Temuan> validasiBundel(File aab) {
         List<Temuan> hasil = new ArrayList<Temuan>();
         if (aab == null || !aab.isFile()) {
-            hasil.add(new Temuan("Tinggi", "Berkas bundel tidak ditemukan."));
+            hasil.add(new Temuan("Tinggi", TeksUI.t("Berkas bundel tidak ditemukan.")));
             return hasil;
         }
         ZipFile zf;
         try {
             zf = new ZipFile(aab);
         } catch (Throwable t) {
-            hasil.add(new Temuan("Tinggi", "Bundel bukan arsip zip yang sah: " + t.getMessage()));
+            hasil.add(new Temuan("Tinggi", TeksUI.t("Bundel bukan arsip zip yang sah: ") + t.getMessage()));
             return hasil;
         }
         try {
@@ -562,49 +562,49 @@ public class PabrikAAB {
                             "Bundel memakai BundleConfig.pb.json (teks JSON); "
                             + "bundletool mewajibkan BundleConfig.pb (protobuf biner)."));
                 } else {
-                    hasil.add(new Temuan("Tinggi", "BundleConfig.pb tidak ada di bundel."));
+                    hasil.add(new Temuan("Tinggi", TeksUI.t("BundleConfig.pb tidak ada di bundel.")));
                 }
             } else {
                 byte[] pb = bacaEntri(zf, config);
                 if (pb == null) {
-                    hasil.add(new Temuan("Tinggi", "BundleConfig.pb tidak bisa dibaca."));
+                    hasil.add(new Temuan("Tinggi", TeksUI.t("BundleConfig.pb tidak bisa dibaca.")));
                 } else {
                     List<Integer> dimensi = dimensiDariBundleConfig(pb);
                     if (dimensi.isEmpty()) {
-                        hasil.add(new Temuan("Tinggi", "BundleConfig.pb tidak bisa diurai sebagai protobuf."));
+                        hasil.add(new Temuan("Tinggi", TeksUI.t("BundleConfig.pb tidak bisa diurai sebagai protobuf.")));
                     } else {
                         if (!dimensi.contains(Integer.valueOf(1))) {
-                            hasil.add(new Temuan("Sedang", "BundleConfig.pb tidak memecah menurut ABI."));
+                            hasil.add(new Temuan("Sedang", TeksUI.t("BundleConfig.pb tidak memecah menurut ABI.")));
                         }
                         if (!dimensi.contains(Integer.valueOf(3))) {
-                            hasil.add(new Temuan("Sedang", "BundleConfig.pb tidak memecah menurut bahasa."));
+                            hasil.add(new Temuan("Sedang", TeksUI.t("BundleConfig.pb tidak memecah menurut bahasa.")));
                         }
                     }
                 }
             }
             ZipEntry manifest = zf.getEntry("base/manifest/AndroidManifest.xml");
             if (manifest == null) {
-                hasil.add(new Temuan("Tinggi", "base/manifest/AndroidManifest.xml tidak ada."));
+                hasil.add(new Temuan("Tinggi", TeksUI.t("base/manifest/AndroidManifest.xml tidak ada.")));
             } else {
                 byte[] m = bacaEntri(zf, manifest);
                 if (m == null) {
-                    hasil.add(new Temuan("Tinggi", "Manifest tidak bisa dibaca."));
+                    hasil.add(new Temuan("Tinggi", TeksUI.t("Manifest tidak bisa dibaca.")));
                 } else if (m.length >= 4 && m[0] == 0x03 && m[1] == 0x00 && m[2] == 0x08 && m[3] == 0x00) {
                     // XML biner (AXML) — benar.
                 } else if (m.length > 0 && m[0] == '<') {
                     hasil.add(new Temuan("Tinggi",
-                            "Manifest masih teks XML; bundel butuh manifest biner hasil "
-                            + "aapt2 (bangun dulu APK-nya, lalu kemas dari APK)."));
+                            TeksUI.t("Manifest masih teks XML; bundel butuh manifest biner hasil ")
+                            + TeksUI.t("aapt2 (bangun dulu APK-nya, lalu kemas dari APK).")));
                 } else {
-                    hasil.add(new Temuan("Tinggi", "Manifest tidak dikenali (bukan XML teks maupun biner)."));
+                    hasil.add(new Temuan("Tinggi", TeksUI.t("Manifest tidak dikenali (bukan XML teks maupun biner).")));
                 }
             }
             if (zf.getEntry("base/dex/classes.dex") == null) {
-                hasil.add(new Temuan("Tinggi", "base/dex/classes.dex tidak ada."));
+                hasil.add(new Temuan("Tinggi", TeksUI.t("base/dex/classes.dex tidak ada.")));
             }
             if (zf.getEntry("base/resources.pb") == null) {
                 hasil.add(new Temuan("Rendah",
-                        "base/resources.pb tidak ada (wajar bila proyek tanpa sumber daya)."));
+                        TeksUI.t("base/resources.pb tidak ada (wajar bila proyek tanpa sumber daya).")));
             }
             boolean adaModulLain = false;
             Enumeration<? extends ZipEntry> en = zf.entries();
@@ -614,7 +614,7 @@ public class PabrikAAB {
                 if (e.isDirectory()) continue;
                 if (n.endsWith(".so") && e.getMethod() != ZipEntry.STORED) {
                     hasil.add(new Temuan("Tinggi",
-                            "Pustaka asli terkompresi: " + n + " (harus tanpa kompresi)."));
+                            "Pustaka asli terkompresi: " + n + TeksUI.t(" (harus tanpa kompresi).")));
                 }
                 if (!n.startsWith("base/") && !n.startsWith("META-INF/")
                         && !n.equals("BundleConfig.pb") && !n.equals("BundleConfig.pb.json")) {
@@ -627,12 +627,12 @@ public class PabrikAAB {
                     }
                     in.close();
                 } catch (Throwable t) {
-                    hasil.add(new Temuan("Tinggi", "Entri rusak (CRC tidak cocok): " + n));
+                    hasil.add(new Temuan("Tinggi", TeksUI.t("Entri rusak (CRC tidak cocok): ") + n));
                 }
             }
             if (adaModulLain) {
                 hasil.add(new Temuan("Rendah",
-                        "Ada entri di luar modul base/ dan META-INF/ (modul fitur tambahan)."));
+                        TeksUI.t("Ada entri di luar modul base/ dan META-INF/ (modul fitur tambahan).")));
             }
         } finally {
             try {
@@ -869,11 +869,11 @@ public class PabrikAAB {
             tulisBerkas(new File(folder, "kunci.p12"), p12);
             tulisBerkas(new File(folder, "sandi.txt"), sandi.getBytes("UTF-8"));
             tulisBerkas(new File(folder, "info.txt"),
-                    ("Tanda tangan bawaan khusus proyek ini.\n"
-                            + "Dibuat otomatis oleh Kautsar Builder supaya tanda tangan "
-                            + "bawaan proyek ini berbeda dari proyek lain.\n"
-                            + "Jangan hapus folder ini: tanpa kunci ini, APK baru "
-                            + "tidak bisa menimpa APK lama proyek yang sama.\n").getBytes("UTF-8"));
+                    (TeksUI.t("Tanda tangan bawaan khusus proyek ini.\n")
+                            + TeksUI.t("Dibuat otomatis oleh Kausar APK Builder Plus supaya tanda tangan ")
+                            + TeksUI.t("bawaan proyek ini berbeda dari proyek lain.\n")
+                            + TeksUI.t("Jangan hapus folder ini: tanpa kunci ini, APK baru ")
+                            + TeksUI.t("tidak bisa menimpa APK lama proyek yang sama.\n")).getBytes("UTF-8"));
             return muatKunciProyek(dirProyek);
         } catch (Throwable t) {
             return null;
@@ -1136,16 +1136,16 @@ public class PabrikAAB {
      */
     public static HasilVerifikasi verifikasiTandaTanganBundel(File aab) {
         HasilVerifikasi h = new HasilVerifikasi();
-        h.rincian = "Bundel tidak ditandatangani.";
+        h.rincian = TeksUI.t("Bundel tidak ditandatangani.");
         if (aab == null || !aab.isFile()) {
-            h.rincian = "Berkas bundel tidak ditemukan.";
+            h.rincian = TeksUI.t("Berkas bundel tidak ditemukan.");
             return h;
         }
         ZipFile zf;
         try {
             zf = new ZipFile(aab);
         } catch (Throwable t) {
-            h.rincian = "Bundel bukan arsip zip yang sah.";
+            h.rincian = TeksUI.t("Bundel bukan arsip zip yang sah.");
             return h;
         }
         try {
@@ -1161,7 +1161,7 @@ public class PabrikAAB {
                 if (n.startsWith("META-INF/") && n.endsWith(".RSA")) rsa = e;
             }
             if (sf == null || rsa == null) {
-                h.rincian = "MANIFEST.MF ada tetapi berkas .SF/.RSA tidak lengkap.";
+                h.rincian = TeksUI.t("MANIFEST.MF ada tetapi berkas .SF/.RSA tidak lengkap.");
                 return h;
             }
             h.ditandatangani = true;
@@ -1169,7 +1169,7 @@ public class PabrikAAB {
             byte[] bSf = bacaEntri(zf, sf);
             byte[] bRsa = bacaEntri(zf, rsa);
             if (bManifes == null || bSf == null || bRsa == null) {
-                h.rincian = "Berkas tanda tangan (MANIFEST.MF/.SF/.RSA) tidak bisa dibaca.";
+                h.rincian = TeksUI.t("Berkas tanda tangan (MANIFEST.MF/.SF/.RSA) tidak bisa dibaca.");
                 return h;
             }
             Map<String, Map<String, String>> m = uraiManifes(bManifes);
@@ -1183,18 +1183,18 @@ public class PabrikAAB {
                 ZipEntry ze = zf.getEntry(nama);
                 if (ze == null) {
                     manifesOk = false;
-                    masalah.append("Entri di manifest tidak ada di bundel: ").append(nama).append(". ");
+                    masalah.append(TeksUI.t("Entri di manifest tidak ada di bundel: ")).append(nama).append(". ");
                     continue;
                 }
                 byte[] isiEntri = bacaEntri(zf, ze);
                 if (isiEntri == null) {
                     manifesOk = false;
-                    masalah.append("Entri tidak bisa dibaca: ").append(nama).append(". ");
+                    masalah.append(TeksUI.t("Entri tidak bisa dibaca: ")).append(nama).append(". ");
                     continue;
                 }
                 if (!sama(decodeBase64(digest), sha256(isiEntri))) {
                     manifesOk = false;
-                    masalah.append("Digest tidak cocok: ").append(nama).append(". ");
+                    masalah.append(TeksUI.t("Digest tidak cocok: ")).append(nama).append(". ");
                 }
             }
             Map<String, Map<String, String>> s = uraiManifes(bSf);
@@ -1202,7 +1202,7 @@ public class PabrikAAB {
             String digestManifes = utamaSf == null ? null : utamaSf.get("SHA-256-Digest-Manifest");
             if (digestManifes == null || !sama(decodeBase64(digestManifes), sha256(bManifes))) {
                 manifesOk = false;
-                masalah.append("Digest MANIFEST.MF di berkas .SF tidak cocok. ");
+                masalah.append(TeksUI.t("Digest MANIFEST.MF di berkas .SF tidak cocok. "));
             }
             h.manifesOk = manifesOk;
             boolean tandaOk = false;
@@ -1232,10 +1232,10 @@ public class PabrikAAB {
             }
             h.tandaTanganOk = tandaOk;
             if (manifesOk && tandaOk) {
-                h.rincian = "Tanda tangan JAR sah. Sertifikat SHA-256: " + h.sidikJariSertifikat + ".";
+                h.rincian = TeksUI.t("Tanda tangan JAR sah. Sertifikat SHA-256: ") + h.sidikJariSertifikat + ".";
             } else {
-                h.rincian = "Tanda tangan tidak sah. " + masalah.toString()
-                        + (tandaOk ? "" : "Verifikasi RSA atas berkas .SF gagal.");
+                h.rincian = TeksUI.t("Tanda tangan tidak sah. ") + masalah.toString()
+                        + (tandaOk ? "" : TeksUI.t("Verifikasi RSA atas berkas .SF gagal."));
             }
             return h;
         } finally {
@@ -1285,11 +1285,11 @@ public class PabrikAAB {
             // Play Store mewajibkan target 35 atau lebih sejak Agustus 2025;
             // target 34 atau lebih lama ditolak saat unggah baru/pembaruan.
             hasil.add(new Temuan("Tinggi",
-                    "Target SDK " + targetSdk + " di bawah 35; Play Store mewajibkan target 35 atau lebih."));
+                    "Target SDK " + targetSdk + TeksUI.t(" di bawah 35; Play Store mewajibkan target 35 atau lebih.")));
         }
         if (!adaLib64) {
             hasil.add(new Temuan("Tinggi",
-                    "Tidak ada pustaka asli 64-bit (arm64-v8a); Play Store mewajibkan 64-bit bila ada pustaka 32-bit."));
+                    TeksUI.t("Tidak ada pustaka asli 64-bit (arm64-v8a); Play Store mewajibkan 64-bit bila ada pustaka 32-bit.")));
         }
         if (manifestXml != null) {
             if (manifestXml.contains("android.permission.READ_EXTERNAL_STORAGE")
@@ -1299,16 +1299,16 @@ public class PabrikAAB {
             }
             if (manifestXml.contains("android.permission.REQUEST_INSTALL_PACKAGES")) {
                 hasil.add(new Temuan("Sedang",
-                        "Izin pemasangan paket terdaftar; Play Store meminta pernyataan kebijakan untuk izin ini."));
+                        TeksUI.t("Izin pemasangan paket terdaftar; Play Store meminta pernyataan kebijakan untuk izin ini.")));
             }
             if (!manifestXml.contains("android:targetSdkVersion")) {
                 hasil.add(new Temuan("Tinggi",
-                        "Manifest tidak menyebut targetSdkVersion."));
+                        TeksUI.t("Manifest tidak menyebut targetSdkVersion.")));
             }
         }
         if (adaLib32 && !adaLib64) {
             hasil.add(new Temuan("Tinggi",
-                    "Hanya ada pustaka 32-bit; tambahkan arm64-v8a sebelum mengunggah."));
+                    TeksUI.t("Hanya ada pustaka 32-bit; tambahkan arm64-v8a sebelum mengunggah.")));
         }
         return hasil;
     }
@@ -1327,15 +1327,15 @@ public class PabrikAAB {
             }
         }
         return "Ukuran unduhan diperkirakan: "
-                + (terkecil < 0 ? "tidak diketahui" : terkecil + " bita")
-                + " (terkecil dari " + v + " varian). Pemeriksaan Play: "
+                + (terkecil < 0 ? TeksUI.t("tidak diketahui") : terkecil + " bita")
+                + TeksUI.t(" (terkecil dari ") + v + " varian). Pemeriksaan Play: "
                 + t + " temuan. Ukuran bundel: " + ukuranBundel + " bita.";
     }
 
     /** Ringkasan pecahan nyata: ukuran tiap varian APK hasil pemecahan. */
     public static String ringkasanPecahan(List<Varian> varian) {
-        if (varian == null || varian.isEmpty()) return "Tidak ada varian pecahan.";
-        StringBuilder b = new StringBuilder("Ukuran pecahan nyata (hasil pemecahan bundel):");
+        if (varian == null || varian.isEmpty()) return TeksUI.t("Tidak ada varian pecahan.");
+        StringBuilder b = new StringBuilder(TeksUI.t("Ukuran pecahan nyata (hasil pemecahan bundel):"));
         for (int i = 0; i < varian.size(); i++) {
             b.append("\n- ").append(varian.get(i).nama).append(": ")
                     .append(varian.get(i).ukuran).append(" bita");

@@ -57,7 +57,7 @@ public class AnalitikActivity extends Activity {
         setContentView(sv);
 
         TextView judul = new TextView(this);
-        judul.setText("Analitik & Kualitas");
+        judul.setText(TeksUI.t("Analitik & Kualitas"));
         GayaStudio.judul(judul, 20);
         judul.setPadding(0, dp(4), 0, dp(8));
         r.addView(judul);

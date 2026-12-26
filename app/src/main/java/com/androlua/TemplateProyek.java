@@ -52,27 +52,27 @@ public class TemplateProyek {
 
     public static final Info KOSONG = new Info("kosong",
             "Kosong (bawaan)",
-            "Proyek kosong dengan kode contoh bawaan.",
+            TeksUI.t("Proyek kosong dengan kode contoh bawaan."),
             null);
 
     public static final Info[] SEMUA = {
         new Info("kalkulator", "Kalkulator",
-                "Aplikasi kalkulator sederhana (tambah, kurang, kali, bagi). Proyek Java.",
+                TeksUI.t("Aplikasi kalkulator sederhana (tambah, kurang, kali, bagi). Proyek Java."),
                 "java"),
         new Info("catatan", "Catatan",
-                "Aplikasi catatan: tulis, simpan, dan muat lagi. Proyek Java.",
+                TeksUI.t("Aplikasi catatan: tulis, simpan, dan muat lagi. Proyek Java."),
                 "java"),
         new Info("tugas", "Daftar Tugas",
-                "Daftar tugas: tambah dan hapus dengan ketukan. Proyek Kotlin.",
+                TeksUI.t("Daftar tugas: tambah dan hapus dengan ketukan. Proyek Kotlin."),
                 "kotlin"),
         new Info("kalkulator-web", "Kalkulator Web",
-                "Kalkulator di halaman web (HTML + JavaScript). Proyek HTML. Mengganti index.html, termasuk skrip HTML yang diketik di form.",
+                TeksUI.t("Kalkulator di halaman web (HTML + JavaScript). Proyek HTML. Mengganti index.html, termasuk skrip HTML yang diketik di form."),
                 "html"),
         new Info("profil", "Situs Profil",
-                "Situs profil sederhana (Beranda, Tentang, Kontak). Proyek Situs Web. Mengganti index.html.",
+                TeksUI.t("Situs profil sederhana (Beranda, Tentang, Kontak). Proyek Situs Web. Mengganti index.html."),
                 "situs"),
         new Info("penghitung", "Penghitung",
-                "Penghitung angka dengan tombol tambah, kurang, dan nol (Jetpack Compose). Proyek Compose.",
+                TeksUI.t("Penghitung angka dengan tombol tambah, kurang, dan nol (Jetpack Compose). Proyek Compose."),
                 "compose"),
     };
 
@@ -98,7 +98,7 @@ public class TemplateProyek {
         "import android.widget.LinearLayout;",
         "import android.widget.TextView;",
         "",
-        "// Kalkulator — template siap pakai dari Kautsar Builder (Tahap 3C).",
+        TeksUI.t("// Kalkulator — template siap pakai dari Kautsar Builder (Tahap 3C)."),
         "// Dua angka + empat tombol operasi (tambah, kurang, kali, bagi).",
         "public class MainActivity extends Activity {",
         "    private EditText angka1;",
@@ -129,7 +129,7 @@ public class TemplateProyek {
         "        r.addView(angka2);",
         "",
         "        hasil = new TextView(this);",
-        "        hasil.setText(\"Hasil: -\");",
+        TeksUI.t("        hasil.setText(\"Hasil: -\");"),
         "        hasil.setTextSize(18);",
         "        r.addView(hasil);",
         "",
@@ -174,12 +174,12 @@ public class TemplateProyek {
         "            h = a * b;",
         "        } else if (\"/\".equals(op)) {",
         "            if (b == 0) {",
-        "                hasil.setText(\"Tidak bisa dibagi nol.\");",
+        TeksUI.t("                hasil.setText(\"Tidak bisa dibagi nol.\");"),
         "                return;",
         "            }",
         "            h = a / b;",
         "        }",
-        "        hasil.setText(\"Hasil: \" + h);",
+        TeksUI.t("        hasil.setText(\"Hasil: \" + h);"),
         "    }",
         "}"
     };
@@ -203,9 +203,9 @@ public class TemplateProyek {
         "import java.io.InputStreamReader;",
         "import java.io.OutputStreamWriter;",
         "",
-        "// Catatan — template siap pakai dari Kautsar Builder (Tahap 3C).",
-        "// Ketik catatan, tekan Simpan untuk menyimpan ke berkas di dalam aplikasi,",
-        "// tekan Muat untuk membacanya lagi. Catatan tersimpan walaupun aplikasi",
+        TeksUI.t("// Catatan — template siap pakai dari Kautsar Builder (Tahap 3C)."),
+        TeksUI.t("// Ketik catatan, tekan Simpan untuk menyimpan ke berkas di dalam aplikasi,"),
+        TeksUI.t("// tekan Muat untuk membacanya lagi. Catatan tersimpan walaupun aplikasi"),
         "// ditutup lalu dibuka lagi.",
         "public class MainActivity extends Activity {",
         "    private EditText isi;",
@@ -233,11 +233,11 @@ public class TemplateProyek {
         "                ViewGroup.LayoutParams.WRAP_CONTENT));",
         "",
         "        status = new TextView(this);",
-        "        status.setText(\"Belum ada catatan tersimpan.\");",
+        TeksUI.t("        status.setText(\"Belum ada catatan tersimpan.\");"),
         "        r.addView(status);",
         "",
         "        Button simpan = new Button(this);",
-        "        simpan.setText(\"Simpan\");",
+        TeksUI.t("        simpan.setText(\"Simpan\");"),
         "        simpan.setOnClickListener(new View.OnClickListener() {",
         "            @Override",
         "            public void onClick(View v) {",
@@ -282,7 +282,7 @@ public class TemplateProyek {
         "        try {",
         "            File f = berkasCatatan();",
         "            if (!f.exists()) {",
-        "                status.setText(\"Belum ada catatan tersimpan.\");",
+        TeksUI.t("                status.setText(\"Belum ada catatan tersimpan.\");"),
         "                return;",
         "            }",
         "            BufferedReader r = new BufferedReader(new InputStreamReader(",
@@ -320,9 +320,9 @@ public class TemplateProyek {
         "import android.widget.Toast",
         "import java.util.LinkedHashSet",
         "",
-        "// Daftar Tugas — template siap pakai dari Kautsar Builder (Tahap 3C).",
-        "// Ketik tugas, tekan Tambah. Ketuk tugas di daftar untuk menghapusnya.",
-        "// Daftar tersimpan di SharedPreferences, jadi tetap ada setelah aplikasi",
+        TeksUI.t("// Daftar Tugas — template siap pakai dari Kautsar Builder (Tahap 3C)."),
+        TeksUI.t("// Ketik tugas, tekan Tambah. Ketuk tugas di daftar untuk menghapusnya."),
+        TeksUI.t("// Daftar tersimpan di SharedPreferences, jadi tetap ada setelah aplikasi"),
         "// ditutup lalu dibuka lagi.",
         "class MainActivity : Activity() {",
         "    private lateinit var isi: EditText",
@@ -353,7 +353,7 @@ public class TemplateProyek {
         "        r.addView(tambah)",
         "",
         "        val ket = TextView(this)",
-        "        ket.text = \"Ketuk tugas untuk menghapusnya.\"",
+        TeksUI.t("        ket.text = \"Ketuk tugas untuk menghapusnya.\""),
         "        r.addView(ket)",
         "",
         "        daftar = ArrayAdapter(this, android.R.layout.simple_list_item_1, tugas)",
@@ -471,13 +471,13 @@ public class TemplateProyek {
         "      var hasil = Function(\"return (\" + ekspresi + \")\")();",
         "      if (typeof hasil !== \"number\" || !isFinite(hasil)) {",
         "        ekspresi = \"\";",
-        "        document.getElementById(\"layar\").value = \"Tidak bisa dibagi nol\";",
+        TeksUI.t("        document.getElementById(\"layar\").value = \"Tidak bisa dibagi nol\";"),
         "        return;",
         "      }",
         "      ekspresi = String(hasil);",
         "    } catch (e) {",
         "      ekspresi = \"\";",
-        "      document.getElementById(\"layar\").value = \"Salah\";",
+        TeksUI.t("      document.getElementById(\"layar\").value = \"Salah\";"),
         "      return;",
         "    }",
         "    tampilkan();",
@@ -509,17 +509,17 @@ public class TemplateProyek {
         "<header><h1>{{NAMA}}</h1><p>Selamat datang di situs saya.</p></header>",
         "<nav>",
         "  <a href=\"index.html\">Beranda</a>",
-        "  <a href=\"tentang.html\">Tentang</a>",
+        TeksUI.t("  <a href=\"tentang.html\">Tentang</a>"),
         "  <a href=\"kontak.html\">Kontak</a>",
         "</nav>",
         "<main>",
         "  <section>",
         "    <h2>Beranda</h2>",
-        "    <p>Ini adalah situs profil sederhana yang dibuat dengan Kautsar Builder. Ubah teks di berkas index.html, tentang.html, dan kontak.html sesuai kebutuhan Anda.</p>",
+        TeksUI.t("    <p>Ini adalah situs profil sederhana yang dibuat dengan Kautsar Builder. Ubah teks di berkas index.html, tentang.html, dan kontak.html sesuai kebutuhan Anda.</p>"),
         "  </section>",
         "  <section>",
         "    <h2>Tentang saya</h2>",
-        "    <p>Tulis perkenalan singkat di sini: siapa Anda, apa yang Anda kerjakan, dan apa yang Anda sukai.</p>",
+        TeksUI.t("    <p>Tulis perkenalan singkat di sini: siapa Anda, apa yang Anda kerjakan, dan apa yang Anda sukai.</p>"),
         "  </section>",
         "  <section>",
         "    <h2>Kontak</h2>",
@@ -554,8 +554,8 @@ public class TemplateProyek {
         "import androidx.compose.ui.unit.dp",
         "import androidx.compose.ui.unit.sp",
         "",
-        "// Penghitung — template siap pakai dari Kautsar Builder (Tahap 3C).",
-        "// Tombol tambah dan kurang mengubah angka di layar, tombol Nol",
+        TeksUI.t("// Penghitung — template siap pakai dari Kautsar Builder (Tahap 3C)."),
+        TeksUI.t("// Tombol tambah dan kurang mengubah angka di layar, tombol Nol"),
         "// mengembalikannya ke 0. Antarmuka dibuat dengan Jetpack Compose.",
         "class MainActivity : ComponentActivity() {",
         "    override fun onCreate(savedInstanceState: Bundle?) {",
@@ -628,10 +628,10 @@ public class TemplateProyek {
         Info info = cari(templateId);
         if (info == null) return "Template tidak dikenal: " + templateId;
         if (dirProyek == null || !dirProyek.isDirectory()) {
-            return "Folder proyek tidak ditemukan.";
+            return TeksUI.t("Folder proyek tidak ditemukan.");
         }
         String isi = isiTemplate(templateId);
-        if (isi == null) return "Isi template tidak ditemukan: " + templateId;
+        if (isi == null) return TeksUI.t("Isi template tidak ditemukan: ") + templateId;
         isi = isi.replace("{{PAKET}}", namaPaket == null ? "" : namaPaket)
                 .replace("{{NAMA}}", namaAplikasi == null ? "" : namaAplikasi);
         boolean lisensi = lisensiAktif(dirProyek);
@@ -713,7 +713,7 @@ public class TemplateProyek {
                 w.close();
             }
             if (!f.isFile() || f.length() == 0) {
-                return "Berkas hasil kosong: " + f.getAbsolutePath();
+                return TeksUI.t("Berkas hasil kosong: ") + f.getAbsolutePath();
             }
             return null;
         } catch (Exception e) {
@@ -744,7 +744,7 @@ public class TemplateProyek {
             if (PENANDA_AKHIR.equals(t)) akhir = i;
         }
         if (awal < 0 || akhir < 0 || akhir <= awal) {
-            throw new Exception("penanda badan onCreate tidak ditemukan di template");
+            throw new Exception(TeksUI.t("penanda badan onCreate tidak ditemukan di template"));
         }
         List<String> badan = new ArrayList<String>();
         for (int i = awal + 1; i < akhir; i++) badan.add(baris[i]);
@@ -766,14 +766,14 @@ public class TemplateProyek {
             break;
         }
         if (tutup < 0) {
-            throw new Exception("penutup onCreate tidak ditemukan di template");
+            throw new Exception(TeksUI.t("penutup onCreate tidak ditemukan di template"));
         }
         List<String> keluar = new ArrayList<String>();
         for (int i = 0; i < awal; i++) keluar.add(baris[i]);
         if ("java".equals(bahasa)) {
-            keluar.add("        // Lisensi (versi berbayar): bila belum diaktifkan, tampilkan");
-            keluar.add("        // layar lisensi dulu; layar utama baru tampil setelah kode");
-            keluar.add("        // lisensi yang benar dimasukkan.");
+            keluar.add(TeksUI.t("        // Lisensi (versi berbayar): bila belum diaktifkan, tampilkan"));
+            keluar.add(TeksUI.t("        // layar lisensi dulu; layar utama baru tampil setelah kode"));
+            keluar.add(TeksUI.t("        // lisensi yang benar dimasukkan."));
             keluar.add("        if (!Lisensi.sudahAktif(this)) {");
             keluar.add("            Lisensi.tampilkanLayarLisensi(this, new Runnable() {");
             keluar.add("                @Override public void run() { tampilkanUtama(); }");
@@ -785,9 +785,9 @@ public class TemplateProyek {
             keluar.add("");
             keluar.add("    private void tampilkanUtama() {");
         } else {
-            keluar.add("        // Lisensi (versi berbayar): bila belum diaktifkan, tampilkan");
-            keluar.add("        // layar lisensi dulu; layar utama baru tampil setelah kode");
-            keluar.add("        // lisensi yang benar dimasukkan.");
+            keluar.add(TeksUI.t("        // Lisensi (versi berbayar): bila belum diaktifkan, tampilkan"));
+            keluar.add(TeksUI.t("        // layar lisensi dulu; layar utama baru tampil setelah kode"));
+            keluar.add(TeksUI.t("        // lisensi yang benar dimasukkan."));
             keluar.add("        if (!Lisensi.sudahAktif(this)) {");
             keluar.add("            Lisensi.tampilkanLayarLisensi(this) { tampilkanUtama() }");
             keluar.add("            return");

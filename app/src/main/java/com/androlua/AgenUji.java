@@ -748,21 +748,21 @@ public class AgenUji {
      */
     public static String suntikkanAgen(File dirProyek, List<Langkah> langkah) {
         if (dirProyek == null || !dirProyek.isDirectory()) {
-            return "GAGAL: folder proyek tidak ditemukan.";
+            return TeksUI.t("GAGAL: folder proyek tidak ditemukan.");
         }
         if (langkah == null || langkah.isEmpty()) {
-            return "GAGAL: skenario kosong. Buat skenario otomatis dulu.";
+            return TeksUI.t("GAGAL: skenario kosong. Buat skenario otomatis dulu.");
         }
         File manifest = cariManifest(dirProyek);
         if (manifest == null) {
-            return "GAGAL: AndroidManifest.xml proyek tidak ditemukan.";
+            return TeksUI.t("GAGAL: AndroidManifest.xml proyek tidak ditemukan.");
         }
         String xml = bacaTeks(manifest);
-        if (xml == null) return "GAGAL: manifest proyek tidak bisa dibaca.";
+        if (xml == null) return TeksUI.t("GAGAL: manifest proyek tidak bisa dibaca.");
         String paket = paketDariManifest(xml);
-        if (paket.length() == 0) return "GAGAL: package di manifest tidak terbaca.";
+        if (paket.length() == 0) return TeksUI.t("GAGAL: package di manifest tidak terbaca.");
         String target = aktivitasPertamaDariManifest(xml, paket);
-        if (target.length() == 0) return "GAGAL: tidak ada activity di manifest proyek.";
+        if (target.length() == 0) return TeksUI.t("GAGAL: tidak ada activity di manifest proyek.");
         String jalurPaket = paket.replace('.', '/');
         File dirJava = new File(dirProyek, "app/src/main/java/" + jalurPaket);
         if (!dirJava.isDirectory() && !new File(dirProyek, "java/" + jalurPaket).isDirectory()) {
@@ -770,12 +770,12 @@ public class AgenUji {
         }
         File sumber = new File(dirJava, NAMA_KELAS_AGEN + ".java");
         if (!tulisTeks(sumber, hasilkanKodeAgen(paket, target))) {
-            return "GAGAL: tidak bisa menulis " + sumber.getName() + ".";
+            return TeksUI.t("GAGAL: tidak bisa menulis ") + sumber.getName() + ".";
         }
         File dirAset = new File(dirProyek, "app/src/main/assets");
         dirAset.mkdirs();
         if (!tulisTeks(new File(dirAset, NAMA_ASET_SKENARIO), teksSkenario(langkah))) {
-            return "GAGAL: tidak bisa menulis aset skenario.";
+            return TeksUI.t("GAGAL: tidak bisa menulis aset skenario.");
         }
         String blok = "<activity android:name=\"." + NAMA_KELAS_AGEN + "\"\n"
                 + "            android:exported=\"true\"\n"
@@ -787,12 +787,12 @@ public class AgenUji {
                 + "        </activity>";
         String baru = sisipAtauGantiAktivitas(xml, NAMA_KELAS_AGEN, blok);
         if (baru == null || baru.equals(xml)) {
-            return "GAGAL: tidak bisa mendaftarkan agen di manifest proyek.";
+            return TeksUI.t("GAGAL: tidak bisa mendaftarkan agen di manifest proyek.");
         }
         if (!tulisTeks(manifest, baru)) {
-            return "GAGAL: tidak bisa menulis manifest proyek.";
+            return TeksUI.t("GAGAL: tidak bisa menulis manifest proyek.");
         }
-        return "OK: agen disuntikkan. Build APK proyek ini, pasang, lalu buka ikon \"Uji "
+        return TeksUI.t("OK: agen disuntikkan. Build APK proyek ini, pasang, lalu buka ikon \"Uji ")
                 + dirProyek.getName() + "\" — agen membuka " + target
                 + " dan menjalankan " + langkah.size() + " langkah sungguhan.";
     }
@@ -803,12 +803,12 @@ public class AgenUji {
      */
     public static String lepasAgen(File dirProyek) {
         if (dirProyek == null || !dirProyek.isDirectory()) {
-            return "GAGAL: folder proyek tidak ditemukan.";
+            return TeksUI.t("GAGAL: folder proyek tidak ditemukan.");
         }
         File manifest = cariManifest(dirProyek);
-        if (manifest == null) return "GAGAL: AndroidManifest.xml proyek tidak ditemukan.";
+        if (manifest == null) return TeksUI.t("GAGAL: AndroidManifest.xml proyek tidak ditemukan.");
         String xml = bacaTeks(manifest);
-        if (xml == null) return "GAGAL: manifest proyek tidak bisa dibaca.";
+        if (xml == null) return TeksUI.t("GAGAL: manifest proyek tidak bisa dibaca.");
         String paket = paketDariManifest(xml);
         File sumber = null;
         if (paket.length() > 0) {
@@ -821,9 +821,9 @@ public class AgenUji {
         String baru = hapusBlokAktivitas(xml, NAMA_KELAS_AGEN);
         boolean hapusManifest = baru != null && !baru.equals(xml) && tulisTeks(manifest, baru);
         if (!hapusSumber && !hapusAset && !hapusManifest) {
-            return "GAGAL: agen tidak ditemukan di proyek ini.";
+            return TeksUI.t("GAGAL: agen tidak ditemukan di proyek ini.");
         }
-        return "OK: agen dilepas dari proyek.";
+        return TeksUI.t("OK: agen dilepas dari proyek.");
     }
 
     /** Sisipkan blok activity sebelum </application>; bila nama sudah ada, ganti blok lamanya. */

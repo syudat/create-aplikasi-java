@@ -87,7 +87,7 @@ public class PembacaBundel {
      */
     public static Bundel baca(File zip, File dirKeluar) throws IOException {
         if (zip == null || !zip.exists()) {
-            throw new IOException("Berkas bundel tidak ditemukan.");
+            throw new IOException(TeksUI.t("Berkas bundel tidak ditemukan."));
         }
         if (dirKeluar.exists()) {
             hapusRekursif(dirKeluar);
@@ -117,7 +117,7 @@ public class PembacaBundel {
                 // Tolak traversal: hasil harus tetap di dalam dirKeluar.
                 if (!keluar.getCanonicalPath().startsWith(
                         dirKeluar.getCanonicalPath() + File.separator)) {
-                    throw new IOException("Entri bundel tidak aman: " + nama);
+                    throw new IOException(TeksUI.t("Entri bundel tidak aman: ") + nama);
                 }
                 File induk = keluar.getParentFile();
                 if (induk != null) induk.mkdirs();
@@ -144,7 +144,7 @@ public class PembacaBundel {
             zin.close();
         }
         if (namaApk.isEmpty()) {
-            throw new IOException("Bundel tidak berisi berkas APK.");
+            throw new IOException(TeksUI.t("Bundel tidak berisi berkas APK."));
         }
         if (manifestJson != null) {
             hasil.paketDariManifest = ambilStringJson(manifestJson, "package_name");

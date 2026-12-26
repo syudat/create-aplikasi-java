@@ -39,8 +39,10 @@ import java.util.Locale;
  * transitif tidak bisa diperluas tanpa POM dari jaringan.
  */
 public class ManajerDependensiActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
     private static final String AKAR_DOWNLOAD = Environment.getExternalStorageDirectory().getPath()
             + "/Download";
     private static final File DIR_BRANKAS_BERSAMA =
@@ -127,7 +129,7 @@ public class ManajerDependensiActivity extends Activity {
 
     private void muatDaftar() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (adapterProyek != null) adapterProyek.notifyDataSetChanged();
     }
 
@@ -136,9 +138,9 @@ public class ManajerDependensiActivity extends Activity {
             toast(TeksUI.t("Pilih dulu proyeknya."));
             return;
         }
-        final File dir = new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
+        final File dir = new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
         final String tambah = ePustaka.getText().toString().trim();
-        tvHasil.setText(TeksUI.t("Periksa Dependensi") + "...");
+        tvHasil.setText(TeksUI.t("Periksa Dependensi") + TeksUI.t("..."));
         bJalankan.setEnabled(false);
         new Thread(new Runnable() {
             @Override

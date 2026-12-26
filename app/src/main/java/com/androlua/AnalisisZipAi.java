@@ -139,7 +139,7 @@ public class AnalisisZipAi {
     public static HasilBaca bacaZip(File zip) {
         HasilBaca hasil = new HasilBaca();
         if (zip == null || !zip.isFile()) {
-            hasil.galat = "Berkas ZIP tidak ditemukan.";
+            hasil.galat = TeksUI.t("Berkas ZIP tidak ditemukan.");
             return hasil;
         }
         ZipFile zf = null;
@@ -181,7 +181,7 @@ public class AnalisisZipAi {
                 }
             }
         } catch (Exception e) {
-            hasil.galat = "Gagal membaca ZIP: " + e.getMessage();
+            hasil.galat = TeksUI.t("Gagal membaca ZIP: ") + e.getMessage();
         } finally {
             if (zf != null) {
                 try {
@@ -264,7 +264,7 @@ public class AnalisisZipAi {
         s.append("Proyek: ").append(namaProyek == null ? "" : namaProyek);
         if (jumlahKelompok > 1) {
             s.append(" (bagian ").append(nomorKelompok)
-                    .append(" dari ").append(jumlahKelompok).append(")");
+                    .append(TeksUI.t(" dari ")).append(jumlahKelompok).append(")");
         }
         s.append("\n\n");
         if (kelompok != null) {
@@ -395,7 +395,7 @@ public class AnalisisZipAi {
                 if (laporan.length() > 0) laporan.append("\n\n");
                 if (bagian.size() > 1) {
                     laporan.append("--- Bagian ").append(i + 1)
-                            .append(" dari ").append(bagian.size()).append(" ---\n");
+                            .append(TeksUI.t(" dari ")).append(bagian.size()).append(" ---\n");
                 }
                 laporan.append(b.laporan.trim());
             }
@@ -470,16 +470,16 @@ public class AnalisisZipAi {
     public static String tulisZipPerbaikan(File zipAsli,
             List<Perbaikan> perbaikan, File tujuan) {
         if (zipAsli == null || !zipAsli.isFile()) {
-            return "Berkas ZIP asli tidak ditemukan.";
+            return TeksUI.t("Berkas ZIP asli tidak ditemukan.");
         }
         if (perbaikan == null || perbaikan.isEmpty()) {
-            return "Tidak ada berkas perbaikan untuk disimpan.";
+            return TeksUI.t("Tidak ada berkas perbaikan untuk disimpan.");
         }
-        if (tujuan == null) return "Tujuan ZIP perbaikan tidak ditentukan.";
+        if (tujuan == null) return TeksUI.t("Tujuan ZIP perbaikan tidak ditentukan.");
         try {
             // Pengaman: tujuan tidak boleh berkas yang sama dengan ZIP asli.
             if (zipAsli.getCanonicalPath().equals(tujuan.getCanonicalPath())) {
-                return "Tujuan ZIP perbaikan sama dengan ZIP asli.";
+                return TeksUI.t("Tujuan ZIP perbaikan sama dengan ZIP asli.");
             }
         } catch (IOException ignored) {
         }
@@ -490,7 +490,7 @@ public class AnalisisZipAi {
             if (jalur == null) continue;
             ganti.put(jalur, pb.isi);
         }
-        if (ganti.isEmpty()) return "Tidak ada berkas perbaikan yang aman untuk disimpan.";
+        if (ganti.isEmpty()) return TeksUI.t("Tidak ada berkas perbaikan yang aman untuk disimpan.");
         ZipFile zf = null;
         ZipOutputStream zos = null;
         boolean berhasil = false;
@@ -552,12 +552,12 @@ public class AnalisisZipAi {
             zf.close();
             zf = null;
             if (!tujuan.isFile() || tujuan.length() == 0) {
-                return "ZIP perbaikan gagal dibuat (berkas kosong).";
+                return TeksUI.t("ZIP perbaikan gagal dibuat (berkas kosong).");
             }
             berhasil = true;
             return null;
         } catch (Exception e) {
-            return "Gagal menulis ZIP perbaikan: " + e.getMessage();
+            return TeksUI.t("Gagal menulis ZIP perbaikan: ") + e.getMessage();
         } finally {
             if (zos != null) {
                 try {

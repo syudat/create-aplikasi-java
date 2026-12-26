@@ -27,8 +27,10 @@ import java.util.List;
  * baris + saran perbaikan.
  */
 public class PeriksaActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
 
     private Spinner spinnerProyek;
     private TextView hasilView;
@@ -70,7 +72,7 @@ public class PeriksaActivity extends Activity {
 
         label(r, TeksUI.t("Hasil:"), false);
         hasilView = new TextView(this);
-        hasilView.setText("Belum ada hasil. Pilih proyek, lalu tekan Periksa Kode.");
+        hasilView.setText(TeksUI.t("Belum ada hasil. Pilih proyek, lalu tekan Periksa Kode."));
         hasilView.setTextSize(14);
         hasilView.setTextIsSelectable(true);
         hasilView.setPadding(dp(4), dp(4), dp(4), dp(4));
@@ -88,7 +90,7 @@ public class PeriksaActivity extends Activity {
 
     private void muatDaftarProyek() {
         daftarProyek.clear();
-        File root = new File(ROOT);
+        File root = new File(rootProyek());
         File[] daftar = root.listFiles();
         if (daftar != null) {
             for (int i = 0; i < daftar.length; i++) {
@@ -109,7 +111,7 @@ public class PeriksaActivity extends Activity {
                     Toast.LENGTH_SHORT).show();
             return;
         }
-        File dir = new File(ROOT + "/" + nama);
+        File dir = new File(rootProyek() + "/" + nama);
         List<PemeriksaKode.Masalah> temuan = PemeriksaKode.periksa(dir);
         String lap = PemeriksaKode.laporan(dir, temuan);
         hasilView.setText(lap);

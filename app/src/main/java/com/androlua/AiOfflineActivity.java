@@ -37,8 +37,10 @@ import java.util.List;
  * strings.xml proyek (teks_perbaikan).
  */
 public class AiOfflineActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
 
     private Spinner spinnerProyek;
     private EditText teksEdit;
@@ -65,7 +67,7 @@ public class AiOfflineActivity extends Activity {
         label(r, TeksUI.t("Teks atau deskripsi:"), false);
         teksEdit = new EditText(this);
         GayaStudio.edit(teksEdit);
-        teksEdit.setHint("Tulis teks, kalimat panjang, atau deskripsi aplikasi di sini.");
+        teksEdit.setHint(TeksUI.t("Tulis teks, kalimat panjang, atau deskripsi aplikasi di sini."));
         teksEdit.setMinLines(3);
         r.addView(teksEdit, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -150,7 +152,7 @@ public class AiOfflineActivity extends Activity {
 
         label(r, TeksUI.t("Hasil:"), false);
         hasilView = new TextView(this);
-        hasilView.setText("Belum ada hasil. Tulis teks, lalu pilih salah satu alat di atas.");
+        hasilView.setText(TeksUI.t("Belum ada hasil. Tulis teks, lalu pilih salah satu alat di atas."));
         hasilView.setTextSize(14);
         hasilView.setTextIsSelectable(true);
         hasilView.setPadding(dp(4), dp(4), dp(4), dp(4));
@@ -169,7 +171,7 @@ public class AiOfflineActivity extends Activity {
 
     private void muatDaftarProyek() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (daftarProyek.isEmpty()) daftarProyek.add(TeksUI.t("(belum ada proyek)"));
     }
 
@@ -187,7 +189,7 @@ public class AiOfflineActivity extends Activity {
                     Toast.LENGTH_SHORT).show();
             return;
         }
-        File dir = new File(ROOT + "/" + nama);
+        File dir = new File(rootProyek() + "/" + nama);
         String tipe = InfoProyek.tipe(dir);
         List<AiOffline.SaranNama> semua = new ArrayList<AiOffline.SaranNama>();
         kumpulKode(dir, semua);
@@ -250,7 +252,7 @@ public class AiOfflineActivity extends Activity {
                     Toast.LENGTH_SHORT).show();
             return;
         }
-        File strings = new File(ROOT + "/" + nama
+        File strings = new File(rootProyek() + "/" + nama
                 + "/app/src/main/res/values/strings.xml");
         if (!strings.isFile()) {
             Toast.makeText(this, TeksUI.t("strings.xml proyek tidak ditemukan."),

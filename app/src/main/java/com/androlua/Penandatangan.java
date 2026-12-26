@@ -86,7 +86,7 @@ public class Penandatangan {
                     String info = TeksUI.t("Nama samaran (alias): ") + alias + "\nNama lengkap (CN): " + cn
                             + "\nUnit organisasi (OU): " + ou + "\nOrganisasi (O): " + o + "\nKota (L): " + kota
                             + "\nProvinsi (ST): " + provinsi + "\nNegara (C): " + negara
-                            + "\nMasa berlaku: " + tahun + " tahun\nKata sandi: (tidak disimpan di berkas ini)\n";
+                            + "\nMasa berlaku: " + tahun + TeksUI.t(" tahun\nKata sandi: (tidak disimpan di berkas ini)\n");
                     BangunLokal.tulis(new File(folder, "info.txt"), info.getBytes("UTF-8"));
                     p.kirim(BangunLokal.SUCCESS, new File(folder, "kunci.p12").getPath());
                 } catch (Throwable e) {
@@ -267,11 +267,11 @@ public class Penandatangan {
                                         TeksUI.t("Kautsar Builder"), "", "", "", "", "", 25));
                                 BangunLokal.tulis(berkasSandi, sandiProyek.getBytes("UTF-8"));
                                 BangunLokal.tulis(new File(folder, "info.txt"),
-                                        ("Tanda tangan bawaan khusus proyek ini.\n"
+                                        (TeksUI.t("Tanda tangan bawaan khusus proyek ini.\n")
                                                 + TeksUI.t("Dibuat otomatis oleh Kautsar Builder supaya tanda tangan ")
-                                                + "bawaan proyek ini berbeda dari proyek lain.\n"
+                                                + TeksUI.t("bawaan proyek ini berbeda dari proyek lain.\n")
                                                 + TeksUI.t("Jangan hapus folder ini: tanpa kunci ini, APK baru ")
-                                                + "tidak bisa menimpa APK lama proyek yang sama.\n")
+                                                + TeksUI.t("tidak bisa menimpa APK lama proyek yang sama.\n"))
                                                 .getBytes("UTF-8"));
                             }
                             KeyStore ksP = KeyStore.getInstance("PKCS12");

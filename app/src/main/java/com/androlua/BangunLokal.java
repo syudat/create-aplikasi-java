@@ -537,7 +537,7 @@ public class BangunLokal {
                         + TeksUI.t(". Ada dua resource dengan nama yang sama; hapus salah satunya.");
             if (kecil.contains("not found") || kecil.contains("no resource found"))
                 return TeksUI.t("Resource tidak ditemukan") + di
-                        + ". Periksa rujukan @drawable/@layout/@string/@color di berkas itu - nama resource yang dirujuk harus ada di folder res.";
+                        + TeksUI.t(". Periksa rujukan @drawable/@layout/@string/@color di berkas itu - nama resource yang dirujuk harus ada di folder res.");
             if (kecil.contains("failed to parse") || kecil.contains("failed parsing")
                     || kecil.contains("not well-formed") || kecil.contains("error parsing xml"))
                 return TeksUI.t("Berkas XML rusak") + di

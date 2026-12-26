@@ -64,8 +64,10 @@ public class ArsitekturProyekActivity extends Activity {
     /** Extra Intent opsional: nama folder proyek yang langsung dibuka. */
     public static final String EXTRA_PROYEK = "proyek";
 
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
 
     private Spinner spProyek;
     private ArrayAdapter<String> adapterProyek;
@@ -236,7 +238,7 @@ public class ArsitekturProyekActivity extends Activity {
             kini = String.valueOf(spProyek.getSelectedItem());
         }
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (adapterProyek != null) adapterProyek.notifyDataSetChanged();
         if (kini != null && daftarProyek.contains(kini)) {
             spProyek.setSelection(daftarProyek.indexOf(kini));
@@ -248,14 +250,14 @@ public class ArsitekturProyekActivity extends Activity {
         if (nama == null || nama.length() == 0) return;
         boolean ganti = !nama.equals(proyekTerpilih);
         proyekTerpilih = nama;
-        File dir = new File(ROOT + "/" + nama);
+        File dir = new File(rootProyek() + "/" + nama);
         pilihan = PisahAbi.baca(dir);
         cb64.setChecked(pilihan.abi64);
         cb32.setChecked(pilihan.abi32);
         String info = InfoProyek.namaAplikasi(dir);
         String paket = InfoProyek.namaPaket(dir);
         String tipe = InfoProyek.tipe(dir);
-        tvInfo.setText(info + " (" + paket + ", " + tipe + ")");
+        tvInfo.setText(info + " (" + paket + TeksUI.t(", ") + tipe + ")");
         perbaruiKeadaan();
         if (ganti) announce(tvKeadaan.getText().toString());
     }
@@ -280,7 +282,7 @@ public class ArsitekturProyekActivity extends Activity {
         String peringatan = "";
         if (proyekTerpilih != null && cb64 != null && cb32 != null) {
             peringatan = PisahAbi.periksaPisahProyek(
-                    new File(ROOT + "/" + proyekTerpilih),
+                    new File(rootProyek() + "/" + proyekTerpilih),
                     cb64.isChecked(), cb32.isChecked());
         }
         if (peringatan.length() > 0) b.append("\n").append(peringatan);
@@ -293,10 +295,10 @@ public class ArsitekturProyekActivity extends Activity {
             toast(TeksUI.t("Pilih dulu proyeknya."));
             return;
         }
-        final File dir = new File(ROOT + "/" + proyekTerpilih);
+        final File dir = new File(rootProyek() + "/" + proyekTerpilih);
         final boolean v64 = cb64.isChecked();
         final boolean v32 = cb32.isChecked();
-        tvHasil.setText(TeksUI.t("Simpan Arsitektur") + "...");
+        tvHasil.setText(TeksUI.t("Simpan Arsitektur") + TeksUI.t("..."));
         bSimpan.setEnabled(false);
         new Thread(new Runnable() {
             @Override

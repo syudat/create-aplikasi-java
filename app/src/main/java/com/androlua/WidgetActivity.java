@@ -32,8 +32,10 @@ import java.util.List;
  * lewat WallpaperManager.
  */
 public class WidgetActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
 
     private Spinner spinnerProyek;
     private EditText teksWidgetEdit;
@@ -75,7 +77,7 @@ public class WidgetActivity extends Activity {
         label(r, TeksUI.t("Teks widget:"), false);
         teksWidgetEdit = new EditText(this);
         GayaStudio.edit(teksWidgetEdit);
-        teksWidgetEdit.setHint("Contoh: Aplikasi Saya");
+        teksWidgetEdit.setHint(TeksUI.t("Contoh: Aplikasi Saya"));
         r.addView(teksWidgetEdit, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
@@ -137,7 +139,7 @@ public class WidgetActivity extends Activity {
 
         label(r, TeksUI.t("Hasil:"), false);
         hasilView = new TextView(this);
-        hasilView.setText("Belum ada hasil.");
+        hasilView.setText(TeksUI.t("Belum ada hasil."));
         hasilView.setTextSize(14);
         hasilView.setTextIsSelectable(true);
         hasilView.setPadding(dp(4), dp(4), dp(4), dp(4));
@@ -156,7 +158,7 @@ public class WidgetActivity extends Activity {
 
     private void muatDaftarProyek() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (daftarProyek.isEmpty()) daftarProyek.add(TeksUI.t("(belum ada proyek)"));
     }
 
@@ -168,7 +170,7 @@ public class WidgetActivity extends Activity {
                     Toast.LENGTH_SHORT).show();
             return;
         }
-        File dir = new File(ROOT + "/" + nama);
+        File dir = new File(rootProyek() + "/" + nama);
         String paket = InfoProyek.namaPaket(dir);
         if (paket == null || paket.length() == 0) {
             Toast.makeText(this, TeksUI.t("Nama paket proyek tidak ditemukan."),
@@ -250,7 +252,7 @@ public class WidgetActivity extends Activity {
             return;
         }
         if (PembuatWallpaper.pasangWallpaper(this, bitmapWallpaper)) {
-            hasilView.setText("Wallpaper sudah dipasang sebagai wallpaper HP.");
+            hasilView.setText(TeksUI.t("Wallpaper sudah dipasang sebagai wallpaper HP."));
             Toast.makeText(this, TeksUI.t("Wallpaper dipasang."), Toast.LENGTH_SHORT).show();
             announce(TeksUI.t("Wallpaper sudah dipasang sebagai wallpaper HP."));
         } else {

@@ -44,13 +44,13 @@ public class BackendOtomatis {
     }
 
     public static final Jenis[] SEMUA = {
-        new Jenis("catatan", "Catatan",
+        new Jenis("catatan", TeksUI.t("Catatan"),
                 TeksUI.t("Simpan catatan singkat (judul + isi) dan baca lagi kapan saja."),
                 "ca_backend_catatan"),
         new Jenis("tugas", TeksUI.t("Daftar Tugas"),
                 TeksUI.t("Daftar tugas yang bisa dicentang selesai dan dihapus."),
                 "ca_backend_tugas"),
-        new Jenis("pesan", "Papan Pesan",
+        new Jenis("pesan", TeksUI.t("Papan Pesan"),
                 TeksUI.t("Papan pesan sederhana: tulis nama dan pesan, semua pesan tampil berurutan."),
                 "ca_backend_pesan"),
     };
@@ -148,7 +148,7 @@ public class BackendOtomatis {
     public static String klienJsUntuk(Jenis j) {
         StringBuilder sb = new StringBuilder();
         sb.append("// Klien backend ").append(j.nama).append(" (Tahap 3F).\n");
-        sb.append("// Database lokal: localStorage dengan kunci '").append(j.kunci).append("'.\n");
+        sb.append(TeksUI.t("// Database lokal: localStorage dengan kunci '")).append(j.kunci).append("'.\n");
         sb.append("// Fungsi-fungsi di bawah bisa dipakai dari halaman lain dengan menyertakan berkas ini.\n");
         sb.append("function _baca(){try{var s=localStorage.getItem('").append(j.kunci).append("');"
                 + "return s?JSON.parse(s):[];}catch(e){return [];}}\n");
@@ -176,19 +176,19 @@ public class BackendOtomatis {
         sb.append("Backend ").append(j.nama).append(" (dibuat oleh Kautsar Builder)\n\n");
         sb.append(j.penjelasan).append("\n\n");
         sb.append("CARA KERJA\n");
-        sb.append("Halaman index.html adalah backend-nya: formulir menyimpan data, daftar menampilkan data.\n");
+        sb.append(TeksUI.t("Halaman index.html adalah backend-nya: formulir menyimpan data, daftar menampilkan data.\n"));
         sb.append(TeksUI.t("Data disimpan di localStorage WebView dengan kunci '")).append(j.kunci).append("'.\n");
-        sb.append("Data tersimpan di HP yang menjalankan aplikasi dan bisa dibaca kembali setelah aplikasi ditutup.\n\n");
-        sb.append("FUNGSI KLIEN (di backend-klien.js, sertakan berkas ini di halaman lain):\n");
+        sb.append(TeksUI.t("Data tersimpan di HP yang menjalankan aplikasi dan bisa dibaca kembali setelah aplikasi ditutup.\n\n"));
+        sb.append(TeksUI.t("FUNGSI KLIEN (di backend-klien.js, sertakan berkas ini di halaman lain):\n"));
         if ("catatan".equals(j.id)) {
             sb.append("- simpanCatatan(judul, isi)\n- hapusCatatan(nomor)\n- ambilCatatan() -> daftar {judul, isi}\n");
         } else if ("tugas".equals(j.id)) {
             sb.append("- simpanTugas(teks)\n- ubahSelesai(nomor, true/false)\n- hapusTugas(nomor)\n- ambilTugas() -> daftar {teks, selesai}\n");
         } else {
-            sb.append("- kirimPesan(nama, teks)\n- ambilPesan() -> daftar {nama, teks, waktu}\n");
+            sb.append(TeksUI.t("- kirimPesan(nama, teks)\n- ambilPesan() -> daftar {nama, teks, waktu}\n"));
         }
-        sb.append("\nBATASAN: backend ini lokal (satu HP). Dua HP tidak berbagi data yang sama;\n");
-        sb.append("untuk berbagi data antar HP, backend harus dihosting di server sungguhan.\n");
+        sb.append(TeksUI.t("\nBATASAN: backend ini lokal (satu HP). Dua HP tidak berbagi data yang sama;\n"));
+        sb.append(TeksUI.t("untuk berbagi data antar HP, backend harus dihosting di server sungguhan.\n"));
         return sb.toString();
     }
 

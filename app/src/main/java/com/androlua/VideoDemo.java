@@ -100,10 +100,10 @@ public class VideoDemo {
                 sb.append("  Narasi: ").append(a.narasi).append("\n\n");
             }
         }
-        sb.append("CATATAN JUJUR: berkas ini adalah SKRIP video, bukan video .mp4.\n");
-        sb.append("Untuk video sungguhan: buka video-demo.html di browser HP lalu\n");
-        sb.append("rekam layar, atau baca narasi di atas sambil merekam aplikasi\n");
-        sb.append("yang sedang berjalan dengan aplikasi perekam layar.\n");
+        sb.append(TeksUI.t("CATATAN JUJUR: berkas ini adalah SKRIP video, bukan video .mp4.\n"));
+        sb.append(TeksUI.t("Untuk video sungguhan: buka video-demo.html di browser HP lalu\n"));
+        sb.append(TeksUI.t("rekam layar, atau baca narasi di atas sambil merekam aplikasi\n"));
+        sb.append(TeksUI.t("yang sedang berjalan dengan aplikasi perekam layar.\n"));
         return sb.toString();
     }
 
@@ -182,7 +182,7 @@ public class VideoDemo {
         sb.append("</style>\n</head>\n<body>\n");
         sb.append("<h1>").append(escapeHtml(judul)).append("</h1>\n");
         sb.append("<p>Slideshow demo — gambar berganti otomatis tiap "
-                + DURASI_GAMBAR_DETIK + " detik. Rekam layar HP untuk menjadi video.</p>\n");
+                + DURASI_GAMBAR_DETIK + TeksUI.t(" detik. Rekam layar HP untuk menjadi video.</p>\n"));
         for (int i = 0; i < gambar.size(); i++) {
             sb.append("<img src=\"").append(escapeHtml(gambar.get(i))).append("\"")
                     .append(i == 0 ? TeksUI.t(" class=\"aktif\"") : "")

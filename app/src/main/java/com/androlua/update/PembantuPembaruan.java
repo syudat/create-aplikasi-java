@@ -4,10 +4,21 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.app.AlertDialog;
 import com.androlua.TeksUI;
 
+/**
+ * Pemeriksaan pembaruan otomatis di latar (dipanggil dari layar
+ * utama). Memakai GitHub Releases API publik tanpa token lewat
+ * PemeriksaPembaruan.periksaOtomatis, yang membatasi pemeriksaan
+ * paling sering tiap 6 jam.
+ *
+ * Dialog hanya muncul bila benar-benar ada pembaruan yang bisa
+ * diunduh. Keadaan lain (sudah terbaru, gagal jaringan, batas API
+ * GitHub, rilis tanpa APK, belum waktunya) tidak mengganggu
+ * pengguna di latar; keadaan itu ditampilkan jujur di layar
+ * pembaruan saat pengguna memeriksa manual.
+ */
 public class PembantuPembaruan {
 
     public static void periksaDanTampilkan(final Activity activity) {
@@ -15,13 +26,15 @@ public class PembantuPembaruan {
         new Thread(new Runnable() {
             @Override
             public void run() {
-                final InfoPembaruan info = PemeriksaPembaruan.periksa(konteks);
-                if (info != null) {
+                final PemeriksaPembaruan.HasilPeriksa hasil =
+                        PemeriksaPembaruan.periksaOtomatis(konteks);
+                if (hasil.keadaan == PemeriksaPembaruan.Keadaan.ADA_PEMBARUAN
+                        && hasil.info != null) {
                     activity.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
                             if (activity.isFinishing()) return;
-                            tampilkanPembaruanDanSiaran(activity, info);
+                            tampilkanDialogPembaruan(activity, hasil.info);
                         }
                     });
                 }
@@ -29,35 +42,17 @@ public class PembantuPembaruan {
         }).start();
     }
 
-    private static void tampilkanPembaruanDanSiaran(final Activity activity, final InfoPembaruan info) {
-        final boolean adaPembaruan = info.kodeVersi > PemeriksaPembaruan.kodeVersiTerpasang(activity);
-        boolean siaranBaru = !info.siaran.isEmpty() && !info.siaran.equals(siaranTerakhir(activity));
-        if (siaranBaru) {
-            AlertDialog dialogSiaran = new AlertDialog.Builder(activity)
-                .setTitle(TeksUI.t("Pesan Broadcast"))
-                .setMessage(info.siaran)
-                .setPositiveButton(TeksUI.t("Tutup"), null)
-                .create();
-            dialogSiaran.setOnDismissListener(new DialogInterface.OnDismissListener() {
-                @Override
-                public void onDismiss(DialogInterface dialog) {
-                    simpanSiaranTerakhir(activity, info.siaran);
-                    if (adaPembaruan && !activity.isFinishing()) tampilkanDialogPembaruan(activity, info);
-                }
-            });
-            dialogSiaran.show();
-        } else if (adaPembaruan) {
-            tampilkanDialogPembaruan(activity, info);
-        }
-    }
-
     private static void tampilkanDialogPembaruan(final Activity activity, final InfoPembaruan info) {
         String judulDialog = info.judulDialog.trim().isEmpty() ? TeksUI.t("Pembaruan Tersedia") : info.judulDialog;
         String tombolBatal = info.tombolBatal.trim().isEmpty() ? TeksUI.t("Nanti") : info.tombolBatal;
         String tombolPasang = info.tombolPasang.trim().isEmpty() ? TeksUI.t("Perbarui") : info.tombolPasang;
+        String pesan = TeksUI.tArg("Versi baru {N} tersedia.", info.namaVersi);
+        if (!info.pesan.trim().isEmpty()) {
+            pesan = pesan + "\n\n" + info.pesan;
+        }
         new AlertDialog.Builder(activity)
             .setTitle(judulDialog)
-            .setMessage(TeksUI.tArg("Versi baru {N} tersedia.", info.namaVersi) + "\n\n" + info.pesan)
+            .setMessage(pesan)
             .setPositiveButton(tombolPasang, new DialogInterface.OnClickListener() {
                 @Override
                 public void onClick(DialogInterface dialog, int which) {
@@ -73,20 +68,12 @@ public class PembantuPembaruan {
                     niat.putExtra("judul_dialog", info.judulDialog);
                     niat.putExtra("tombol_batal", info.tombolBatal);
                     niat.putExtra("tombol_pasang", info.tombolPasang);
+                    niat.putExtra("url_unduh", info.urlUnduh);
+                    niat.putExtra("tag_rilis", info.tagRilis);
                     activity.startActivity(niat);
                 }
             })
             .setNegativeButton(tombolBatal, null)
             .show();
-    }
-
-    private static String siaranTerakhir(Context context) {
-        SharedPreferences prefs = context.getSharedPreferences("update_otomatis", Context.MODE_PRIVATE);
-        String nilai = prefs.getString("siaran_terakhir", "");
-        return nilai == null ? "" : nilai;
-    }
-
-    private static void simpanSiaranTerakhir(Context context, String teks) {
-        context.getSharedPreferences("update_otomatis", Context.MODE_PRIVATE).edit().putString("siaran_terakhir", teks).apply();
     }
 }

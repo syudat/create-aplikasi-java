@@ -26,8 +26,10 @@ import java.util.List;
  * AnalisisApk (murni Java, sudah diuji di komputer dengan APK sungguhan).
  */
 public class AnalisisApkActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
 
     private Spinner spProyek;
     private ArrayAdapter<String> adapterProyek;
@@ -92,7 +94,7 @@ public class AnalisisApkActivity extends Activity {
 
     private void muatDaftar() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (adapterProyek != null) adapterProyek.notifyDataSetChanged();
     }
 
@@ -118,15 +120,15 @@ public class AnalisisApkActivity extends Activity {
             toast("Pilih dulu proyeknya.");
             return;
         }
-        final File dir = new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
+        final File dir = new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
         final File apk = apkTerbaru(dir);
         if (apk == null) {
-            tvHasil.setText("Belum ada APK hasil build di folder bin proyek ini. "
+            tvHasil.setText(TeksUI.t("Belum ada APK hasil build di folder bin proyek ini. ")
                     + TeksUI.t("Bangun dulu proyeknya sampai APK-nya jadi."));
             announce(TeksUI.t("Belum ada APK hasil build di proyek ini."));
             return;
         }
-        tvHasil.setText(TeksUI.t("Menganalisis ") + apk.getName() + "...");
+        tvHasil.setText(TeksUI.t("Menganalisis ") + apk.getName() + TeksUI.t("..."));
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -140,7 +142,7 @@ public class AnalisisApkActivity extends Activity {
                             announce(TeksUI.t("Analisis selesai. Paket ") + h.namaPaket
                                     + TeksUI.t(", versi ") + h.versiNama
                                     + TeksUI.t(", ukuran ") + AnalisisApk.formatUkuran(h.ukuranBerkas)
-                                    + ", " + h.jumlahDex + TeksUI.t(" berkas dex, ")
+                                    + TeksUI.t(", ") + h.jumlahDex + TeksUI.t(" berkas dex, ")
                                     + h.izin.size() + TeksUI.t(" izin."));
                         } else {
                             announce(h.galat);

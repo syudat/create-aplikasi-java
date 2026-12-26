@@ -30,8 +30,10 @@ import java.util.Locale;
  * (murni Java, sudah diuji di komputer).
  */
 public class TranspilerActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
     private static final int MAKS_BERKAS = 100;
 
     private String kodeBahasa = "id";
@@ -161,7 +163,7 @@ public class TranspilerActivity extends Activity {
 
     private void muatDaftar() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (adapterProyek != null) adapterProyek.notifyDataSetChanged();
     }
 
@@ -178,7 +180,7 @@ public class TranspilerActivity extends Activity {
         daftarBerkas.clear();
         namaBerkas.clear();
         if (spProyek != null && spProyek.getSelectedItem() != null) {
-            File dir = new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
+            File dir = new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
             cariBerkas(dir, dir, daftarBerkas);
             for (int i = 0; i < daftarBerkas.size(); i++) {
                 namaBerkas.add(jalanRelatif(dir, daftarBerkas.get(i)));
@@ -241,13 +243,13 @@ public class TranspilerActivity extends Activity {
             return;
         }
         if (!sumber.isFile()) {
-            toast("Berkas sumber tidak ditemukan.");
+            toast(TeksUI.t("Berkas sumber tidak ditemukan."));
             return;
         }
         String arah = Transpiler.arahUntuk(sumber.getName());
         boolean mauCompose = spArah != null && spArah.getSelectedItemPosition() == 1;
         if (("java".equals(arah) && mauCompose) || ("xml".equals(arah) && !mauCompose)) {
-            toast("Arah konversi tidak cocok dengan jenis berkas.");
+            toast(TeksUI.t("Arah konversi tidak cocok dengan jenis berkas."));
             announce(TeksUI.t("Arah konversi tidak cocok dengan jenis berkas."));
             return;
         }
@@ -268,7 +270,7 @@ public class TranspilerActivity extends Activity {
 
     private void terapkan() {
         if (!status.bolehTerapkan()) {
-            toast("Tekan Pratinjau dulu sebelum menerapkan.");
+            toast(TeksUI.t("Tekan Pratinjau dulu sebelum menerapkan."));
             return;
         }
         File sumber = berkasTerpilih();

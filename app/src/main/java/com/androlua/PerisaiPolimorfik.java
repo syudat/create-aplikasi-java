@@ -393,7 +393,7 @@ public class PerisaiPolimorfik {
 
     /** Ringkasan hasil dalam bahasa Indonesia. */
     public static String ringkasan(int jumlahPengenal, int jumlahAset, long ukuranBrankas) {
-        return "Nama diacak: " + jumlahPengenal + " pengenal. Brankas aset: "
+        return TeksUI.t("Nama diacak: ") + jumlahPengenal + " pengenal. Brankas aset: "
                 + jumlahAset + " berkas, " + ukuranBrankas + " bita terenkripsi.";
     }
 
@@ -426,7 +426,7 @@ public class PerisaiPolimorfik {
         public String galat = "";
         public String toString() {
             if (galat != null && galat.length() > 0) return galat;
-            return "DEX diubah: " + dexDiubah + " berkas, " + namaDiubah + " nama ditulis ulang.";
+            return "DEX diubah: " + dexDiubah + " berkas, " + namaDiubah + TeksUI.t(" nama ditulis ulang.");
         }
     }
 
@@ -596,7 +596,7 @@ public class PerisaiPolimorfik {
         HasilDex hasil = new HasilDex();
         try {
             if (apkMasuk == null || !apkMasuk.isFile() || apkKeluar == null || peta == null) {
-                hasil.galat = "APK tidak ditemukan atau peta kosong.";
+                hasil.galat = TeksUI.t("APK tidak ditemukan atau peta kosong.");
                 return hasil;
             }
             ZipFile zf = new ZipFile(apkMasuk);
@@ -639,12 +639,12 @@ public class PerisaiPolimorfik {
                 zf.close();
             }
             if (hasil.dexDiubah == 0) {
-                hasil.galat = "Tidak ada nama yang ditulis ulang di dex APK ini.";
+                hasil.galat = TeksUI.t("Tidak ada nama yang ditulis ulang di dex APK ini.");
                 return hasil;
             }
             return hasil;
         } catch (Throwable t) {
-            hasil.galat = "Gagal menulis ulang DEX: " + String.valueOf(t.getMessage());
+            hasil.galat = TeksUI.t("Gagal menulis ulang DEX: ") + String.valueOf(t.getMessage());
             return hasil;
         }
     }
@@ -656,17 +656,17 @@ public class PerisaiPolimorfik {
      */
     public static String periksaDex(byte[] dex) {
         try {
-            if (dex == null) return "dex kosong";
+            if (dex == null) return TeksUI.t("dex kosong");
             if (dex.length < 112) return "dex terlalu pendek";
             if (dex[0] != 'd' || dex[1] != 'e' || dex[2] != 'x' || dex[3] != '\n') {
-                return "magic dex tidak dikenal";
+                return TeksUI.t("magic dex tidak dikenal");
             }
             Dex d = new Dex(dex);
-            if (d.fileSize != dex.length) return "file_size kepala tidak cocok";
-            if (d.u32(8) != (int) d.adler(12, dex.length - 12)) return "checksum Adler32 tidak cocok";
+            if (d.fileSize != dex.length) return TeksUI.t("file_size kepala tidak cocok");
+            if (d.u32(8) != (int) d.adler(12, dex.length - 12)) return TeksUI.t("checksum Adler32 tidak cocok");
             byte[] sha = d.sha1(32, dex.length - 32);
             for (int i = 0; i < 20; i++) {
-                if (dex[12 + i] != sha[i]) return "tanda tangan SHA-1 kepala tidak cocok";
+                if (dex[12 + i] != sha[i]) return TeksUI.t("tanda tangan SHA-1 kepala tidak cocok");
             }
             int[][] bagian = {
                     {d.stringIdsOff, d.stringIdsSize * 4},
@@ -680,16 +680,16 @@ public class PerisaiPolimorfik {
                 int off = bagian[i][0];
                 int len = bagian[i][1];
                 if (off < 0 || len < 0 || off + len > dex.length) {
-                    return "offset bagian di luar berkas";
+                    return TeksUI.t("offset bagian di luar berkas");
                 }
             }
             for (int i = 0; i < d.stringIdsSize; i++) {
                 int off = d.u32(d.stringIdsOff + i * 4);
-                if (off < 0 || off >= dex.length) return "offset string di luar berkas";
+                if (off < 0 || off >= dex.length) return TeksUI.t("offset string di luar berkas");
             }
             return null;
         } catch (Throwable t) {
-            return "dex rusak: " + String.valueOf(t.getMessage());
+            return TeksUI.t("dex rusak: ") + String.valueOf(t.getMessage());
         }
     }
 

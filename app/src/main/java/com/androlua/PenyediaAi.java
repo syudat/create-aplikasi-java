@@ -115,7 +115,7 @@ public class PenyediaAi {
                     "gemini-3.1-flash-lite-preview",
                     "gemini-flash-lite-latest"},
                 "gemini-1.5-flash dimatikan Google 2025-09-29; "
-                        + "rantai cadangan memakai model Lite yang teruji."),
+                        + TeksUI.t("rantai cadangan memakai model Lite yang teruji.")),
         new Provider("grok", "Grok",
                 "https://api.x.ai/v1",
                 "xAI Console (console.x.ai)",
@@ -126,8 +126,8 @@ public class PenyediaAi {
                 "https://api.deepseek.com",
                 "DeepSeek Platform (platform.deepseek.com)",
                 new String[]{"deepseek-flash", "deepseek-v4-pro"},
-                "deepseek-chat dan deepseek-reasoner dipensiunkan "
-                        + "2026-07-24; tidak dipakai."),
+                TeksUI.t("deepseek-chat dan deepseek-reasoner dipensiunkan ")
+                        + TeksUI.t("2026-07-24; tidak dipakai.")),
         new Provider("openrouter", "OpenRouter",
                 "https://openrouter.ai/api/v1",
                 "OpenRouter (openrouter.ai)",
@@ -140,9 +140,9 @@ public class PenyediaAi {
                     "nvidia/nemotron-3-ultra-550b-a55b:free",
                     "liquid/lfm-3-1.7b:free",
                     "recursive/flint-v1.0:free"},
-                "Ketiga model pertama ditemukan langsung di daftar live "
+                TeksUI.t("Ketiga model pertama ditemukan langsung di daftar live ")
                         + "/v1/models 2026-11-24. Lima model gratis "
-                        + "di akhir rantai diverifikasi dari daftar live "
+                        + TeksUI.t("di akhir rantai diverifikasi dari daftar live ")
                         + "/v1/models 2026-11-30 (harga nol)."),
         new Provider("mistral", "Mistral",
                 "https://api.mistral.ai/v1",
@@ -152,7 +152,7 @@ public class PenyediaAi {
                     "mistral-large-latest",
                     "codestral-latest"},
                 "Akses API gratis berakhir awal November 2026; "
-                        + "kunci API butuh penagihan aktif."),
+                        + TeksUI.t("kunci API butuh penagihan aktif.")),
     };
 
     /** Provider bawaan bila belum ada pilihan tersimpan. */
@@ -219,14 +219,14 @@ public class PenyediaAi {
      * (tanpa nilai kunci) bila tidak sah.
      */
     public static String galatNamaKunci(String nama) {
-        if (nama == null) return "Nama kunci tidak boleh kosong";
+        if (nama == null) return TeksUI.t("Nama kunci tidak boleh kosong");
         String n = nama.trim();
-        if (n.length() == 0) return "Nama kunci tidak boleh kosong";
-        if (n.length() > 40) return "Nama kunci paling panjang 40 huruf";
+        if (n.length() == 0) return TeksUI.t("Nama kunci tidak boleh kosong");
+        if (n.length() > 40) return TeksUI.t("Nama kunci paling panjang 40 huruf");
         for (int i = 0; i < n.length(); i++) {
             char c = n.charAt(i);
             if (c == '\n' || c == '\r' || c == '\t' || c == '|') {
-                return "Nama kunci tidak boleh memakai baris baru, tab, atau |";
+                return TeksUI.t("Nama kunci tidak boleh memakai baris baru, tab, atau |");
             }
         }
         return null;
@@ -243,12 +243,12 @@ public class PenyediaAi {
      * Mengembalikan null bila sah, pesan galat bila tidak sah.
      */
     public static String galatNilaiKunci(String kunci) {
-        if (kunci == null) return "Kunci tidak boleh kosong";
+        if (kunci == null) return TeksUI.t("Kunci tidak boleh kosong");
         String k = kunci.trim();
-        if (k.length() == 0) return "Kunci tidak boleh kosong";
+        if (k.length() == 0) return TeksUI.t("Kunci tidak boleh kosong");
         for (int i = 0; i < k.length(); i++) {
             if (Character.isWhitespace(k.charAt(i))) {
-                return "Kunci tidak boleh memakai spasi";
+                return TeksUI.t("Kunci tidak boleh memakai spasi");
             }
         }
         return null;

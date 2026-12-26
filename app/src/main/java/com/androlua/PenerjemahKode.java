@@ -244,7 +244,7 @@ public class PenerjemahKode {
                     hasil = ind + e;
                     diterjemahkan++;
                 } else {
-                    hasil = ind + e + " // TIDAK DITERJEMAHKAN";
+                    hasil = ind + e + TeksUI.t(" // TIDAK DITERJEMAHKAN");
                     gagal.add("baris " + (n + 1) + ": " + t);
                 }
             }
@@ -294,6 +294,6 @@ public class PenerjemahKode {
         if (mTiap.matches()) {
             return "for (" + mTiap.group(1) + " in " + mTiap.group(2) + ") {";
         }
-        return "// TIDAK DITERJEMAHKAN: " + t;
+        return TeksUI.t("// TIDAK DITERJEMAHKAN: ") + t;
     }
 }

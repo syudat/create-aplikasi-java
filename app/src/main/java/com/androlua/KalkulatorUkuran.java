@@ -117,7 +117,7 @@ public class KalkulatorUkuran {
         List<Rincian> rincian = new ArrayList<Rincian>();
         rincian.add(new Rincian(TeksUI.t("Kode (DEX)"), dex,
                 berkasKode + TeksUI.t(" berkas kode, ") + barisKode + " baris "
-                        + "(12 byte/baris + 300 byte/berkas)"));
+                        + TeksUI.t("(12 byte/baris + 300 byte/berkas)")));
         rincian.add(new Rincian("Resource", res,
                 "0,6x ukuran res/ (aapt2 memadatkan XML/gambar)"));
         rincian.add(new Rincian("Aset", aset,
@@ -125,7 +125,7 @@ public class KalkulatorUkuran {
         rincian.add(new Rincian("Library native", lib,
                 TeksUI.t("1,0x ukuran .so/.jar (tidak dikompres)")));
         rincian.add(new Rincian("Lainnya", lainnya,
-                "1,0x ukuran berkas lain (teks/json/dll)"));
+                TeksUI.t("1,0x ukuran berkas lain (teks/json/dll)")));
         rincian.add(new Rincian("Manifest + resources.arsc", manifesArsc,
                 TeksUI.t("10 KB + 0,1x ukuran resource")));
         rincian.add(new Rincian("Overhead APK", overhead,
@@ -161,7 +161,7 @@ public class KalkulatorUkuran {
         }
         sb.append("\n== 5 berkas terbesar ==\n");
         if (h.terbesar.isEmpty()) {
-            sb.append("(proyek kosong)\n");
+            sb.append(TeksUI.t("(proyek kosong)\n"));
         } else {
             for (int i = 0; i < h.terbesar.size(); i++) {
                 Terbesar t = h.terbesar.get(i);
@@ -188,17 +188,17 @@ public class KalkulatorUkuran {
                     .append(PetaProyek.formatUkuran(t.ukuran)).append("): ");
             if (namaKecil.endsWith(".png") || namaKecil.endsWith(".jpg")
                     || namaKecil.endsWith(".jpeg")) {
-                sb.append("gambar besar — perkecil resolusi atau kompres sebelum dipakai.\n");
+                sb.append(TeksUI.t("gambar besar — perkecil resolusi atau kompres sebelum dipakai.\n"));
             } else if (namaKecil.endsWith(".mp3") || namaKecil.endsWith(".ogg")
                     || namaKecil.endsWith(".wav")) {
                 sb.append("suara besar — potong durasi atau turunkan kualitas (bitrate).\n");
             } else if (namaKecil.endsWith(".so") || namaKecil.endsWith(".jar")) {
-                sb.append("library besar — hapus ABI yang tidak dipakai (mis. hanya arm64-v8a).\n");
+                sb.append(TeksUI.t("library besar — hapus ABI yang tidak dipakai (mis. hanya arm64-v8a).\n"));
             } else if (namaKecil.endsWith(".java")
                     || namaKecil.endsWith(".kt")) {
-                sb.append("kode besar — pecah ke beberapa berkas atau hapus kode tak terpakai.\n");
+                sb.append(TeksUI.t("kode besar — pecah ke beberapa berkas atau hapus kode tak terpakai.\n"));
             } else {
-                sb.append("pertimbangkan apakah berkas ini perlu ada di APK.\n");
+                sb.append(TeksUI.t("pertimbangkan apakah berkas ini perlu ada di APK.\n"));
             }
         }
         return sb.toString();

@@ -27,8 +27,12 @@ public class BuatProyekHelper {
      * di JRE tanpa Android.
      */
     public static String root() {
-        return android.os.Environment.getExternalStorageDirectory().getPath()
-                + "/Download/project";
+        return FolderProyek.bawaan().getPath();
+    }
+
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    public static String root(android.content.Context ctx) {
+        return FolderProyek.jalur(ctx);
     }
 
     /**
@@ -73,7 +77,7 @@ public class BuatProyekHelper {
      * ditampilkan lewat toast). Tipe "lua" dipetakan ke "java".
      */
     public static String buat(Activity ctx, String nama, String tipe, String templateId) {
-        String namaUnik = namaUnik(new File(root()), nama);
+        String namaUnik = namaUnik(new File(root(ctx)), nama);
         String paket = paketDariNama(namaUnik);
         if ("lua".equals(tipe)) tipe = "java";
         TemplateDasar.Param param = new TemplateDasar.Param();
@@ -96,7 +100,7 @@ public class BuatProyekHelper {
         param.perms = permsMap;
         String s;
         try {
-            s = BuatProyek.buat(param);
+            s = BuatProyek.buat(param, ctx);
         } catch (Throwable t) {
             Toast.makeText(ctx, TeksUI.t("Gagal membuat proyek: ") + t.getMessage(),
                     Toast.LENGTH_SHORT).show();

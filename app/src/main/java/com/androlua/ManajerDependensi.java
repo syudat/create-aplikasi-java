@@ -577,12 +577,12 @@ public class ManajerDependensi {
     public static HasilUnduh unduh(Pustaka p, File dirBrankas, PengambilBerkas pengambil) {
         HasilUnduh h = new HasilUnduh();
         if (p == null || dirBrankas == null || pengambil == null) {
-            h.galat = "Pustaka, brankas, atau pengambil tidak ada.";
+            h.galat = TeksUI.t("Pustaka, brankas, atau pengambil tidak ada.");
             return h;
         }
         if (adalahPypi(p)) return unduhPypi(p, dirBrankas, pengambil);
         List<String> kandidat = urlKandidat(p);
-        String galatTerakhir = "tidak ditemukan di repositori.";
+        String galatTerakhir = TeksUI.t("tidak ditemukan di repositori.");
         for (int i = 0; i < kandidat.size(); i++) {
             String url = kandidat.get(i);
             String nama = namaBerkasDariUrl(url);
@@ -611,7 +611,7 @@ public class ManajerDependensi {
                 return h;
             }
             if (tujuan.isFile()) tujuan.delete();
-            galatTerakhir = "tidak ditemukan di " + url + ".";
+            galatTerakhir = TeksUI.t("tidak ditemukan di ") + url + ".";
         }
         h.galat = galatTerakhir;
         return h;
@@ -625,7 +625,7 @@ public class ManajerDependensi {
             String json = pengambil.ambilTeks(urlJsonPypi(p.artefak, ""));
             versi = versiTerbaruDariJson(json);
             if (versi == null || versi.length() == 0) {
-                h.galat = "Paket " + p.artefak + " tidak ditemukan di PyPI.";
+                h.galat = "Paket " + p.artefak + TeksUI.t(" tidak ditemukan di PyPI.");
                 return h;
             }
             p.versi = versi;
@@ -633,7 +633,7 @@ public class ManajerDependensi {
         String json = pengambil.ambilTeks(urlJsonPypi(p.artefak, versi));
         String url = urlWhlDariJson(json);
         if (url == null || url.length() == 0) {
-            h.galat = "Tidak ada berkas WHL untuk " + p.artefak + " " + versi + " di PyPI.";
+            h.galat = TeksUI.t("Tidak ada berkas WHL untuk ") + p.artefak + " " + versi + " di PyPI.";
             return h;
         }
         String nama = namaBerkasDariUrl(url);
@@ -662,7 +662,7 @@ public class ManajerDependensi {
             return h;
         }
         if (tujuan.isFile()) tujuan.delete();
-        h.galat = "Gagal mengunduh " + url + ".";
+        h.galat = TeksUI.t("Gagal mengunduh ") + url + ".";
         return h;
     }
 
@@ -1018,7 +1018,7 @@ public class ManajerDependensi {
             posisi++;
             if (kedalaman > BATAS_KEDALAMAN_TRANSITIF) {
                 if (masalahKeluar != null) {
-                    masalahKeluar.add("Rantai terlalu dalam, diputus di " + p.koordinat() + ".");
+                    masalahKeluar.add(TeksUI.t("Rantai terlalu dalam, diputus di ") + p.koordinat() + ".");
                 }
                 continue;
             }
@@ -1037,7 +1037,7 @@ public class ManajerDependensi {
             if (turunan == null) {
                 if (masalahKeluar != null) {
                     masalahKeluar.add("Dependensi " + p.koordinat()
-                            + " tidak bisa dibaca (luring atau tidak ada di repositori).");
+                            + TeksUI.t(" tidak bisa dibaca (luring atau tidak ada di repositori)."));
                 }
                 continue;
             }
@@ -1054,6 +1054,6 @@ public class ManajerDependensi {
     /** Ringkasan hasil dalam bahasa Indonesia. */
     public static String ringkasan(int jumlahBrankas, List<Bentrokan> bentrokan) {
         int b = bentrokan == null ? 0 : bentrokan.size();
-        return "Pustaka di brankas: " + jumlahBrankas + ". Bentrokan ditemukan: " + b + ".";
+        return "Pustaka di brankas: " + jumlahBrankas + TeksUI.t(". Bentrokan ditemukan: ") + b + ".";
     }
 }

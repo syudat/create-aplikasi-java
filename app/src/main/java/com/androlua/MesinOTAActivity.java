@@ -55,8 +55,10 @@ import java.util.Locale;
  * yang ditentukan pengembang.
  */
 public class MesinOTAActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
 
     private Spinner spProyek;
     private ArrayAdapter<String> adapterProyek;
@@ -269,7 +271,7 @@ public class MesinOTAActivity extends Activity {
 
     private void muatDaftar() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (adapterProyek != null) adapterProyek.notifyDataSetChanged();
     }
 
@@ -278,10 +280,10 @@ public class MesinOTAActivity extends Activity {
             toast(TeksUI.t("Pilih dulu proyeknya."));
             return;
         }
-        final File dir = new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
+        final File dir = new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
         final String lama = eLama.getText().toString();
         final String baru = eBaru.getText().toString();
-        tvHasil.setText(TeksUI.t("Buat Paket Patch") + "...");
+        tvHasil.setText(TeksUI.t("Buat Paket Patch") + TeksUI.t("..."));
         bJalankan.setEnabled(false);
         new Thread(new Runnable() {
             @Override
@@ -316,7 +318,7 @@ public class MesinOTAActivity extends Activity {
         }
         StringBuilder b = new StringBuilder();
         b.append(TeksUI.t("Ukuran patch:")).append(" ").append(paket.length())
-                .append(" ").append(TeksUI.t("bita")).append(". ");
+                .append(" ").append("bita").append(". ");
         b.append(TeksUI.t("Pengguna tahap awal:")).append(" 10% (");
         b.append(MesinOTA.kelompokPeluncuran(idPerangkat, "patch-1", 10)
                 ? TeksUI.t("perangkat ini masuk") : TeksUI.t("perangkat ini belum masuk"));
@@ -329,7 +331,7 @@ public class MesinOTAActivity extends Activity {
 
     private File proyekAktif() {
         if (spProyek == null || spProyek.getSelectedItem() == null) return null;
-        dirAktif = new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
+        dirAktif = new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
         return dirAktif;
     }
 
@@ -339,7 +341,7 @@ public class MesinOTAActivity extends Activity {
             toast(TeksUI.t("Pilih dulu proyeknya."));
             return;
         }
-        tvHasil.setText(TeksUI.t("Buat Kunci OTA") + "...");
+        tvHasil.setText(TeksUI.t("Buat Kunci OTA") + TeksUI.t("..."));
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -377,7 +379,7 @@ public class MesinOTAActivity extends Activity {
         final File lama = new File(dir, eBerkasLama.getText().toString().trim());
         final File baru = new File(dir, eBerkasBaru.getText().toString().trim());
         final String rilis = eRilis.getText().toString().trim();
-        tvHasil.setText(TeksUI.t("Buat Patch Biner Tertanda") + "...");
+        tvHasil.setText(TeksUI.t("Buat Patch Biner Tertanda") + TeksUI.t("..."));
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -427,7 +429,7 @@ public class MesinOTAActivity extends Activity {
             toast(TeksUI.t("Isi dulu alamat peladen patch."));
             return;
         }
-        tvHasil.setText(TeksUI.t("Unduh Patch dari Server") + "...");
+        tvHasil.setText(TeksUI.t("Unduh Patch dari Server") + TeksUI.t("..."));
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -456,7 +458,7 @@ public class MesinOTAActivity extends Activity {
         }
         patchAktif = hasil;
         return TeksUI.t("Patch diunduh:") + " " + hasil.getPath() + " (" + hasil.length()
-                + " " + TeksUI.t("bita") + "). " + TeksUI.t("SHA-256 cocok dengan daftar rilis.");
+                + " " + "bita" + "). " + TeksUI.t("SHA-256 cocok dengan daftar rilis.");
     }
 
     private void mulaiTerapkanBiner() {
@@ -468,7 +470,7 @@ public class MesinOTAActivity extends Activity {
         final File lama = new File(dir, eBerkasLama.getText().toString().trim());
         final File baru = new File(dir, eBerkasBaru.getText().toString().trim());
         final String rilis = eRilis.getText().toString().trim();
-        tvHasil.setText(TeksUI.t("Verifikasi dan Terapkan Patch Biner") + "...");
+        tvHasil.setText(TeksUI.t("Verifikasi dan Terapkan Patch Biner") + TeksUI.t("..."));
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -504,7 +506,7 @@ public class MesinOTAActivity extends Activity {
         StringBuilder b = new StringBuilder();
         b.append(TeksUI.t("Tanda tangan patch sah. Patch diterapkan:")).append(" ")
                 .append(keluar.getPath()).append(" (").append(h.ukuranBaru).append(" ")
-                .append(TeksUI.t("bita")).append(").");
+                .append("bita").append(").");
         if (baru.isFile()) {
             if (h.sha256Baru.equalsIgnoreCase(MesinOTA.sha256Berkas(baru))) {
                 b.append(" ").append(TeksUI.t("Hasil patch sama persis dengan berkas baru."));
@@ -526,7 +528,7 @@ public class MesinOTAActivity extends Activity {
             toast(TeksUI.t("Belum ada APK hasil patch. Terapkan dulu patch biner."));
             return;
         }
-        tvHasil.setText(TeksUI.t("Pasang APK Hasil Patch") + "...");
+        tvHasil.setText(TeksUI.t("Pasang APK Hasil Patch") + TeksUI.t("..."));
         new Thread(new Runnable() {
             @Override
             public void run() {

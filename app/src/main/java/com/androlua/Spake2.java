@@ -95,9 +95,9 @@ public class Spake2 {
      */
     public byte[] buatPesan(byte[] acak64) throws Exception {
         if (acak64 == null || acak64.length != 64) {
-            throw new IllegalArgumentException("Acak harus 64 bita.");
+            throw new IllegalArgumentException(TeksUI.t("Acak harus 64 bita."));
         }
-        if (pesanDibuat) throw new IllegalStateException("Pesan sudah dibuat.");
+        if (pesanDibuat) throw new IllegalStateException(TeksUI.t("Pesan sudah dibuat."));
         // Skalar privat: sc_reduce(acak 64 bita) lalu kali 8.
         byte[] privat = scReduce(acak64);
         privat = kali8(privat);
@@ -127,9 +127,9 @@ public class Spake2 {
      * dekripsi PeerInfo lawan.
      */
     public byte[] prosesPesan(byte[] pesanLawan) throws Exception {
-        if (!pesanDibuat) throw new IllegalStateException("Buat pesan dulu.");
+        if (!pesanDibuat) throw new IllegalStateException(TeksUI.t("Buat pesan dulu."));
         if (pesanLawan == null || pesanLawan.length != 32) {
-            throw new IllegalArgumentException("Pesan lawan harus 32 bita.");
+            throw new IllegalArgumentException(TeksUI.t("Pesan lawan harus 32 bita."));
         }
         Titik qBintang = dekode(pesanLawan);
         if (qBintang == null) throw new IllegalArgumentException("Pesan lawan bukan titik kurva.");

@@ -60,8 +60,10 @@ import java.util.Locale;
  * (murni Java, diuji di komputer melawan adbd/agen palsu).
  */
 public class DebuggerLangkahActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
 
     private Spinner spProyek;
     private ArrayAdapter<String> adapterProyek;
@@ -414,7 +416,7 @@ public class DebuggerLangkahActivity extends Activity {
 
     private void muatDaftar() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (adapterProyek != null) adapterProyek.notifyDataSetChanged();
     }
 
@@ -531,7 +533,7 @@ public class DebuggerLangkahActivity extends Activity {
             toast(TeksUI.t("Nomor port tidak sah."));
             return;
         }
-        tvHasil.setText(TeksUI.t("Sambung JDWP") + "...");
+        tvHasil.setText(TeksUI.t("Sambung JDWP") + TeksUI.t("..."));
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -564,7 +566,7 @@ public class DebuggerLangkahActivity extends Activity {
             toast(TeksUI.t("Nomor port tidak sah."));
             return;
         }
-        tvHasil.setText(TeksUI.t("Menunggu agen JDWP menelepon balik ke port") + " " + port + "...");
+        tvHasil.setText(TeksUI.t("Menunggu agen JDWP menelepon balik ke port") + " " + port + TeksUI.t("..."));
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -970,7 +972,7 @@ public class DebuggerLangkahActivity extends Activity {
             return;
         }
         final int pid = pidProses.get(posisi).intValue();
-        tvHasil.setText(TeksUI.t("Menyambung ke proses") + " " + pid + "...");
+        tvHasil.setText(TeksUI.t("Menyambung ke proses") + " " + pid + TeksUI.t("..."));
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -1191,7 +1193,7 @@ public class DebuggerLangkahActivity extends Activity {
             if (ev != null) {
                 sb.append(TeksUI.t("Peristiwa:")).append(" ")
                         .append(ev.jenis == 2
-                                ? TeksUI.t("titik henti") : TeksUI.t("langkah"))
+                                ? TeksUI.t("titik henti") : "langkah")
                         .append("\n");
             }
             if (bingkai.isEmpty()) {
@@ -1201,7 +1203,7 @@ public class DebuggerLangkahActivity extends Activity {
                 DebuggerLangkah.BingkaiJdwp b = bingkai.get(i);
                 sb.append(TeksUI.t("Bingkai")).append(" ").append(i).append(": ")
                         .append(b.namaKelas).append(".").append(b.namaMetode)
-                        .append(" ").append(TeksUI.t("baris")).append(" ")
+                        .append(" ").append("baris").append(" ")
                         .append(b.baris).append("\n");
                 if (i == 0) {
                     List<DebuggerLangkah.VariabelJdwp> var =

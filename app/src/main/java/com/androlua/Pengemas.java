@@ -124,7 +124,7 @@ public class Pengemas {
             b.put("name", repo);
             b.put("private", true);
             b.put("auto_init", true);
-            b.put("description", "Mesin build Pembuat Aplikasi (dibuat otomatis)");
+            b.put("description", TeksUI.t("Mesin build Pembuat Aplikasi (dibuat otomatis)"));
             Resp c = request("POST", "/user/repos", b.toString());
             if (c.code != 201) throw gagal(TeksUI.t("Membuat repo"), c);
             branch = new JSONObject(c.body).optString("default_branch", "main");

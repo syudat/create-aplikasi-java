@@ -207,7 +207,7 @@ public class RantaiKepercayaan {
         boolean rantaiOk = periksaRantai(rantai);
         String risiko = nilaiRisiko(temuan);
         int jumlah = temuan == null ? 0 : temuan.size();
-        return "Rantai kunci: " + generasi + " generasi, "
+        return TeksUI.t("Rantai kunci: ") + generasi + " generasi, "
                 + (rantaiOk ? "utuh" : "rusak") + ". Lingkungan: " + risiko
                 + " (" + jumlah + " temuan).";
     }
@@ -224,12 +224,12 @@ public class RantaiKepercayaan {
         public int segmenDiperiksa = 0;
         public String toString() {
             if (!dapatDiperiksa) {
-                return "Memori tidak dapat diperiksa (izin sistem menolak pembacaan).";
+                return TeksUI.t("Memori tidak dapat diperiksa (izin sistem menolak pembacaan).");
             }
             StringBuilder b = new StringBuilder();
             b.append("Memori diperiksa: ").append(segmenDiperiksa).append(" segmen. ");
             if (temuan.size() == 0) {
-                b.append("Tidak ada temuan.");
+                b.append(TeksUI.t("Tidak ada temuan."));
             } else {
                 b.append(temuan.size()).append(" temuan.");
             }
@@ -253,7 +253,7 @@ public class RantaiKepercayaan {
             String maps = bacaBerkasTeks(new File("/proc/self/maps"));
             String status = bacaBerkasTeks(new File("/proc/self/status"));
             if (maps == null || maps.length() == 0) {
-                hasil.temuan.add(new Temuan("Memori", "/proc/self/maps tidak bisa dibaca"));
+                hasil.temuan.add(new Temuan("Memori", TeksUI.t("/proc/self/maps tidak bisa dibaca")));
                 return hasil;
             }
             int tracer = tracerPid(status);
@@ -267,7 +267,7 @@ public class RantaiKepercayaan {
                 memBisaDibaca = true;
             } catch (Throwable t) {
                 hasil.temuan.add(new Temuan("Memori",
-                        "tidak dapat dibaca (izin sistem): " + String.valueOf(t.getMessage())));
+                        TeksUI.t("tidak dapat dibaca (izin sistem): ") + String.valueOf(t.getMessage())));
             }
             String[] baris = maps.split("\n");
             for (int i = 0; i < baris.length; i++) {
@@ -317,7 +317,7 @@ public class RantaiKepercayaan {
                     } else if (banding == 2) {
                         hasil.segmenDiperiksa++;
                         hasil.temuan.add(new Temuan("Memori",
-                                "isi memori berbeda dari disk: " + jalur + " @" + alamat));
+                                TeksUI.t("isi memori berbeda dari disk: ") + jalur + " @" + alamat));
                     }
                 }
             }
@@ -428,7 +428,7 @@ public class RantaiKepercayaan {
     // ==================================================================
 
     /**
-     * Status kunci chip: "Tidak tersedia" (bukan Android / tanpa
+     * Status kunci chip: TeksUI.t("Tidak tersedia") (bukan Android / tanpa
      * AndroidKeyStore), "Perangkat keras" (kunci tersimpan di chip
      * keamanan), atau "Perangkat lunak" (KeyStore ada tapi kunci
      * tidak di dalam perangkat keras).
@@ -440,7 +440,7 @@ public class RantaiKepercayaan {
     public static String statusKunciChip(String alias) {
         try {
             Object ks = muatKeyStoreAndroid();
-            if (ks == null) return "Tidak tersedia";
+            if (ks == null) return TeksUI.t("Tidak tersedia");
             Method berisi = ks.getClass().getMethod("containsAlias", String.class);
             boolean ada = Boolean.TRUE.equals(berisi.invoke(ks, alias));
             if (!ada) {
@@ -450,7 +450,7 @@ public class RantaiKepercayaan {
             if (keras == null) return "Perangkat lunak";
             return keras.booleanValue() ? "Perangkat keras" : "Perangkat lunak";
         } catch (Throwable t) {
-            return "Tidak tersedia";
+            return TeksUI.t("Tidak tersedia");
         }
     }
 
@@ -694,7 +694,7 @@ public class RantaiKepercayaan {
             if (apkMentah == null || !apkMentah.isFile() || apkKeluar == null
                     || kunciLama == null || sertLama == null
                     || kunciBaru == null || sertBaru == null || silsilah == null) {
-                return "Berkas APK atau kunci rotasi tidak lengkap.";
+                return TeksUI.t("Berkas APK atau kunci rotasi tidak lengkap.");
             }
             // JANGAN panggil setLineageForMinSdkVersion di sini:
             // itu membuat konfigurasi penandatangan "bertarget
@@ -732,7 +732,7 @@ public class RantaiKepercayaan {
                     .sign();
             return null;
         } catch (Throwable t) {
-            return "Gagal menandatangani dengan rotasi v3: " + String.valueOf(t.getMessage());
+            return TeksUI.t("Gagal menandatangani dengan rotasi v3: ") + String.valueOf(t.getMessage());
         }
     }
 
@@ -756,9 +756,9 @@ public class RantaiKepercayaan {
     /** Periksa APK: terverifikasi + memakai v3 + silsilahnya. */
     public static String periksaRotasi(File apk) {
         try {
-            if (apk == null || !apk.isFile()) return "APK tidak ditemukan.";
+            if (apk == null || !apk.isFile()) return TeksUI.t("APK tidak ditemukan.");
             ApkVerifier.Result r = new ApkVerifier.Builder(apk).build().verify();
-            if (!r.isVerified()) return "APK tidak terverifikasi.";
+            if (!r.isVerified()) return TeksUI.t("APK tidak terverifikasi.");
             List<String> silsilah = bacaSilsilah(apk);
             StringBuilder b = new StringBuilder();
             b.append("Terverifikasi: v1=").append(r.isVerifiedUsingV1Scheme())
@@ -767,7 +767,7 @@ public class RantaiKepercayaan {
                     .append(". Silsilah: ").append(silsilah.size()).append(" sertifikat.");
             return b.toString();
         } catch (Throwable t) {
-            return "Gagal memeriksa APK: " + String.valueOf(t.getMessage());
+            return TeksUI.t("Gagal memeriksa APK: ") + String.valueOf(t.getMessage());
         }
     }
 }

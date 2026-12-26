@@ -68,34 +68,34 @@ public class NaratorLogika {
         if (baris == null) return "";
         String b = baris.trim();
         if (b.length() == 0) return "";
-        if (b.startsWith("//")) return "Komentar: " + b.substring(2).trim();
+        if (b.startsWith("//")) return TeksUI.t("Komentar: ") + b.substring(2).trim();
         if (b.startsWith("if (") || b.startsWith("if(")) {
-            return "Jika " + isiKurung(b) + ", maka jalankan blok berikut.";
+            return TeksUI.t("Jika ") + isiKurung(b) + TeksUI.t(", maka jalankan blok berikut.");
         }
-        if (b.startsWith("else")) return "Kalau tidak, jalankan blok berikut.";
+        if (b.startsWith("else")) return TeksUI.t("Kalau tidak, jalankan blok berikut.");
         if (b.startsWith("for (") || b.startsWith("for(")) {
-            return "Untuk setiap pengulangan " + isiKurung(b) + ", jalankan blok berikut.";
+            return TeksUI.t("Untuk setiap pengulangan ") + isiKurung(b) + TeksUI.t(", jalankan blok berikut.");
         }
         if (b.startsWith("while (") || b.startsWith("while(")) {
-            return "Selama " + isiKurung(b) + ", ulangi blok berikut.";
+            return TeksUI.t("Selama ") + isiKurung(b) + TeksUI.t(", ulangi blok berikut.");
         }
         if (b.startsWith("return ")) {
-            return "Kembalikan " + b.substring(7).replace(";", "").trim() + ".";
+            return TeksUI.t("Kembalikan ") + b.substring(7).replace(";", "").trim() + ".";
         }
         if (b.startsWith("throw ")) {
-            return "Lempar galat " + b.substring(6).replace(";", "").trim() + ".";
+            return TeksUI.t("Lempar galat ") + b.substring(6).replace(";", "").trim() + ".";
         }
         Matcher t = TUGAS.matcher(b);
         if (t.find()) {
-            return "Simpan " + t.group(2).replace(";", "").trim()
-                    + " ke variabel " + t.group(1) + ".";
+            return TeksUI.t("Simpan ") + t.group(2).replace(";", "").trim()
+                    + TeksUI.t(" ke variabel ") + t.group(1) + ".";
         }
         Matcher p = PANGGIL.matcher(b);
         if (p.find()) {
-            return "Panggil " + p.group(1) + ".";
+            return TeksUI.t("Panggil ") + p.group(1) + ".";
         }
         if (b.equals("{") || b.equals("}") || b.equals("};")) return "";
-        return "Baris kode: " + b;
+        return TeksUI.t("Baris kode: ") + b;
     }
 
     private static String isiKurung(String b) {
@@ -126,12 +126,12 @@ public class NaratorLogika {
         if (kode == null) return "";
         Matcher m = Pattern.compile(
                 "\\bclass\\s+([A-Za-z_][A-Za-z0-9_]*)").matcher(kode);
-        if (m.find()) return "Kode ini berkisar pada " + m.group(1) + ".";
+        if (m.find()) return TeksUI.t("Kode ini berkisar pada ") + m.group(1) + ".";
         m = Pattern.compile(
                 "\\b(?:void|int|long|double|boolean|String)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*\\(")
                 .matcher(kode);
-        if (m.find()) return "Kode ini berkisar pada " + m.group(1) + ".";
-        return "Kode ini berisi pernyataan berurutan.";
+        if (m.find()) return TeksUI.t("Kode ini berkisar pada ") + m.group(1) + ".";
+        return TeksUI.t("Kode ini berisi pernyataan berurutan.");
     }
 
     /** Peta panggilan: "pemanggil -> dipanggil" per baris metode. */
@@ -179,8 +179,8 @@ public class NaratorLogika {
                 if (s.find() || b.matches(".*\"[^\"]*\"\\s*==.*")) {
                     Peringatan p = new Peringatan();
                     p.baris = i + 1;
-                    p.jenis = "Perbandingan String";
-                    p.penjelasan = "String dibandingkan dengan ==, pakai equals supaya isinya yang dibandingkan.";
+                    p.jenis = TeksUI.t("Perbandingan String");
+                    p.penjelasan = TeksUI.t("String dibandingkan dengan ==, pakai equals supaya isinya yang dibandingkan.");
                     hasil.add(p);
                 }
             }
@@ -188,8 +188,8 @@ public class NaratorLogika {
                     || b.contains(".openConnection()")) && !b.contains("try (")) {
                 Peringatan p = new Peringatan();
                 p.baris = i + 1;
-                p.jenis = "Sumber daya tidak ditutup";
-                p.penjelasan = "Stream dibuka tanpa try-with-resources atau close; bisa bocor bila terjadi galat.";
+                p.jenis = TeksUI.t("Sumber daya tidak ditutup");
+                p.penjelasan = TeksUI.t("Stream dibuka tanpa try-with-resources atau close; bisa bocor bila terjadi galat.");
                 hasil.add(p);
             }
             Matcher t = Pattern.compile("^\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*=[^=]").matcher(b);
@@ -199,10 +199,10 @@ public class NaratorLogika {
                 if (idx >= 0 && !metodeTulis.get(idx).equals(kini)) {
                     Peringatan p = new Peringatan();
                     p.baris = i + 1;
-                    p.jenis = "Potensi balapan data";
-                    p.penjelasan = "Variabel " + nama + " ditulis di metode "
-                            + metodeTulis.get(idx) + " dan " + kini
-                            + "; bila dua metode jalan bersamaan, nilainya bisa berebut.";
+                    p.jenis = TeksUI.t("Potensi balapan data");
+                    p.penjelasan = TeksUI.t("Variabel ") + nama + TeksUI.t(" ditulis di metode ")
+                            + metodeTulis.get(idx) + TeksUI.t(" dan ") + kini
+                            + TeksUI.t("; bila dua metode jalan bersamaan, nilainya bisa berebut.");
                     hasil.add(p);
                 } else if (idx < 0) {
                     fieldTulis.add(nama);
@@ -215,7 +215,7 @@ public class NaratorLogika {
 
     /** Ringkasan hasil dalam bahasa Indonesia. */
     public static String ringkasan(int jumlahLangkah, int jumlahPeringatan) {
-        return "Langkah alur: " + jumlahLangkah + ". Peringatan ditemukan: "
+        return TeksUI.t("Langkah alur: ") + jumlahLangkah + TeksUI.t(". Peringatan ditemukan: ")
                 + jumlahPeringatan + ".";
     }
 
@@ -612,11 +612,11 @@ public class NaratorLogika {
                 if (!s.dipanggil.equals(v.metode)) continue;
                 String t;
                 if (s.disimpanKe.length() > 0) {
-                    t = s.pemanggil + " (disimpan ke " + s.disimpanKe + ")";
+                    t = s.pemanggil + TeksUI.t(" (disimpan ke ") + s.disimpanKe + ")";
                 } else if (s.dikembalikanLagi) {
-                    t = s.pemanggil + " (dikembalikan lagi)";
+                    t = s.pemanggil + TeksUI.t(" (dikembalikan lagi)");
                 } else {
-                    t = s.pemanggil + " (dipakai langsung)";
+                    t = s.pemanggil + TeksUI.t(" (dipakai langsung)");
                 }
                 if (!tujuan.contains(t)) tujuan.add(t);
             }
@@ -648,28 +648,28 @@ public class NaratorLogika {
             if ("tugasan".equals(v.caraDefinisi) && v.ditugaskan
                     && v.barisPakai.isEmpty() && !v.dikembalikan
                     && v.diteruskanKe.isEmpty()) {
-                hasil.peringatan.add("Variabel " + v.nama + " di metode " + v.metode
-                        + " diberi nilai di baris " + v.barisDefinisi
-                        + " tetapi tidak pernah dipakai.");
+                hasil.peringatan.add(TeksUI.t("Variabel ") + v.nama + TeksUI.t(" di metode ") + v.metode
+                        + TeksUI.t(" diberi nilai di baris ") + v.barisDefinisi
+                        + TeksUI.t(" tetapi tidak pernah dipakai."));
             }
             if ("tugasan".equals(v.caraDefinisi) && !v.ditugaskan
                     && v.barisPakai.isEmpty()) {
-                hasil.peringatan.add("Variabel " + v.nama + " di metode " + v.metode
-                        + " dideklarasikan di baris " + v.barisDefinisi
-                        + " tetapi tidak pernah dipakai.");
+                hasil.peringatan.add(TeksUI.t("Variabel ") + v.nama + TeksUI.t(" di metode ") + v.metode
+                        + TeksUI.t(" dideklarasikan di baris ") + v.barisDefinisi
+                        + TeksUI.t(" tetapi tidak pernah dipakai."));
             }
             if ("parameter".equals(v.caraDefinisi)
                     && v.barisPakai.isEmpty() && !v.dikembalikan
                     && v.diteruskanKe.isEmpty()) {
-                hasil.peringatan.add("Parameter " + v.nama + " di metode " + v.metode
-                        + " tidak pernah dipakai.");
+                hasil.peringatan.add(TeksUI.t("Parameter ") + v.nama + TeksUI.t(" di metode ") + v.metode
+                        + TeksUI.t(" tidak pernah dipakai."));
             }
             if ("tugasan".equals(v.caraDefinisi) && v.ditugaskan) {
                 for (int ui = 0; ui < v.barisPakai.size(); ui++) {
                     if (v.barisPakai.get(ui) < v.barisDefinisi) {
-                        hasil.peringatan.add("Variabel " + v.nama + " di metode " + v.metode
-                                + " dipakai di baris " + v.barisPakai.get(ui)
-                                + " sebelum diberi nilai di baris " + v.barisDefinisi + ".");
+                        hasil.peringatan.add(TeksUI.t("Variabel ") + v.nama + TeksUI.t(" di metode ") + v.metode
+                                + TeksUI.t(" dipakai di baris ") + v.barisPakai.get(ui)
+                                + TeksUI.t(" sebelum diberi nilai di baris ") + v.barisDefinisi + ".");
                         break;
                     }
                 }
@@ -685,8 +685,8 @@ public class NaratorLogika {
                     || "void".equals(target.tipeKembali)) continue;
             if (s.disimpanKe.length() == 0 && !s.dikembalikanLagi
                     && s.barisPenuh.matches("[A-Za-z_][A-Za-z0-9_.]*\\s*\\(.*\\)\\s*;")) {
-                hasil.peringatan.add("Hasil kembalian " + s.dipanggil + " di baris " + s.baris
-                        + " di metode " + s.pemanggil + " tidak disimpan atau dipakai.");
+                hasil.peringatan.add(TeksUI.t("Hasil kembalian ") + s.dipanggil + TeksUI.t(" di baris ") + s.baris
+                        + TeksUI.t(" di metode ") + s.pemanggil + TeksUI.t(" tidak disimpan atau dipakai."));
             }
         }
 
@@ -696,9 +696,9 @@ public class NaratorLogika {
 
     /** Narasi bagian aliran data (untuk layar). */
     public static String narasiAliran(AliranData a) {
-        if (a == null) return "Aliran data: tidak ada data.";
+        if (a == null) return TeksUI.t("Aliran data: tidak ada data.");
         StringBuilder b = new StringBuilder();
-        b.append("Aliran data:");
+        b.append(TeksUI.t("Aliran data:"));
         boolean ada = false;
         for (int i = 0; i < a.variabel.size(); i++) {
             AlurVariabel v = a.variabel.get(i);
@@ -706,32 +706,32 @@ public class NaratorLogika {
             ada = true;
             b.append("\n- Nilai ").append(v.nama).append(" ");
             if ("parameter".equals(v.caraDefinisi)) {
-                b.append("masuk ke ").append(v.metode).append(" sebagai parameter baris ")
+                b.append(TeksUI.t("masuk ke ")).append(v.metode).append(TeksUI.t(" sebagai parameter baris "))
                         .append(v.barisDefinisi);
             } else {
-                b.append("dibuat di ").append(v.metode).append(" baris ").append(v.barisDefinisi);
+                b.append(TeksUI.t("dibuat di ")).append(v.metode).append(TeksUI.t(" baris ")).append(v.barisDefinisi);
             }
             if (!v.barisPakai.isEmpty()) {
-                b.append(", dipakai di baris ");
+                b.append(TeksUI.t(", dipakai di baris "));
                 for (int j = 0; j < v.barisPakai.size(); j++) {
                     if (j > 0) b.append(", ");
                     b.append(v.barisPakai.get(j));
                 }
             }
             if (!v.diteruskanKe.isEmpty()) {
-                b.append(", diteruskan ke ");
+                b.append(TeksUI.t(", diteruskan ke "));
                 for (int j = 0; j < v.diteruskanKe.size(); j++) {
                     if (j > 0) b.append(", ");
                     b.append(v.diteruskanKe.get(j));
                 }
             }
             if (v.dikembalikan) {
-                b.append(", dikembalikan ke ");
+                b.append(TeksUI.t(", dikembalikan ke "));
                 b.append(v.dikembalikanKe.length() == 0 ? "pemanggil" : v.dikembalikanKe);
             }
             b.append(".");
         }
-        if (!ada) b.append(" tidak ada aliran nilai antar-metode yang ditemukan.");
+        if (!ada) b.append(TeksUI.t(" tidak ada aliran nilai antar-metode yang ditemukan."));
         for (int i = 0; i < a.peringatan.size(); i++) {
             b.append("\n! ").append(a.peringatan.get(i));
         }
@@ -744,9 +744,9 @@ public class NaratorLogika {
     public static String perintahRingkas(String kode) {
         String k = kode == null ? "" : kode;
         if (k.length() > 12000) k = k.substring(0, 12000);
-        return "Ringkas alur logika kode Java berikut dalam bahasa Indonesia, "
+        return TeksUI.t("Ringkas alur logika kode Java berikut dalam bahasa Indonesia, ")
                 + "paling banyak 5 kalimat pendek. Sebutkan tujuan utama kode, "
-                + "alur langkah terpenting, dan bila ada, satu peringatan logika "
+                + TeksUI.t("alur langkah terpenting, dan bila ada, satu peringatan logika ")
                 + "yang paling penting. Jangan menambah penjelasan di luar kode.\n\n" + k;
     }
 

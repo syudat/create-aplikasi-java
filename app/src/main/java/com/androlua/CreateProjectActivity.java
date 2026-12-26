@@ -60,13 +60,13 @@ public class CreateProjectActivity extends Activity {
         "HTML (WebView + JavaScript, dibangun di perangkat)",
         "Situs Web (website HTML+CSS+JavaScript jadi APK)",
         "Java (dibangun di perangkat)",
-        "Kotlin (bisa offline di HP atau lewat GitHub Actions)",
+        TeksUI.t("Kotlin (bisa offline di HP atau lewat GitHub Actions)"),
         "Compose (Jetpack Compose, dibangun di perangkat)",
         // Python (Chaquopy 17.2.0 + Python 3.11): kode Python di main.py,
         // host MainActivity Java memanggilnya lewat Chaquopy. Bisa dibangun
         // di perangkat (runtime Chaquopy dikemas di IDE) maupun lewat
         // GitHub Actions. SDK minimum 24 (syarat Chaquopy).
-        "Python (Chaquopy, dibangun di perangkat atau lewat GitHub Actions)"
+        TeksUI.t("Python (Chaquopy, dibangun di perangkat atau lewat GitHub Actions)")
     };
 
     // Daftar izin (permission_info), diurutkan seperti
@@ -115,7 +115,7 @@ public class CreateProjectActivity extends Activity {
         "WRITE_SETTINGS"
     };
     private static final String[] PERM_LABELS = {
-        "Layanan Aksesibilitas (pembaca layar / otomatisasi)",
+        TeksUI.t("Layanan Aksesibilitas (pembaca layar / otomatisasi)"),
         "Lokasi perkiraan",
         "Lokasi akurat (GPS)",
         "Lihat status jaringan",
@@ -130,10 +130,10 @@ public class CreateProjectActivity extends Activity {
         "Ubah status Wi-Fi",
         "Layanan latar depan",
         "Internet",
-        "Tutup proses latar belakang",
-        "Akses semua file (Android 11+)",
+        TeksUI.t("Tutup proses latar belakang"),
+        TeksUI.t("Akses semua file (Android 11+)"),
         "Perangkat Wi-Fi sekitar (Android 13+)",
-        "Pemindaian Wi-Fi (status Wi-Fi, jaringan sekitar, lokasi untuk memindai)",
+        TeksUI.t("Pemindaian Wi-Fi (status Wi-Fi, jaringan sekitar, lokasi untuk memindai)"),
         "Tampilkan notifikasi (Android 13+)",
         "Baca riwayat panggilan",
         "Baca kontak",
@@ -143,15 +143,15 @@ public class CreateProjectActivity extends Activity {
         "Baca video (Android 13+)",
         "Baca status telepon",
         "Baca SMS",
-        "Jalan otomatis saat perangkat menyala",
+        TeksUI.t("Jalan otomatis saat perangkat menyala"),
         "Terima SMS",
         "Mikrofon (rekam suara)",
-        "Pasang aplikasi (APK)",
+        TeksUI.t("Pasang aplikasi (APK)"),
         "Kirim SMS",
         "Atur wallpaper",
-        "Tampil di atas aplikasi lain",
+        TeksUI.t("Tampil di atas aplikasi lain"),
         "Getar",
-        "Cegah layar/perangkat tidur",
+        TeksUI.t("Cegah layar/perangkat tidur"),
         "Tulis riwayat panggilan",
         "Tulis kontak",
         "Tulis penyimpanan",
@@ -171,7 +171,7 @@ public class CreateProjectActivity extends Activity {
         return TeksUI.teks(kodeBahasa, kunci);
     }
 
-    /** Teks antarmuka berpenanda {N} (mis. "SDK target (kosong = {N})"). */
+    /** Teks antarmuka berpenanda {N} (mis. TeksUI.t("SDK target (kosong = {N})")). */
     private String tArg(String kunci, String arg) {
         return TeksUI.teksArg(kodeBahasa, kunci, arg);
     }
@@ -261,7 +261,7 @@ public class CreateProjectActivity extends Activity {
                 pilihJenisAplikasi();
             }
         });
-        label(r, "HTML/Situs Web/Java/Kotlin/Compose/Python dibangun langsung di HP (offline). "
+        label(r, TeksUI.t("HTML/Situs Web/Java/Kotlin/Compose/Python dibangun langsung di HP (offline). ")
                 + t("Kotlin dan Compose juga bisa lewat menu \"Bangun proyek\" (GitHub Actions) kalau mau. ")
                 + t("Python memakai runtime Chaquopy (SDK minimum 24) dan juga bisa lewat GitHub Actions."), true);
 
@@ -290,7 +290,7 @@ public class CreateProjectActivity extends Activity {
         label(r, t("Kode versi (kosong = 1)"));
         eCode = new EditText(this);
         GayaStudio.edit(eCode);
-        eCode.setHint("Masukkan kode versi berupa angka, contoh: 1");
+        eCode.setHint(TeksUI.t("Masukkan kode versi berupa angka, contoh: 1"));
         eCode.setTextSize(14);
         eCode.setSingleLine(true);
         eCode.setInputType(InputType.TYPE_CLASS_NUMBER);
@@ -309,7 +309,7 @@ public class CreateProjectActivity extends Activity {
         label(wadahSkrip, t("Skrip HTML (opsional)"));
         eSkrip = new EditText(this);
         GayaStudio.edit(eSkrip);
-        eSkrip.setHint("Tempel kode HTML lengkap di sini bila mau memakai halaman sendiri, "
+        eSkrip.setHint(TeksUI.t("Tempel kode HTML lengkap di sini bila mau memakai halaman sendiri, ")
                 + t("contoh: <!DOCTYPE html> ... Kosongkan untuk memakai template bawaan."));
         eSkrip.setTextSize(14);
         eSkrip.setInputType(InputType.TYPE_CLASS_TEXT
@@ -543,14 +543,14 @@ public class CreateProjectActivity extends Activity {
         if (templateTerpilih == null) return t("Kosong (bawaan) (ketuk untuk mengubah)");
         TemplateProyek.Info info = TemplateProyek.cari(templateTerpilih);
         if (info == null) return t("Kosong (bawaan) (ketuk untuk mengubah)");
-        return info.nama + " " + t("(ketuk untuk mengubah)");
+        return t(info.nama) + " " + t("(ketuk untuk mengubah)");
     }
 
     private void pilihTemplate() {
         final String[] pilihan = new String[TemplateProyek.SEMUA.length + 1];
         pilihan[0] = t("Kosong (bawaan) — kode contoh bawaan");
         for (int i = 0; i < TemplateProyek.SEMUA.length; i++) {
-            pilihan[i + 1] = TemplateProyek.SEMUA[i].nama + " — "
+            pilihan[i + 1] = t(TemplateProyek.SEMUA[i].nama) + " — "
                     + TemplateProyek.SEMUA[i].deskripsi;
         }
         announce(t("Pilih Template. ") + pilihan.length + TeksUI.t(" pilihan."));
@@ -644,7 +644,7 @@ public class CreateProjectActivity extends Activity {
                                 kerja[which] = isChecked;
                             }
                         })
-                .setPositiveButton("OK", new DialogInterface.OnClickListener() {
+                .setPositiveButton(TeksUI.t("OK"), new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         selectedPerms.clear();
@@ -686,11 +686,11 @@ public class CreateProjectActivity extends Activity {
 
         // Validasi: urutan dan pesan sama persis seperti tombol Buat di showCreate().
         if (name.isEmpty()) {
-            toast("Nama aplikasi belum diisi");
+            toast(TeksUI.t("Nama aplikasi belum diisi"));
             return;
         }
         if ("signing".equals(name.toLowerCase(Locale.US))) {
-            toast("Nama \"signing\" dipakai untuk folder tanda tangan, pilih nama lain");
+            toast(TeksUI.t("Nama \"signing\" dipakai untuk folder tanda tangan, pilih nama lain"));
             return;
         }
         if (name.indexOf('/') >= 0 || name.indexOf('\\') >= 0 || name.indexOf(':') >= 0
@@ -715,18 +715,18 @@ public class CreateProjectActivity extends Activity {
             return;
         }
         if (min > target) {
-            toast("SDK minimum tidak boleh lebih besar dari SDK target");
+            toast(TeksUI.t("SDK minimum tidak boleh lebih besar dari SDK target"));
             return;
         }
         // Python (Chaquopy): runtime Chaquopy mensyaratkan SDK minimum 24
         // (Android 7.0). Bila pengguna mengisi lebih kecil, tolak dengan
         // pesan yang jelas supaya tidak gagal belakangan saat build.
         if ("python".equals(tipeTerpilih()) && min < 24) {
-            toast("Proyek Python (Chaquopy) butuh SDK minimum 24 (Android 7.0). Naikkan SDK minimum ke 24 atau lebih.");
+            toast(TeksUI.t("Proyek Python (Chaquopy) butuh SDK minimum 24 (Android 7.0). Naikkan SDK minimum ke 24 atau lebih."));
             return;
         }
         if (code < 1 || code > 2100000000) {
-            toast("Kode versi harus angka 1 sampai 2100000000");
+            toast(TeksUI.t("Kode versi harus angka 1 sampai 2100000000"));
             return;
         }
         // Tahap 3B (Lisensi): bila dicentang, nomor WA wajib valid.
@@ -735,7 +735,7 @@ public class CreateProjectActivity extends Activity {
         if (lisensi) {
             wa = normalisasiWa(eWa.getText().toString());
             if (!waValid(wa)) {
-                toast("Nomor WhatsApp tidak valid. Tulis angka diawali kode negara tanpa +, contoh: 628123456789");
+                toast(TeksUI.t("Nomor WhatsApp tidak valid. Tulis angka diawali kode negara tanpa +, contoh: 628123456789"));
                 return;
             }
         }
@@ -786,9 +786,9 @@ public class CreateProjectActivity extends Activity {
         param.perms = permsMap;
         Object hasil;
         try {
-            hasil = BuatProyek.buat(param);
+            hasil = BuatProyek.buat(param, this);
         } catch (Throwable t) {
-            toast("Gagal membuat proyek: " + t.getMessage());
+            toast(TeksUI.t("Gagal membuat proyek: ") + t.getMessage());
             return;
         }
         if (hasil instanceof String) {
@@ -850,11 +850,11 @@ public class CreateProjectActivity extends Activity {
                 String msg = s.substring(t("GAGAL:").length());
                 new AlertDialog.Builder(this)
                         .setTitle(t("Gagal")).setMessage(msg)
-                        .setPositiveButton("OK", null).show();
+                        .setPositiveButton(TeksUI.t("OK"), null).show();
                 announce(t("Gagal. ") + msg);
                 return;
             }
         }
-        toast("Gagal membuat proyek");
+        toast(TeksUI.t("Gagal membuat proyek"));
     }
 }

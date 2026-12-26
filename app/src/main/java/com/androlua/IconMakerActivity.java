@@ -56,8 +56,10 @@ public class IconMakerActivity extends Activity {
      *  pengguna memilih proyek dulu lewat tombol "Pilih Proyek". */
     public static final String EXTRA_DIR = "dir";
 
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
     private static final int UKURAN_IKON = 512;
 
     // Warna latar siap pakai (nama + kode hex). Urutan disusun dari yang
@@ -315,7 +317,7 @@ public class IconMakerActivity extends Activity {
     private void pilihProyek() {
         final List<String> namaProyek = daftarNamaProyek();
         if (namaProyek.isEmpty()) {
-            toast("Belum ada proyek. Buat proyek dulu dari menu Buat Project.");
+            toast(TeksUI.t("Belum ada proyek. Buat proyek dulu dari menu Buat Project."));
             return;
         }
         final String[] items = namaProyek.toArray(new String[namaProyek.size()]);
@@ -326,12 +328,12 @@ public class IconMakerActivity extends Activity {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         if (which >= 0 && which < items.length) {
-                            dirProyek = ROOT + "/" + items[which];
+                            dirProyek = rootProyek() + "/" + items[which];
                             if (eTeks.getText().toString().trim().isEmpty()) {
                                 eTeks.setText(inisial(items[which]));
                             }
                             perbaruiTombolProyek();
-                            toast("Proyek dipilih: " + items[which]);
+                            toast(TeksUI.t("Proyek dipilih: ") + items[which]);
                         }
                     }
                 })
@@ -344,7 +346,7 @@ public class IconMakerActivity extends Activity {
     private List<String> daftarNamaProyek() {
         List<String> hasil = new ArrayList<String>();
         try {
-            File root = new File(ROOT);
+            File root = new File(rootProyek());
             File[] anak = root.listFiles();
             if (anak != null) {
                 for (File f : anak) {
@@ -370,18 +372,18 @@ public class IconMakerActivity extends Activity {
                 teks = inisial(new File(dirProyek).getName());
             }
             if (teks.isEmpty()) {
-                toast("Tulisan ikon belum diisi (1-2 huruf, contoh: GD)");
+                toast(TeksUI.t("Tulisan ikon belum diisi (1-2 huruf, contoh: GD)"));
                 return null;
             }
         }
         String bg = eBgHex.getText().toString().trim();
         String fg = eFgHex.getText().toString().trim();
         if (!warnaValid(bg)) {
-            toast("Warna latar tidak valid. Pakai kode hex, contoh: #2196F3");
+            toast(TeksUI.t("Warna latar tidak valid. Pakai kode hex, contoh: #2196F3"));
             return null;
         }
         if (!warnaValid(fg)) {
-            toast("Warna tulisan tidak valid. Pakai kode hex, contoh: #FFFFFF");
+            toast(TeksUI.t("Warna tulisan tidak valid. Pakai kode hex, contoh: #FFFFFF"));
             return null;
         }
         return buatIkon(teks, parseWarna(bg, 0xFF2196F3),
@@ -404,7 +406,7 @@ public class IconMakerActivity extends Activity {
 
     private void simpanKeProyek() {
         if (dirProyek == null) {
-            toast("Pilih proyek dulu.");
+            toast(TeksUI.t("Pilih proyek dulu."));
             return;
         }
         Bitmap bmp = bitmapIkon;
@@ -421,7 +423,7 @@ public class IconMakerActivity extends Activity {
             announce(pesan);
             finish();
         } else {
-            toast("Gagal menyimpan ikon. Pastikan izin penyimpanan sudah aktif.");
+            toast(TeksUI.t("Gagal menyimpan ikon. Pastikan izin penyimpanan sudah aktif."));
         }
     }
 
@@ -441,7 +443,7 @@ public class IconMakerActivity extends Activity {
             toast(pesan);
             announce(pesan);
         } else {
-            toast("Gagal menyimpan ikon. Pastikan izin penyimpanan sudah aktif.");
+            toast(TeksUI.t("Gagal menyimpan ikon. Pastikan izin penyimpanan sudah aktif."));
         }
     }
 

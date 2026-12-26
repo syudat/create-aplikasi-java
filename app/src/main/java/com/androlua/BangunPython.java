@@ -151,7 +151,7 @@ public class BangunPython {
         File dirPython = new File(projectDir, "app/src/main/python");
         File mainPy = new File(dirPython, "main.py");
         if (!mainPy.isFile()) {
-            throw new IOException("main.py tidak ditemukan di app/src/main/python/ "
+            throw new IOException(TeksUI.t("main.py tidak ditemukan di app/src/main/python/ ")
                     + TeksUI.t("(proyek Python harus punya main.py)"));
         }
         zipFolder(dirPython, new File(dirChaquopy, "app.imy"));

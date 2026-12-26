@@ -38,13 +38,13 @@ public class PembuatAnimasi {
 
     public static final Jenis[] SEMUA = {
         new Jenis("fade", "Fade (memudar)",
-                "Tampilan muncul perlahan dari transparan menjadi jelas."),
-        new Jenis("geser", "Geser",
-                "Tampilan bergeser masuk dari kiri ke posisinya."),
-        new Jenis("putar", "Putar",
-                "Tampilan berputar satu putaran penuh di tempatnya."),
+                TeksUI.t("Tampilan muncul perlahan dari transparan menjadi jelas.")),
+        new Jenis("geser", TeksUI.t("Geser"),
+                TeksUI.t("Tampilan bergeser masuk dari kiri ke posisinya.")),
+        new Jenis("putar", TeksUI.t("Putar"),
+                TeksUI.t("Tampilan berputar satu putaran penuh di tempatnya.")),
         new Jenis("pantul", "Pantul",
-                "Tampilan membesar dari setengah ukuran ke ukuran penuh."),
+                TeksUI.t("Tampilan membesar dari setengah ukuran ke ukuran penuh.")),
         new Jenis("berdenyut", "Berdenyut",
                 "Tampilan membesar-mengecil berulang (seperti detak)."),
     };
@@ -80,9 +80,9 @@ public class PembuatAnimasi {
      */
     public static String buatAnimasi(File dirProyek, String jenisId, int durasiMs) {
         Jenis j = cari(jenisId);
-        if (j == null) return "Jenis animasi tidak dikenal: " + jenisId;
+        if (j == null) return TeksUI.t("Jenis animasi tidak dikenal: ") + jenisId;
         if (dirProyek == null || !dirProyek.isDirectory()) {
-            return "Folder proyek tidak ditemukan.";
+            return TeksUI.t("Folder proyek tidak ditemukan.");
         }
         int durasi = jepitDurasi(durasiMs);
         String tipe = InfoProyek.tipe(dirProyek);
@@ -219,7 +219,7 @@ public class PembuatAnimasi {
             }
             return null;
         } catch (Exception e) {
-            return "Gagal menulis " + f.getAbsolutePath() + ": " + e.getMessage();
+            return TeksUI.t("Gagal menulis ") + f.getAbsolutePath() + ": " + e.getMessage();
         }
     }
 }

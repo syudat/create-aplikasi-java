@@ -106,26 +106,26 @@ public class PembuatIklan {
     /** Perubahan AndroidManifest.xml yang dibutuhkan penyedia. */
     public static String perubahanManifest(String penyedia) {
         if ("AdMob".equals(penyedia)) {
-            return "Tambahkan di dalam <application> di AndroidManifest.xml:\n"
+            return TeksUI.t("Tambahkan di dalam <application> di AndroidManifest.xml:\n")
                     + "    <meta-data\n"
                     + "        android:name=\"com.google.android.gms.ads.APPLICATION_ID\"\n"
                     + "        android:value=\"" + ADMOB_APP_ID_UJI + "\" />\n"
-                    + "Ganti nilai di atas dengan ID aplikasi AdMob sendiri.\n"
-                    + "Izin INTERNET sudah ada di proyek (atau tambahkan\n"
+                    + TeksUI.t("Ganti nilai di atas dengan ID aplikasi AdMob sendiri.\n")
+                    + TeksUI.t("Izin INTERNET sudah ada di proyek (atau tambahkan\n")
                     + "<uses-permission android:name=\"android.permission.INTERNET\" />).";
         }
         if ("Unity Ads".equals(penyedia)) {
-            return "Tidak ada meta-data khusus di manifest. Pastikan izin ini ada:\n"
+            return TeksUI.t("Tidak ada meta-data khusus di manifest. Pastikan izin ini ada:\n")
                     + "    <uses-permission android:name=\"android.permission.INTERNET\" />\n"
                     + "    <uses-permission android:name=\"android.permission.ACCESS_NETWORK_STATE\" />";
         }
         if ("AppLovin".equals(penyedia)) {
-            return "Tambahkan di dalam <application> di AndroidManifest.xml:\n"
+            return TeksUI.t("Tambahkan di dalam <application> di AndroidManifest.xml:\n")
                     + "    <meta-data\n"
                     + "        android:name=\"applovin.sdk.key\"\n"
                     + "        android:value=\"" + APPLOVIN_SDK_KEY_UJI + "\" />\n"
-                    + "Ganti nilai di atas dengan SDK Key AppLovin sendiri.\n"
-                    + "Izin INTERNET sudah ada di proyek (atau tambahkan\n"
+                    + TeksUI.t("Ganti nilai di atas dengan SDK Key AppLovin sendiri.\n")
+                    + TeksUI.t("Izin INTERNET sudah ada di proyek (atau tambahkan\n")
                     + "<uses-permission android:name=\"android.permission.INTERNET\" />).";
         }
         return "";
@@ -137,43 +137,43 @@ public class PembuatIklan {
         sb.append("Langkah-langkah memakai iklan ").append(penyedia)
                 .append(" (").append(jenis).append("):\n");
         if ("AdMob".equals(penyedia)) {
-            sb.append("1. Buka admob.google.com, buat akun, lalu buat Aplikasi baru.\n");
-            sb.append("2. Di aplikasi itu, buat Unit iklan (").append(jenis)
+            sb.append(TeksUI.t("1. Buka admob.google.com, buat akun, lalu buat Aplikasi baru.\n"));
+            sb.append(TeksUI.t("2. Di aplikasi itu, buat Unit iklan (")).append(jenis)
                     .append(") dan salin ID unitnya.\n");
-            sb.append("3. Ganti ID uji di kode di atas dengan ID unit sendiri.\n");
-            sb.append("4. Ganti ID aplikasi di meta-data manifest dengan ID aplikasi sendiri.\n");
-            sb.append("5. Tambah dependensi di app/build.gradle proyek:\n");
+            sb.append(TeksUI.t("3. Ganti ID uji di kode di atas dengan ID unit sendiri.\n"));
+            sb.append(TeksUI.t("4. Ganti ID aplikasi di meta-data manifest dengan ID aplikasi sendiri.\n"));
+            sb.append(TeksUI.t("5. Tambah dependensi di app/build.gradle proyek:\n"));
             sb.append("   implementation 'com.google.android.gms:play-services-ads:23.0.0'\n");
             sb.append("6. Tempel kode Java/Kotlin di MainActivity.\n");
-            sb.append("7. Bangun APK dan uji dulu dengan ID uji sebelum memakai ID sendiri.");
+            sb.append(TeksUI.t("7. Bangun APK dan uji dulu dengan ID uji sebelum memakai ID sendiri."));
         } else if ("Unity Ads".equals(penyedia)) {
-            sb.append("1. Buka dashboard.unity3d.com, buat akun, lalu buat Proyek Unity.\n");
-            sb.append("2. Aktifkan Unity Ads untuk proyek itu dan catat Game ID.\n");
+            sb.append(TeksUI.t("1. Buka dashboard.unity3d.com, buat akun, lalu buat Proyek Unity.\n"));
+            sb.append(TeksUI.t("2. Aktifkan Unity Ads untuk proyek itu dan catat Game ID.\n"));
             sb.append("3. Buat placement ").append(jenis)
                     .append(" (nama placement uji: ").append(idUji(penyedia, jenis)).append(").\n");
             sb.append("4. Ganti Game ID uji (").append(UNITY_GAME_ID_UJI)
-                    .append(") dan placement dengan milik sendiri.\n");
-            sb.append("5. Tambah dependensi di app/build.gradle proyek:\n");
+                    .append(TeksUI.t(") dan placement dengan milik sendiri.\n"));
+            sb.append(TeksUI.t("5. Tambah dependensi di app/build.gradle proyek:\n"));
             sb.append("   implementation 'com.unity3d.ads:unity-ads:4.12.0'\n");
             sb.append("6. Tempel kode Java/Kotlin di MainActivity.\n");
-            sb.append("7. Bangun APK dan uji dulu dengan mode uji (testMode = true).");
+            sb.append(TeksUI.t("7. Bangun APK dan uji dulu dengan mode uji (testMode = true)."));
         } else if ("AppLovin".equals(penyedia)) {
-            sb.append("1. Buka applovin.com, buat akun, lalu buat Aplikasi baru.\n");
+            sb.append(TeksUI.t("1. Buka applovin.com, buat akun, lalu buat Aplikasi baru.\n"));
             sb.append("2. Buat Ad Unit (").append(jenis)
                     .append(") dan salin Ad Unit ID + SDK Key.\n");
-            sb.append("3. Ganti tempat kosong SDK Key dan Ad Unit ID di kode di atas.\n");
-            sb.append("4. Ganti SDK Key di meta-data manifest dengan SDK Key sendiri.\n");
-            sb.append("5. Tambah dependensi di app/build.gradle proyek:\n");
+            sb.append(TeksUI.t("3. Ganti tempat kosong SDK Key dan Ad Unit ID di kode di atas.\n"));
+            sb.append(TeksUI.t("4. Ganti SDK Key di meta-data manifest dengan SDK Key sendiri.\n"));
+            sb.append(TeksUI.t("5. Tambah dependensi di app/build.gradle proyek:\n"));
             sb.append("   implementation 'com.applovin:applovin-sdk:12.0.0'\n");
             sb.append("6. Tempel kode Java/Kotlin di MainActivity.\n");
-            sb.append("7. Bangun APK dan uji dulu sebelum memakai ID sendiri.");
+            sb.append(TeksUI.t("7. Bangun APK dan uji dulu sebelum memakai ID sendiri."));
         } else {
             sb.append("Penyedia tidak dikenal.");
         }
-        sb.append("\n\nCATATAN JUJUR: berkas ini hanya template kode + panduan. "
-                + "SDK iklan TIDAK disertakan di IDE (menambah ukuran APK dan "
-                + "butuh kunci/ID sendiri). Iklan sungguhan baru tampil setelah "
-                + "langkah di atas selesai semua.");
+        sb.append(TeksUI.t("\n\nCATATAN JUJUR: berkas ini hanya template kode + panduan. ")
+                + TeksUI.t("SDK iklan TIDAK disertakan di IDE (menambah ukuran APK dan ")
+                + TeksUI.t("butuh kunci/ID sendiri). Iklan sungguhan baru tampil setelah ")
+                + TeksUI.t("langkah di atas selesai semua."));
         return sb.toString();
     }
 

@@ -22,7 +22,7 @@ public class MainActivity extends android.app.Activity {
         setContentView(R.layout.activity_update);
         setTitle(TeksUI.t("Pembaruan Tersedia"));
         teks(R.id.judul, TeksUI.t("Pembaruan Tersedia"));
-        teks(R.id.info_versi, TeksUI.t("Tidak ada pembaruan. Versi kamu sudah yang terbaru."));
+        teks(R.id.info_versi, TeksUI.t("Memeriksa pembaruan dari server."));
         teks(R.id.status, TeksUI.t("Memeriksa pembaruan dari server."));
         Button tombolUnduh = (Button) findViewById(R.id.tombol_unduh);
         tombolUnduh.setText(TeksUI.t("Unduh dan Pasang"));
@@ -46,6 +46,9 @@ public class MainActivity extends android.app.Activity {
         if (dariIntent != null) {
             tampilkan(dariIntent);
         } else {
+            // Pemeriksaan manual dari layar ini selalu jalan lewat
+            // GitHub Releases API publik tanpa token, tidak
+            // dibatasi jarak pemeriksaan otomatis 6 jam.
             periksaUlang();
         }
     }
@@ -59,56 +62,97 @@ public class MainActivity extends android.app.Activity {
     }
 
     private InfoPembaruan bacaDariIntent(Intent niat) {
-        if (!niat.hasExtra("kode_versi")) return null;
+        if (!niat.hasExtra("nama_versi")) return null;
         int kode = niat.getIntExtra("kode_versi", 0);
         String nama = niat.getStringExtra("nama_versi");
-        if (nama == null) return null;
+        if (nama == null || nama.isEmpty()) return null;
         String apk = niat.getStringExtra("nama_apk");
-        if (apk == null) return null;
+        if (apk == null) apk = "";
         String pesan = niat.getStringExtra("pesan");
         if (pesan == null) pesan = "";
         String pemilik = niat.getStringExtra("pemilik");
-        if (pemilik == null) return null;
+        if (pemilik == null) pemilik = TokenPembaruan.PEMILIK;
         String repo = niat.getStringExtra("repo");
-        if (repo == null) return null;
+        if (repo == null) repo = TokenPembaruan.REPO;
         String cabang = niat.getStringExtra("cabang");
-        if (cabang == null) return null;
+        if (cabang == null) cabang = "";
         int interval = niat.getIntExtra("interval_detik", 0);
         String judul = niat.getStringExtra("judul_dialog");
-        if (judul == null) judul = TeksUI.t("Pembaruan Tersedia");
+        if (judul == null) judul = "";
         String batal = niat.getStringExtra("tombol_batal");
-        if (batal == null) batal = TeksUI.t("Nanti");
+        if (batal == null) batal = "";
         String pasang = niat.getStringExtra("tombol_pasang");
-        if (pasang == null) pasang = TeksUI.t("Perbarui");
-        return new InfoPembaruan(kode, nama, apk, pesan, pemilik, repo, cabang, interval, judul, batal, pasang, "");
+        if (pasang == null) pasang = "";
+        String urlUnduh = niat.getStringExtra("url_unduh");
+        if (urlUnduh == null) urlUnduh = "";
+        String tagRilis = niat.getStringExtra("tag_rilis");
+        if (tagRilis == null) tagRilis = "";
+        return new InfoPembaruan(kode, nama, apk, pesan, pemilik, repo, cabang,
+                interval, judul, batal, pasang, "", urlUnduh, tagRilis);
     }
 
     private void tampilkan(InfoPembaruan data) {
         info = data;
         teks(R.id.info_versi, TeksUI.tArg("Versi baru: {N}.", data.namaVersi));
         teks(R.id.pesan, data.pesan);
-        ((Button) findViewById(R.id.tombol_unduh)).setEnabled(true);
-        umumkan(TeksUI.t("Pembaruan tersedia. Ketuk tombol Unduh dan Pasang untuk mengunduh."));
+        Button tombol = (Button) findViewById(R.id.tombol_unduh);
+        tombol.setText(TeksUI.t("Unduh dan Pasang"));
+        tombol.setContentDescription(TeksUI.t("Unduh dan Pasang"));
+        if (data.urlUnduh.trim().isEmpty()) {
+            tombol.setEnabled(false);
+            umumkan(TeksUI.t("Ada versi baru, tetapi berkas APK belum tersedia di rilis GitHub."));
+        } else {
+            tombol.setEnabled(true);
+            umumkan(TeksUI.t("Pembaruan tersedia. Ketuk tombol Unduh dan Pasang untuk mengunduh."));
+        }
+    }
+
+    /** Keadaan tanpa pembaruan yang bisa diunduh; tombol jadi Periksa Lagi. */
+    private void tampilkanKeadaan(String pesanKeadaan, boolean bisaPeriksaLagi) {
+        info = null;
+        teks(R.id.info_versi, pesanKeadaan);
+        teks(R.id.pesan, "");
+        Button tombol = (Button) findViewById(R.id.tombol_unduh);
+        tombol.setText(TeksUI.t("Periksa Lagi"));
+        tombol.setContentDescription(TeksUI.t("Periksa Lagi"));
+        tombol.setEnabled(bisaPeriksaLagi);
+        umumkan(pesanKeadaan);
     }
 
     private void periksaUlang() {
         ((Button) findViewById(R.id.tombol_unduh)).setEnabled(false);
+        teks(R.id.info_versi, TeksUI.t("Memeriksa pembaruan dari server."));
         umumkan(TeksUI.t("Memeriksa pembaruan dari server."));
         final android.content.Context konteks = getApplicationContext();
         new Thread(new Runnable() {
             @Override
             public void run() {
-                final InfoPembaruan hasil = PemeriksaPembaruan.periksa(konteks);
+                // Manual: selalu jalan, tanpa batas 6 jam otomatis.
+                final PemeriksaPembaruan.HasilPeriksa hasil =
+                        PemeriksaPembaruan.periksaManual(konteks);
                 runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
                         if (isFinishing()) return;
-                        if (hasil != null) {
-                            tampilkan(hasil);
-                        } else {
-                            teks(R.id.info_versi, TeksUI.t("Tidak ada pembaruan. Versi kamu sudah yang terbaru."));
-                            teks(R.id.pesan, "");
-                            umumkan(TeksUI.t("Tidak ada pembaruan baru, atau pemeriksaan gagal. Periksa koneksi internet."));
+                        switch (hasil.keadaan) {
+                            case ADA_PEMBARUAN:
+                            case TANPA_BERKAS_APK:
+                                if (hasil.info != null) {
+                                    tampilkan(hasil.info);
+                                } else {
+                                    tampilkanKeadaan(TeksUI.t("Pemeriksaan pembaruan gagal. Periksa koneksi internet lalu coba lagi."), true);
+                                }
+                                break;
+                            case SUDAH_TERBARU:
+                                tampilkanKeadaan(TeksUI.t("Tidak ada pembaruan. Versi kamu sudah yang terbaru."), true);
+                                break;
+                            case BATAS_API:
+                                // Batas API bukan berarti sudah terbaru.
+                                tampilkanKeadaan(TeksUI.t("Batas pemeriksaan pembaruan GitHub tercapai untuk sementara. Versi terbaru belum bisa dipastikan, coba lagi nanti."), true);
+                                break;
+                            default:
+                                tampilkanKeadaan(TeksUI.t("Pemeriksaan pembaruan gagal. Periksa koneksi internet lalu coba lagi."), true);
+                                break;
                         }
                     }
                 });
@@ -118,7 +162,11 @@ public class MainActivity extends android.app.Activity {
 
     private void mulaiUnduh() {
         final InfoPembaruan data = info;
-        if (data == null) return;
+        if (data == null) {
+            // Tombol sedang berfungsi sebagai Periksa Lagi.
+            periksaUlang();
+            return;
+        }
         if (sedangMengunduh) return;
         sedangMengunduh = true;
         ((Button) findViewById(R.id.tombol_unduh)).setEnabled(false);

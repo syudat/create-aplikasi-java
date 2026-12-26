@@ -36,8 +36,10 @@ import java.util.Locale;
  * sudah diuji di komputer).
  */
 public class AutopsiCrashActivity extends Activity {
-    private static final String ROOT = Environment.getExternalStorageDirectory().getPath()
-            + "/Download/project";
+    /** Folder proyek aktif menurut Pengaturan (bawaan Download/project). */
+    private String rootProyek() {
+        return FolderProyek.jalur(this);
+    }
 
     private Spinner spProyek;
     private ArrayAdapter<String> adapterProyek;
@@ -147,7 +149,7 @@ public class AutopsiCrashActivity extends Activity {
 
     private void muatDaftar() {
         daftarProyek.clear();
-        daftarProyek.addAll(InfoProyek.daftarNama(new File(ROOT)));
+        daftarProyek.addAll(InfoProyek.daftarNama(new File(rootProyek())));
         if (adapterProyek != null) adapterProyek.notifyDataSetChanged();
     }
 
@@ -196,7 +198,7 @@ public class AutopsiCrashActivity extends Activity {
             toast(TeksUI.t("Pilih dulu proyeknya."));
             return;
         }
-        final File dir = new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
+        final File dir = new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
         tvHasil.setText(TeksUI.t("Menyuntikkan penangkap crash ke proyek..."));
         new Thread(new Runnable() {
             @Override
@@ -217,7 +219,7 @@ public class AutopsiCrashActivity extends Activity {
     private void muatLogHasilBuild() {
         File dirProyek = null;
         if (spProyek != null && spProyek.getSelectedItem() != null) {
-            dirProyek = new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
+            dirProyek = new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
         }
         List<File> tambahan = AutopsiCrash.daftarLogHasilBuild(dirProyek);
         int baru = 0;
@@ -269,7 +271,7 @@ public class AutopsiCrashActivity extends Activity {
         }
         File dirProyek = null;
         if (spProyek != null && spProyek.getSelectedItem() != null) {
-            dirProyek = new File(ROOT + "/" + String.valueOf(spProyek.getSelectedItem()));
+            dirProyek = new File(rootProyek() + "/" + String.valueOf(spProyek.getSelectedItem()));
         }
         if (hasilAktif.kelas != null && hasilAktif.baris > 0 && dirProyek != null) {
             barisKodeAktif = AutopsiCrash.cariBarisSumber(

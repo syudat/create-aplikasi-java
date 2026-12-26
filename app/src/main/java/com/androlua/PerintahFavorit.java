@@ -43,9 +43,9 @@ public class PerintahFavorit {
     /** Tiga favorit bawaan yang berguna (pengguna boleh menghapusnya). */
     public static List<Favorit> bawaan() {
         List<Favorit> d = new ArrayList<>();
-        d.add(new Favorit("Lihat berkas", "ls -la"));
+        d.add(new Favorit(TeksUI.t("Lihat berkas"), "ls -la"));
         d.add(new Favorit(TeksUI.t("Cek ruang"), "df -h"));
-        d.add(new Favorit("Bersihkan layar", "clear"));
+        d.add(new Favorit(TeksUI.t("Bersihkan layar"), "clear"));
         return d;
     }
 

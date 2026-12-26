@@ -305,7 +305,7 @@ public class PemasangApkActivity extends Activity {
         try {
             File dir = new File(getCacheDir(), "pemasang");
             if (!dir.exists()) dir.mkdirs();
-            String namaAman = namaBerkas.replaceAll("[^A-Za-z0-9._-]TeksUI.t(", ")_");
+            String namaAman = namaBerkas.replaceAll("[^A-Za-z0-9._-]", "_");
             berkasSalinan = new File(dir, namaAman);
             InputStream in = getContentResolver().openInputStream(uriApk);
             if (in == null) throw new java.io.IOException(TeksUI.t("Tidak bisa membaca berkas."));
@@ -953,7 +953,7 @@ public class PemasangApkActivity extends Activity {
                                 pemegang, keluaran, galat, kunciSelesai);
                     } else {
                         String jalur = berkasLuarBagian.get(0).getAbsolutePath()
-                                .replace("'TeksUI.t(", ")'\\''");
+                                .replace("'", "'\\''");
                         jalankanPm(port, new String[]{"127.0.0.1", host},
                                 jalur, pemegang, keluaran, galat, kunciSelesai);
                     }
@@ -966,7 +966,7 @@ public class PemasangApkActivity extends Activity {
                                 pemegang, keluaran, galat, kunciSelesai);
                     } else {
                         String jalur = berkasLuarBagian.get(0).getAbsolutePath()
-                                .replace("'TeksUI.t(", ")'\\''");
+                                .replace("'", "'\\''");
                         jalankanPm(5555, new String[]{"127.0.0.1"},
                                 jalur, pemegang, keluaran, galat, kunciSelesai);
                     }
@@ -1035,7 +1035,7 @@ public class PemasangApkActivity extends Activity {
                     }
                     for (int i = 0; i < berkasLuarBagian.size(); i++) {
                         String jalur = berkasLuarBagian.get(i).getAbsolutePath()
-                                .replace("'TeksUI.t(", ")'\\''");
+                                .replace("'", "'\\''");
                         String tulis = klien.jalankanShell("cmd package install-write "
                                 + sesi + " bagian" + i + " '" + jalur + "'");
                         if (tulis == null || !tulis.contains("Success")) {

@@ -967,7 +967,7 @@ public class PengaturanActivity extends Activity {
             public void onClick(View v) {
                 final float[] nilai = {0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 2.0f};
                 final String[] opsi = {TeksUI.t("0,5x (lambat)"), "0,75x", TeksUI.t("1x (normal)"),
-                        "1,25xTeksUI.t(", ")1,5x", TeksUI.t("2x (cepat)")};
+                        "1,25x", "1,5x", TeksUI.t("2x (cepat)")};
                 float kini = pref.getFloat(KUNCI_KECEPATAN_SUARA, 1.0f);
                 int terpilih = 2;
                 for (int i = 0; i < nilai.length; i++) {
@@ -998,7 +998,7 @@ public class PengaturanActivity extends Activity {
         button(t("Ubah Ukuran Font Editor"), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                final String[] nilai = {"kecilTeksUI.t(", ")sedangTeksUI.t(", ")besar"};
+                final String[] nilai = {"kecil", "sedang", "besar"};
                 final String[] opsi = {TeksUI.t("Kecil"), TeksUI.t("Sedang"), TeksUI.t("Besar")};
                 pilihNilai(t("Ukuran Font Editor"), opsi,
                         indeks(nilai, pref.getString(KUNCI_FONT_EDITOR, "sedang"), 1),
@@ -1109,7 +1109,7 @@ public class PengaturanActivity extends Activity {
         button(t("Ubah Cadangan Otomatis"), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                final String[] nilai = {"matiTeksUI.t(", ")harianTeksUI.t(", ")mingguan"};
+                final String[] nilai = {"mati", "harian", "mingguan"};
                 final String[] opsi = {TeksUI.t("Mati"), TeksUI.t("Harian"), TeksUI.t("Mingguan")};
                 pilihNilai(t("Cadangan Otomatis"), opsi,
                         indeks(nilai, pref.getString(KUNCI_CADANGAN, "mati"), 0),
@@ -1244,7 +1244,7 @@ public class PengaturanActivity extends Activity {
             PenjadwalCadangan.batalkan(this);
             // Data privat lain (audit 1.1): kunci API, analitik,
             // pembaruan, Mode Anak, favorit Terminal, Mode Suara.
-            String[] namaPref = {"mode_suaraTeksUI.t(", ")kunci_api",
+            String[] namaPref = {"mode_suara", "kunci_api",
                     AnalitikAplikasi.PREFS, "update_otomatis",
                     ModeAnak.NAMA_PREF, PerintahFavorit.PREFS};
             for (int i = 0; i < namaPref.length; i++) {

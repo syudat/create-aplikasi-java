@@ -377,7 +377,7 @@ public class BangunKotlin {
         return new DexClassLoader(dexPath, odex.getPath(), null, induk) {
             @Override protected Class<?> loadClass(String nama, boolean resolve) throws ClassNotFoundException {
                 if (nama.startsWith("kotlin.") || nama.startsWith("org.jetbrains.")) {
-                    synchronized (getClassLoadingLock(nama)) {
+                    synchronized (this) {
                         Class<?> c = findLoadedClass(nama);
                         if (c == null) {
                             try { c = findClass(nama); }

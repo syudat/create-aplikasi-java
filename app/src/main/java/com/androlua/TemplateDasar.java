@@ -163,7 +163,7 @@ public class TemplateDasar {
         return gabung("\n", "<?xml version=\"1.0\" encoding=\"utf-8\"?>", "<LinearLayout xmlns:android=\"http://schemas.android.com/apk/res/android\"", "    android:layout_width=\"match_parent\"", "    android:layout_height=\"match_parent\"", "    android:orientation=\"vertical\"", "    android:gravity=\"center\">", "", "    <TextView", "        android:id=\"@+id/judul\"", "        android:layout_width=\"wrap_content\"", "        android:layout_height=\"wrap_content\"", "        android:text=\"@string/teks_contoh\"", "        android:textSize=\"20sp\" />", "", "</LinearLayout>", "");
     }
     public static String templateResStrings(Param p) {
-        return gabung("\n", "<?xml version=\"1.0\" encoding=\"utf-8\"?>", "<resources>", (("    <string name=\"app_name\">" + p.name) + "</string>"), TeksUI.t("    <string name=\"teks_contoh\">aplikasi siap dikembangkan</string>"), "</resources>", "");
+        return gabung("\n", "<?xml version=\"1.0\" encoding=\"utf-8\"?>", "<resources>", (("    <string name=\"app_name\">" + p.name) + "</string>"), "    <string name=\"teks_contoh\">aplikasi siap dikembangkan</string>", "</resources>", "");
     }
     public static String templateResStyles(Param p) {
         return gabung("\n", "<?xml version=\"1.0\" encoding=\"utf-8\"?>", "<resources>", "    <style name=\"app_theme\" parent=\"@android:style/Theme.DeviceDefault.Light\" />", "</resources>", "");

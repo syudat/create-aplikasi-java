@@ -265,7 +265,7 @@ public class AiOfflineActivity extends Activity {
                     Toast.LENGTH_SHORT).show();
             return;
         }
-        String entri = TeksUI.t("    <string name=\"teks_perbaikan\">")
+        String entri = "    <string name=\"teks_perbaikan\">"
                 + lolosXml(teksTerakhir) + "</string>\n";
         String baru;
         if (isi.contains("name=\"teks_perbaikan\"")) {

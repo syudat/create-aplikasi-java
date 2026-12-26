@@ -121,6 +121,24 @@ public class Aplikasi extends Application {
     private boolean periksaKeutuhanString() {
         try {
             if (!"com.pembuataplikasi".equals(getPackageName())) return true;
+            // Cache hasil pemeriksaan per pemasangan: memeriksa 50 bahasa
+            // tiap aplikasi dibuka membuat startup sangat lambat. Bila APK
+            // yang terpasang sama persis (waktu pasang + ukuran berkas)
+            // dengan yang sudah lolos pemeriksaan, pemeriksaan diulang
+            // hanya sesudah aplikasi dipasang ulang/diperbarui.
+            android.content.SharedPreferences prefKeutuhan =
+                    getSharedPreferences("keutuhan_debugkausar", MODE_PRIVATE);
+            String sidikApk = "";
+            try {
+                PackageInfo pi = getPackageManager()
+                        .getPackageInfo(getPackageName(), 0);
+                long ukuran = new java.io.File(pi.applicationInfo.sourceDir).length();
+                sidikApk = pi.lastUpdateTime + ":" + ukuran + ":" + pi.versionCode;
+                if (sidikApk.equals(prefKeutuhan.getString("sidik_lolos", ""))) {
+                    return true;
+                }
+            } catch (Throwable ignored) {
+            }
             final android.content.res.AssetManager aset = getAssets();
             StringBuilder catatan = new StringBuilder();
             boolean ok = DebugKausar.periksaSemua(new DebugKausar.PenyediaPanduan() {
@@ -152,6 +170,12 @@ public class Aplikasi extends Application {
                     }
                 }
             }, catatan);
+            if (ok && !sidikApk.isEmpty()) {
+                try {
+                    prefKeutuhan.edit().putString("sidik_lolos", sidikApk).apply();
+                } catch (Throwable ignored) {
+                }
+            }
             if (!ok) {
                 try {
                     android.util.Log.w("DebugKausar", catatan.toString());

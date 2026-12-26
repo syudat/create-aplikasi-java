@@ -196,6 +196,8 @@ public class JavaHomeActivity extends Activity {
             b.setContentDescription(t("Tab") + " " + namaTab(i));
             b.setMinHeight(dp(56));
             GayaStudio.tombol(b);
+            b.setTextSize(14f);
+            b.setMaxLines(2);
             b.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {

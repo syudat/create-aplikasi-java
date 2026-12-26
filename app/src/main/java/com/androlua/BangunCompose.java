@@ -374,6 +374,7 @@ public class BangunCompose {
         args.add("-jvm-target");
         args.add("1.8");
         args.add("-no-reflect");
+        args.add("-no-jdk");
         for (File f : ktFiles) args.add(f.getPath());
 
         Thread threadIni = Thread.currentThread();

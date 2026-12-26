@@ -296,6 +296,7 @@ public class BangunKotlin {
         args.add("-jvm-target");
         args.add("1.8");
         args.add("-no-reflect");
+        args.add("-no-jdk");
         for (File f : ktFiles) args.add(f.getPath());
 
         // ServiceLoader di dalam compiler memakai thread context ClassLoader;

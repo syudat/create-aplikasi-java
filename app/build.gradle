@@ -106,4 +106,4 @@ tasks.register('ujiEmulatorCi', Exec) {
     onlyIf { System.getenv('CI') != null && file("$rootDir/tools/UJI_EMULATOR_AKTIF").exists() }
     commandLine 'bash', "$rootDir/tools/uji-emulator-ci.sh"
 }
-tasks.named('assembleDebug') { finalizedBy 'ujiEmulatorCi' }
+tasks.matching { it.name == 'assembleDebug' }.configureEach { finalizedBy 'ujiEmulatorCi' }

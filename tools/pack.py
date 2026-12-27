@@ -384,6 +384,11 @@ def sub1(pattern, repl, text, label):
 
 
 g = sub1(r'applicationId\s+["\'][^"\']*["\']', 'applicationId "%s"' % package, g, "applicationId")
+# Proyek Python bersih (struktur Lite) memakai R package proyek sendiri
+# di build perangkat. Di build online ini namespace mesin tetap
+# com.androlua (kode mesin memakainya), jadi alias R package proyek
+# dibuat di bagian Python di bawah. Proyek lama yang mengimpor
+# com.androlua.R tidak diubah sama sekali.
 g = sub1(r"minSdk\s+\d+", "minSdk %d" % min_sdk, g, "minSdk")
 g = sub1(r"targetSdk\s+\d+", "targetSdk %d" % target_sdk, g, "targetSdk")
 g = sub1(r"abiFilters[^\n]*", "abiFilters 'arm64-v8a', 'armeabi-v7a'", g, "abiFilters")
@@ -619,6 +624,11 @@ for f in proj.rglob("*"):
     # manifest build dibuat dari template, bukan dari berkas ini.
     if rel == Path("AndroidManifest.xml"):
         continue
+    # Berkas struktur proyek Lite (Gradle/README) bukan isi APK hasil.
+    if tipe == "python" and rel in (Path("build.gradle"),
+                                     Path("settings.gradle"),
+                                     Path("README.txt")):
+        continue
     # Resource proyek (res/layout, res/values) disalin ke tree Gradle
     # supaya R.layout / R.string tersedia saat Gradle membangun.
     stripped_res = _strip_prefix(rel, "app/src/main/res")
@@ -775,6 +785,36 @@ if tipe == "python":
                    "}\n")
     gradle_file.write_text(g2, encoding="utf-8")
     print("Proyek Python: plugin Chaquopy 17.2.0 + Python 3.11 ditambahkan ke build.gradle.")
+    # Alias R package proyek untuk proyek Python bersih: MainActivity
+    # memakai R tanpa import (R package proyek sendiri). Mesin online
+    # tetap namespace com.androlua, jadi buat <package>.R yang mewarisi
+    # nested class R mesin untuk tipe yang benar-benar dipakai proyek
+    # (layout/id/string/dst). Proyek lama yang mengimpor com.androlua.R
+    # dilewati; berkas proyek pengguna tidak diubah, alias hanya ada di
+    # salinan build online ini.
+    _sumber_java = [f for f in proj.rglob("*.java")]
+    _impor_r_lama = any("com.androlua.R" in f.read_text(
+        encoding="utf-8", errors="ignore") for f in _sumber_java)
+    _punya_r_sendiri = any(f.name == "R.java" for f in _sumber_java)
+    if not _impor_r_lama and not _punya_r_sendiri:
+        _tipe_r = sorted(set(re.findall(
+            r"\bR\.([a-z]+)\.",
+            "\n".join(f.read_text(encoding="utf-8", errors="ignore")
+                      for f in _sumber_java))))
+        if _tipe_r:
+            _alias = java_src_dir / Path(*package.split(".")) / "R.java"
+            _alias.parent.mkdir(parents=True, exist_ok=True)
+            _baris = ["package %s;" % package, "",
+                      "// Alias R untuk build online (dibuat otomatis).",
+                      "public final class R {"]
+            for _t in _tipe_r:
+                _baris.append(
+                    "    public static final class %s extends com.androlua.R.%s { }"
+                    % (_t, _t))
+            _baris.append("}")
+            _alias.write_text("\n".join(_baris) + "\n", encoding="utf-8")
+            print("Proyek Python: alias R package proyek dibuat (%s)."
+                  % ", ".join(_tipe_r))
 
 # Tulis kunci baru hanya untuk proyek Lua (proyek non-Lua tidak punya
 # berkas .lua/.aly dan kuncilua.bin-nya sudah dibuang di atas).

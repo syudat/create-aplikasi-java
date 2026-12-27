@@ -53,9 +53,10 @@ import java.util.zip.ZipOutputStream;
  *     libssl_python.so, libsqlite3_python.so, libcrypto_chaquopy.so,
  *     libssl_chaquopy.so, libsqlite3_chaquopy.so, libchaquopy_java.so
  *
- * Berkas .imy dan .so ditulis STORED (tanpa kompresi) di APK hasil, sama
- * seperti plugin Chaquopy (lihat Common.assetZip: .imy dipakai supaya aapt2
- * tidak mengompres ZIP aset, karena AssetFinder butuh seek cepat).
+ * Berkas .imy ditulis STORED (tanpa kompresi) di APK hasil, sama seperti
+ * plugin Chaquopy (lihat Common.assetZip: .imy dipakai supaya aapt2 tidak
+ * mengompres ZIP aset, karena AssetFinder butuh seek cepat). Berkas .so
+ * dan .pem dikompres (diekstrak pemasang/Chaquopy secara transparan).
  *
  * Versi yang dipakai: Chaquopy 17.2.0 + Python 3.11.17 (3.11 dipilih karena
  * masih mendukung ABI 32-bit armeabi-v7a; Python 3.12+ hanya 64-bit).
@@ -112,15 +113,18 @@ public class BangunPython {
         return jar;
     }
 
-    /** Kompilasi proyek Python untuk rakit(): host MainActivity.java (+ Lisensi.java
-     *  bila ada) dikompilasi ECJ, lalu di-dex D8 bersama kelas-kelas
-     *  com.chaquo.python.* dari chaquopy_java.jar. Lihat
+    /** Kompilasi proyek Python untuk rakit bersih (struktur Lite): host
+     *  MainActivity.java (+ Lisensi.java bila ada) dikompilasi ECJ, lalu
+     *  R8 --release bersama kelas com.chaquo.python.* dari
+     *  chaquopy_java.jar dan host minimal host-python.jar menjadi satu
+     *  classes.dex, tanpa dex kerangka Plus. Lihat
      *  BangunJava.kompilasiUntukRakitPython. */
     static byte[] kompilasiUntukRakit(Context ctx, File projectDir, List<File> rJava,
-                                      File kerja) throws Exception {
+                                      File kerja, String paketProyek, File aturanAapt,
+                                      boolean antiTamper) throws Exception {
         File jar = jarChaquo(ctx, kerja);
         return BangunJava.kompilasiUntukRakitPython(ctx, projectDir, rJava,
-                Arrays.asList(jar));
+                Arrays.asList(jar), paketProyek, aturanAapt, antiTamper);
     }
 
     // ------------------------------------------------------------------ aset runtime

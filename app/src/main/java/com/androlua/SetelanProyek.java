@@ -82,7 +82,12 @@ public class SetelanProyek {
         String[] baris = teks.split("\n", -1);
         for (int i = 0; i < baris.length; i++) {
             String b = baris[i].trim();
-            if (b.length() == 0 || b.startsWith("//") || b.startsWith("#")) continue;
+            if (b.length() == 0 || b.startsWith("#")) continue;
+            // settings.gradle ala Lite (proyek Python bersih) adalah
+            // berkas Gradle yang sah; setelan Plus di dalamnya ditulis
+            // sebagai komentar "// kunci = nilai" supaya Gradle
+            // mengabaikannya tetapi aplikasi tetap bisa membacanya.
+            if (b.startsWith("//")) b = b.substring(2).trim();
             int eq = b.indexOf('=');
             if (eq < 0) continue;
             String kunci = b.substring(0, eq).trim();
@@ -132,15 +137,34 @@ public class SetelanProyek {
         }
     }
 
-    /** Tulis settings.gradle ke folder proyek. Mengembalikan true bila berhasil. */
+    /**
+     * Tulis settings.gradle ke folder proyek. Mengembalikan true bila
+     * berhasil.
+     *
+     * Bila berkas yang sudah ada adalah settings.gradle Gradle ala Lite
+     * (proyek Python bersih: ada pluginManagement/include), isi Gradle
+     * itu DIPERTAHANKAN dan hanya baris komentar setelan Plus yang
+     * diperbarui/ditambah. Tanpa ini, penyimpanan setelan sesudah build
+     * akan menimpa settings.gradle Lite menjadi berkas metadata saja.
+     */
     public static boolean tulis(File dirProyek, Setelan s, boolean tulisAntiTamper) {
         if (dirProyek == null || s == null) return false;
         try {
             if (!dirProyek.exists()) dirProyek.mkdirs();
+            File f = new File(dirProyek, NAMA_BERKAS);
+            String isi = teks(s, tulisAntiTamper);
+            if (f.isFile()) {
+                String lama = bacaTeks(f);
+                if (lama != null && (lama.contains("pluginManagement")
+                        || lama.contains("include ':app'")
+                        || lama.contains("include \":app\""))) {
+                    isi = perbaruiKomentar(lama, s, tulisAntiTamper);
+                }
+            }
             Writer w = new OutputStreamWriter(
-                    new FileOutputStream(new File(dirProyek, NAMA_BERKAS)), "UTF-8");
+                    new FileOutputStream(f), "UTF-8");
             try {
-                w.write(teks(s, tulisAntiTamper));
+                w.write(isi);
                 w.flush();
             } finally {
                 w.close();
@@ -149,5 +173,66 @@ public class SetelanProyek {
         } catch (Throwable t) {
             return false;
         }
+    }
+
+    /** Baca seluruh teks berkas; null bila gagal. */
+    private static String bacaTeks(File f) {
+        try {
+            StringBuilder b = new StringBuilder();
+            Reader r = new InputStreamReader(new FileInputStream(f), "UTF-8");
+            try {
+                char[] buf = new char[4096];
+                int n;
+                while ((n = r.read(buf)) > 0) b.append(buf, 0, n);
+            } finally {
+                r.close();
+            }
+            return b.toString();
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /**
+     * Perbarui baris komentar setelan Plus di settings.gradle ala Lite,
+     * pertahankan seluruh isi Gradle lainnya apa adanya.
+     */
+    private static String perbaruiKomentar(String lama, Setelan s,
+                                           boolean tulisAntiTamper) {
+        String[][] kunci = {
+            {"arsitekturTerpisah", String.valueOf(s.arsitekturTerpisah)},
+            {"tandaTanganPribadi", String.valueOf(s.tandaTanganPribadi)},
+            {"antiTamper", tulisAntiTamper ? String.valueOf(s.antiTamper) : null},
+            {"namaKeystore", s.namaKeystore == null ? "" : s.namaKeystore},
+            {"appsdk", String.valueOf(s.appsdk)},
+        };
+        String[] baris = lama.split("\n", -1);
+        boolean[] ketemu = new boolean[kunci.length];
+        for (int i = 0; i < baris.length; i++) {
+            String t = baris[i].trim();
+            String isi = t.startsWith("//") ? t.substring(2).trim() : t;
+            int eq = isi.indexOf('=');
+            if (eq < 0) continue;
+            String k = isi.substring(0, eq).trim();
+            for (int j = 0; j < kunci.length; j++) {
+                if (kunci[j][1] != null && kunci[j][0].equals(k)) {
+                    baris[i] = "// " + kunci[j][0] + " = " + kunci[j][1];
+                    ketemu[j] = true;
+                }
+            }
+        }
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < baris.length; i++) {
+            if (i > 0) b.append('\n');
+            b.append(baris[i]);
+        }
+        for (int j = 0; j < kunci.length; j++) {
+            if (kunci[j][1] != null && !ketemu[j]) {
+                if (b.length() > 0 && b.charAt(b.length() - 1) != '\n') b.append('\n');
+                b.append("// ").append(kunci[j][0]).append(" = ")
+                        .append(kunci[j][1]).append('\n');
+            }
+        }
+        return b.toString();
     }
 }

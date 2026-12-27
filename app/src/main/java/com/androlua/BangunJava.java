@@ -46,6 +46,13 @@ public class BangunJava {
     /** Jar tambahan di classpath ECJ (mis. chaquopy_java.jar untuk proyek Python)
      *  dan sebagai masukan program D8 (kelas-kelasnya ikut di-dex). Null = tidak ada. */
     private final List<File> pustakaTambahan;
+    /** Mode R8 bersih untuk proyek Python (struktur Lite): ECJ .class ->
+     *  R8 --release menjadi satu classes.dex, tanpa digabung ke dex
+     *  kerangka Plus. Null/false = jalur D8 lama untuk tipe lain. */
+    private final boolean modeR8Python;
+    private final String paketProyek;
+    private final File aturanAapt;
+    private final boolean antiTamper;
     private final Listener listener;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final StringBuilder log = new StringBuilder();
@@ -70,11 +77,21 @@ public class BangunJava {
 
     private BangunJava(Context ctx, File projectDir, Listener l, List<File> sumberTambahan,
                        List<File> pustakaTambahan) {
+        this(ctx, projectDir, l, sumberTambahan, pustakaTambahan, false, null, null, false);
+    }
+
+    private BangunJava(Context ctx, File projectDir, Listener l, List<File> sumberTambahan,
+                       List<File> pustakaTambahan, boolean modeR8Python, String paketProyek,
+                       File aturanAapt, boolean antiTamper) {
         this.ctx = ctx.getApplicationContext();
         this.projectDir = projectDir;
         this.listener = l;
         this.sumberTambahan = sumberTambahan;
         this.pustakaTambahan = pustakaTambahan;
+        this.modeR8Python = modeR8Python;
+        this.paketProyek = paketProyek;
+        this.aturanAapt = aturanAapt;
+        this.antiTamper = antiTamper;
     }
 
     public static void bangun(final Context ctx, final String projectDir, final Listener l) {
@@ -111,8 +128,10 @@ public class BangunJava {
      *  dan kelas-kelasnya ikut di-dex oleh D8, supaya runtime Chaquopy ada di
      *  APK hasil. Dipakai BangunPython (lihat BangunLokal.java). */
     static byte[] kompilasiUntukRakitPython(Context ctx, File projectDir, List<File> sumberTambahan,
-                                            List<File> pustakaTambahan) throws Exception {
-        return new BangunJava(ctx, projectDir, null, sumberTambahan, pustakaTambahan).jalankan();
+                                            List<File> pustakaTambahan, String paketProyek,
+                                            File aturanAapt, boolean antiTamper) throws Exception {
+        return new BangunJava(ctx, projectDir, null, sumberTambahan, pustakaTambahan,
+                true, paketProyek, aturanAapt, antiTamper).jalankan();
     }
 
     private void kirim(final int type, final String msg) {
@@ -213,6 +232,14 @@ public class BangunJava {
                 if (lib != null && lib.isFile()) cp.append(File.pathSeparator).append(lib.getPath());
             }
         }
+        // Host minimal Python bersih (FileProvider + Perisai anti tamper):
+        // ikut classpath ECJ dan masukan program R8, supaya manifest hasil
+        // tidak mereferensi kelas kerangka Plus yang tidak ikut.
+        File hostJar = null;
+        if (modeR8Python) {
+            hostJar = ekstrakAset("alat/host-python.jar", new File(cache, "host-python.jar"));
+            cp.append(File.pathSeparator).append(hostJar.getPath());
+        }
         args.add(cp.toString());
         args.add("-d");
         args.add(classesOut.getPath());
@@ -247,14 +274,22 @@ public class BangunJava {
         if (!ok)
             throw new IOException(TeksUI.t("Kompilasi Java gagal:") + "\n" + errSw + (outSw.getBuffer().length() > 0 ? "\n" + outSw : ""));
 
-        // 3) dex hasil kompilasi dengan D8 (R8 dalam mode dexer saja)
-        kirim(PROGRESS, TeksUI.t("Mengemas bytecode Java (D8)..."));
+        // 3) dex hasil kompilasi. Python bersih: R8 --release (struktur
+        // Lite) menjadi satu classes.dex. Tipe lain: D8 seperti semula,
+        // digabung ke kerangka Plus oleh BangunLokal.rakit().
         List<File> classFiles = new ArrayList<File>();
         kumpulBerakhiran(classesOut, ".class", classFiles);
-        // Kelas R hasil aapt2 jangan ikut di-dex (lihat buangKelasR): dex
-        // kerangka sudah berisi com.androlua.R yang sama.
-        buangKelasR(classFiles);
+        if (!modeR8Python) {
+            // Kelas R hasil aapt2 jangan ikut di-dex (lihat buangKelasR): dex
+            // kerangka sudah berisi com.androlua.R yang sama. Pada mode
+            // Python bersih tidak ada dex kerangka, jadi R ikut R8.
+            buangKelasR(classFiles);
+        }
         if (classFiles.isEmpty()) throw new IOException(TeksUI.t("ECJ tidak menghasilkan berkas .class"));
+        if (modeR8Python) {
+            return jalankanR8Python(r8Cl, cache, androidJar, classFiles, hostJar);
+        }
+        kirim(PROGRESS, TeksUI.t("Mengemas bytecode Java (D8)..."));
 
         File dexOut = new File(cache, "dexout");
         dexOut.mkdirs();
@@ -294,6 +329,90 @@ public class BangunJava {
 
         File hasil = new File(dexOut, "classes.dex");
         if (!hasil.isFile()) throw new IOException(TeksUI.t("D8 tidak menghasilkan classes.dex"));
+        byte[] data = BangunLokal.baca(hasil);
+        kirim(PROGRESS, TeksUI.t("Kompilasi Java selesai (") + data.length + TeksUI.t(" bita dex)."));
+        return data;
+    }
+
+    /** R8 --release untuk proyek Python bersih, meniru ApkBuildEngine
+     *  Kausar APK Builder Lite: --min-api 24, --lib android.jar, aturan
+     *  aapt2 --proguard (komponen manifest + layout) + aturan sendiri.
+     *  Kelas Chaquopy dijaga utuh karena dipanggil lewat JNI/refleksi
+     *  (native method dan pencarian nama dari Python); host proyek dan
+     *  kelas proyek lain diacak/dikecilkan R8. R8 adalah obfuscation dan
+     *  shrinking, bukan enkripsi penuh. */
+    private byte[] jalankanR8Python(Object r8Cl, File cache, File androidJar,
+                                    List<File> classFiles, File hostJar) throws Exception {
+        File aturan = new File(cache, "r8-python.pro");
+        StringBuilder r = new StringBuilder();
+        if (paketProyek != null && paketProyek.length() > 0) {
+            r.append("-keep class ").append(paketProyek).append(".MainActivity { <init>(); }\n");
+        }
+        r.append("-keep class com.chaquo.python.** { *; }\n");
+        r.append("-keep class android.content.FileProvider { <init>(); }\n");
+        if (antiTamper) {
+            r.append("-keep class com.androlua.PerisaiAplikasi { <init>(); }\n");
+        }
+        r.append("-keepclassmembers class * { public void *(android.view.View); }\n");
+        r.append("-keepclassmembers enum * { public static **[] values(); public static ** valueOf(java.lang.String); }\n");
+        r.append("-keep class * implements android.os.Parcelable { public static final android.os.Parcelable$Creator *; }\n");
+        r.append("-keepclassmembers class * implements java.io.Serializable { static final long serialVersionUID; private static final java.io.ObjectStreamField[] serialPersistentFields; !static !transient <fields>; private void writeObject(java.io.ObjectOutputStream); private void readObject(java.io.ObjectInputStream); java.lang.Object writeReplace(); java.lang.Object readResolve(); }\n");
+        // Anotasi org.jetbrains.annotations.NotNull di chaquopy_java.jar
+        // tidak ada di Android; hanya anotasi, aman diabaikan.
+        r.append("-dontwarn org.jetbrains.annotations.**\n");
+        FileOutputStream ro = new FileOutputStream(aturan);
+        ro.write(r.toString().getBytes("UTF-8"));
+        ro.close();
+
+        File dexOut = new File(cache, "dexout-r8");
+        dexOut.mkdirs();
+        List<String> args = new ArrayList<String>();
+        args.add("--release");
+        args.add("--min-api");
+        args.add("24");
+        args.add("--lib");
+        args.add(androidJar.getPath());
+        if (aturanAapt != null && aturanAapt.isFile() && aturanAapt.length() > 0) {
+            args.add("--pg-conf");
+            args.add(aturanAapt.getPath());
+        }
+        args.add("--pg-conf");
+        args.add(aturan.getPath());
+        args.add("--output");
+        args.add(dexOut.getPath());
+        for (File f : classFiles) args.add(f.getPath());
+        if (pustakaTambahan != null) {
+            for (File lib : pustakaTambahan) {
+                if (lib != null && lib.isFile()) args.add(lib.getPath());
+            }
+        }
+        if (hostJar != null && hostJar.isFile()) args.add(hostJar.getPath());
+
+        Class<?> cR8 = loadClass(r8Cl, "com.android.tools.r8.R8");
+        try {
+            cR8.getMethod("main", String[].class)
+                    .invoke(null, (Object) args.toArray(new String[0]));
+        } catch (java.lang.reflect.InvocationTargetException ite) {
+            Throwable penyebab = ite.getCause();
+            if (penyebab != null) {
+                log.append(TeksUI.t("Disebabkan oleh: ")).append(penyebab).append('\n');
+                if (penyebab instanceof Exception) throw (Exception) penyebab;
+                if (penyebab instanceof Error) throw (Error) penyebab;
+            }
+            throw ite;
+        }
+        File hasil = new File(dexOut, "classes.dex");
+        if (!hasil.isFile()) throw new IOException(TeksUI.t("D8 tidak menghasilkan classes.dex"));
+        // Struktur Lite: tepat satu classes.dex. Bila R8 memecah lebih,
+        // gagal jelas daripada diam-diam membuang dex sisanya.
+        File[] semua = dexOut.listFiles();
+        if (semua != null) {
+            for (File f : semua) {
+                if (f.getName().endsWith(".dex") && !f.getName().equals("classes.dex")) {
+                    throw new IOException(TeksUI.t("D8 tidak menghasilkan classes.dex"));
+                }
+            }
+        }
         byte[] data = BangunLokal.baca(hasil);
         kirim(PROGRESS, TeksUI.t("Kompilasi Java selesai (") + data.length + TeksUI.t(" bita dex)."));
         return data;

@@ -203,13 +203,10 @@ public class TemplateDasar {
         return gabung("\n", ("package " + pkg), "", "import android.os.Bundle", "import androidx.activity.ComponentActivity", "import androidx.activity.compose.setContent", "import androidx.compose.foundation.layout.Column", "import androidx.compose.foundation.layout.fillMaxSize", "import androidx.compose.foundation.layout.padding", "import androidx.compose.material3.Button", "import androidx.compose.material3.MaterialTheme", "import androidx.compose.material3.Text", "import androidx.compose.runtime.Composable", "import androidx.compose.ui.Modifier", "import androidx.compose.ui.unit.dp", "", (TeksUI.t("// Kelas ini WAJIB bernama MainActivity dan berada tepat di package ") + pkg), "// Antarmuka dibuat dengan Jetpack Compose (bukan layout XML).", TeksUI.t("// Proyek Compose bisa dibangun di perangkat, lewat GitHub Actions, atau di Termux (Gradle)."), "class MainActivity : ComponentActivity() {", "    override fun onCreate(savedInstanceState: Bundle?) {", "        super.onCreate(savedInstanceState)", "        setContent {", "            MaterialTheme {", "                LayarUtama()", "            }", "        }", "    }", "}", "", "@Composable", "fun LayarUtama() {", "    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {", "        Text(text = \"aplikasi siap dikembangkan\")", "        Button(onClick = {}) {", TeksUI.t("            Text(text = \"Tombol contoh\")"), "        }", "    }", "}", "");
     }
     /** Host Java untuk proyek Python (Chaquopy 17.2.0 + Python 3.11).
-     *  MainActivity Java murni: menampilkan layout standar, lalu memulai
-     *  runtime Python (Python.start(new AndroidPlatform(...))) dan memanggil
-     *  fungsi main() di app/src/main/python/main.py. Kode Python-lah yang
-     *  menjadi logika aplikasi; host ini hanya jembatan. Build di perangkat:
-     *  kelas com.chaquo.python.* dikompilasi ke dex oleh BangunPython
-     *  (lihat BangunLokal.java); build GitHub Actions: plugin Chaquopy di
-     *  build.gradle (lihat tools/pack.py). SDK minimum 24 (syarat Chaquopy).
+     *  Struktur proyek bersih mengikuti Kausar APK Builder Lite:
+     *  MainActivity berada di package proyek dan memakai R package proyek
+     *  sendiri, tanpa import R kerangka Plus. Logika aplikasi ada di
+     *  app/src/main/python/main.py. SDK minimum 24 (syarat Chaquopy).
      *  Variasi lisensi sama seperti templateJavaMain. */
     public static String templatePythonMain(Param p) {
         String pkg = p.packageName;
@@ -223,22 +220,273 @@ public class TemplateDasar {
         // TalkBack tidak menemukan apa-apa. Tampilkan teks dulu, mulai
         // Python di thread latar, lalu panggil main() di thread utama
         // (main.py contoh menampilkan Toast, wajib thread utama).
-        String badan = gabung("\n", "        setContentView(R.layout.activity_main);", TeksUI.t("        // Teks contoh di layar utama (isinya di res/values/strings.xml)."), "        final TextView judul = (TextView) findViewById(R.id.judul);", "        if (judul != null) judul.setText(R.string.teks_contoh);", "        if (judul != null) judul.append(\"\\nMemulai Python...\");", "        new Thread(new Runnable() {", "            @Override public void run() {", "                try {", "                    if (!Python.isStarted()) {", "                        Python.start(new AndroidPlatform(MainActivity.this));", "                    }", "                    runOnUiThread(new Runnable() {", "                        @Override public void run() {", "                            if (judul != null) judul.setText(R.string.teks_contoh);", "                            Python.getInstance().getModule(\"main\").callAttr(\"main\");", "                        }", "                    });", "                } catch (final Throwable t) {", "                    runOnUiThread(new Runnable() {", "                        @Override public void run() {", "                            if (judul != null) judul.setText(\"Python gagal dimulai: \" + t);", "                        }", "                    });", "                }", "            }", "        }).start();");
+        // Galat dari main() ditampilkan di layar, tidak membuat aplikasi
+        // macet atau tertutup diam-diam.
+        String badan = gabung("\n", "        setContentView(R.layout.activity_main);", TeksUI.t("        // Teks contoh di layar utama (isinya di res/values/strings.xml)."), "        final TextView judul = (TextView) findViewById(R.id.judul);", "        if (judul != null) judul.setText(R.string.teks_contoh);", "        if (judul != null) judul.append(\"\\nMemulai Python...\");", "        new Thread(new Runnable() {", "            @Override public void run() {", "                try {", "                    if (!Python.isStarted()) {", "                        Python.start(new AndroidPlatform(MainActivity.this));", "                    }", "                    runOnUiThread(new Runnable() {", "                        @Override public void run() {", "                            try {", "                                if (judul != null) judul.setText(R.string.teks_contoh);", "                                Python.getInstance().getModule(\"main\").callAttr(\"main\");", "                            } catch (Throwable t) {", "                                if (judul != null) judul.setText(\"Python gagal dijalankan: \" + t);", "                            }", "                        }", "                    });", "                } catch (final Throwable t) {", "                    runOnUiThread(new Runnable() {", "                        @Override public void run() {", "                            if (judul != null) judul.setText(\"Python gagal dimulai: \" + t);", "                        }", "                    });", "                }", "            }", "        }).start();");
+        String kepala = gabung("\n", (("package " + pkg) + ";"), "", "import android.app.Activity;", "import android.os.Bundle;", "import android.widget.TextView;", "import com.chaquo.python.Python;", "import com.chaquo.python.android.AndroidPlatform;", "", "// MainActivity proyek Python.", "// Tampilannya dari res/layout/activity_main.xml.", "// Logika aplikasi ada di app/src/main/python/main.py dan dipanggil", "// lewat Chaquopy. R berasal dari package proyek ini sendiri.");
         if ((p.lisensi == true)) {
-            return gabung("\n", (("package " + pkg) + ";"), "", "import android.app.Activity;", "import android.os.Bundle;", "import android.widget.TextView;", "import com.chaquo.python.Python;", "import com.chaquo.python.android.AndroidPlatform;", "import com.androlua.R;", "", (TeksUI.t("// Kelas ini WAJIB bernama MainActivity dan berada tepat di package ") + pkg), "// Tampilannya dari res/layout/activity_main.xml (R.layout.activity_main).", TeksUI.t("// Host Java untuk proyek Python (Chaquopy): logika aplikasi ada di"), "// app/src/main/python/main.py, dipanggil lewat Python.start() di bawah.", "// Build di perangkat: runtime Chaquopy dikemas BangunPython (lihat", "// BangunLokal.java). Build GitHub Actions: plugin Chaquopy di", "// build.gradle (lihat tools/pack.py). SDK minimum 24 (syarat Chaquopy).", "// R diimpor dari com.androlua (namespace build.gradle) supaya build", TeksUI.t("// online tidak gagal \"package R does not exist\"."), TeksUI.t("// Proyek ini memakai LISENSI (versi berbayar): layar lisensi tampil"), TeksUI.t("// saat pertama dibuka; kelas Lisensi.java ada di paket yang sama."), "public class MainActivity extends Activity {", "    @Override", "    protected void onCreate(Bundle savedInstanceState) {", "        super.onCreate(savedInstanceState);", gerbang, "    }", "", "    private void tampilkanUtama() {", badan, "    }", "}", "");
+            return gabung("\n", kepala, TeksUI.t("// Proyek ini memakai LISENSI (versi berbayar): layar lisensi tampil"), TeksUI.t("// saat pertama dibuka; kelas Lisensi.java ada di paket yang sama."), "public class MainActivity extends Activity {", "    @Override", "    protected void onCreate(Bundle savedInstanceState) {", "        super.onCreate(savedInstanceState);", gerbang, "    }", "", "    private void tampilkanUtama() {", badan, "    }", "}", "");
         }
-        return gabung("\n", (("package " + pkg) + ";"), "", "import android.app.Activity;", "import android.os.Bundle;", "import android.widget.TextView;", "import com.chaquo.python.Python;", "import com.chaquo.python.android.AndroidPlatform;", "import com.androlua.R;", "", (TeksUI.t("// Kelas ini WAJIB bernama MainActivity dan berada tepat di package ") + pkg), "// Tampilannya dari res/layout/activity_main.xml (R.layout.activity_main).", TeksUI.t("// Host Java untuk proyek Python (Chaquopy): logika aplikasi ada di"), "// app/src/main/python/main.py, dipanggil lewat Python.start() di bawah.", "// Build di perangkat: runtime Chaquopy dikemas BangunPython (lihat", "// BangunLokal.java). Build GitHub Actions: plugin Chaquopy di", "// build.gradle (lihat tools/pack.py). SDK minimum 24 (syarat Chaquopy).", "// R diimpor dari com.androlua (namespace build.gradle) supaya build", TeksUI.t("// online tidak gagal \"package R does not exist\"."), "public class MainActivity extends Activity {", "    @Override", "    protected void onCreate(Bundle savedInstanceState) {", "        super.onCreate(savedInstanceState);", badan, "    }", "}", "");
+        return gabung("\n", kepala, "public class MainActivity extends Activity {", "    @Override", "    protected void onCreate(Bundle savedInstanceState) {", "        super.onCreate(savedInstanceState);", badan, "    }", "}", "");
     }
-    /** Kode Python contoh untuk proyek Python (Chaquopy).
-     *  Berkas ini diletakkan di app/src/main/python/main.py dan dipanggil
-     *  fungsi main()-nya oleh host MainActivity.java. Contoh di bawah
-     *  menampilkan Toast Android ("Halo dari Python!") lewat API Java
-     *  Chaquopy, dan menulis pesan ke log (terlihat di logcat). Ganti isi
-     *  fungsi main() dengan logika aplikasimu; pustaka standar Python
-     *  (os, json, math, dan lain-lain) sudah tersedia. */
+
+    /** Kode Python contoh: app/src/main/python/main.py. */
     public static String templatePythonPy(Param p) {
-        return gabung("\n", TeksUI.t("# Contoh proyek Python (Chaquopy) — dibuat otomatis oleh Kautsar Builder."), TeksUI.t("# Berkas ini: app/src/main/python/main.py. Fungsi main() di bawah"), "# dipanggil oleh host MainActivity.java lewat Chaquopy.", "#", "# Pustaka standar Python (os, json, math, dan lain-lain) tersedia.", TeksUI.t("# Untuk memakai kelas Android/Java dari Python, pakai jclass:"), "#   from java import jclass", "#   Toast = jclass(\"android.widget.Toast\")", TeksUI.t("# Konteks aplikasi didapat dari Python.getPlatform().getApplication()."), "", "def main():", "    # Tampilkan Toast Android sebagai bukti Python memanggil Java.", "    from com.chaquo.python import Python", "    from java import jclass", "    aplikasi = Python.getPlatform().getApplication()", "    Toast = jclass(\"android.widget.Toast\")", TeksUI.t("    Toast.makeText(aplikasi, \"Halo dari Python!\", Toast.LENGTH_LONG).show()"), (TeksUI.t("    print(\"Halo dari Python! Aplikasi ") + p.name + " berjalan.\")"), "");
+        return gabung("\n", "# Contoh proyek Python (Chaquopy) dari Kausar APK Builder Plus.", "# Berkas ini: app/src/main/python/main.py. Fungsi main() di bawah", "# dipanggil oleh MainActivity.java lewat Chaquopy.", "#", "# Pustaka standar Python (os, json, math, dan lain-lain) tersedia.", "# Untuk memakai kelas Android/Java dari Python, pakai jclass:", "#   from java import jclass", "#   Toast = jclass(\"android.widget.Toast\")", "# Konteks aplikasi didapat dari Python.getPlatform().getApplication().", "", "def main():", "    # Tampilkan Toast Android sebagai bukti Python memanggil Java.", "    from com.chaquo.python import Python", "    from java import jclass", "    aplikasi = Python.getPlatform().getApplication()", "    Toast = jclass(\"android.widget.Toast\")", "    Toast.makeText(aplikasi, \"Halo dari Python!\", Toast.LENGTH_LONG).show()", (("    print(\"Halo dari Python! Aplikasi " + p.name) + " berjalan.\")"), "");
     }
+
+    // ------------------------------------------------------------------
+    // Struktur proyek Python bersih mengikuti Kausar APK Builder Lite:
+    // settings.gradle, build.gradle, workflow, app/build.gradle,
+    // app/proguard-rules.pro, manifest sederhana, layout sederhana,
+    // values strings/colors/themes, font, ikon mipmap, README.
+    // Untuk Python hanya ditambah main.py + konfigurasi Chaquopy.
+    // ------------------------------------------------------------------
+
+    private static String xmlAman(String s) {
+        if (s == null) return "";
+        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+                .replace("\"", "&quot;");
+    }
+
+    /** settings.gradle ala Lite. Baris setelan Plus ditulis sebagai
+     *  komentar supaya berkas ini tetap sah dibaca Gradle, tetapi masih
+     *  terbaca SetelanProyek (lihat SetelanProyek.urai). */
+    public static String templatePythonSettings(Param p) {
+        String root = p.name == null ? "" : p.name.replaceAll("[^A-Za-z0-9]+", "");
+        if (root.isEmpty()) root = "AplikasiKausar";
+        return gabung("\n",
+            "pluginManagement {",
+            "    repositories {",
+            "        google()",
+            "        mavenCentral()",
+            "        gradlePluginPortal()",
+            "    }",
+            "}",
+            "dependencyResolutionManagement {",
+            "    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)",
+            "    repositories {",
+            "        google()",
+            "        mavenCentral()",
+            "    }",
+            "}",
+            "rootProject.name = \"" + root + "\"",
+            "include ':app'",
+            "",
+            "// Setelan proyek Kausar APK Builder Plus (dibaca aplikasi,",
+            "// diabaikan Gradle):",
+            "// arsitekturTerpisah = " + String.valueOf(p.split == true),
+            "// tandaTanganPribadi = " + String.valueOf(p.signing == true),
+            "// namaKeystore = ",
+            "// appsdk = " + p.min,
+            "");
+    }
+
+    /** build.gradle akar ala Lite, ditambah plugin Chaquopy. */
+    public static String templatePythonRootGradle(Param p) {
+        return gabung("\n",
+            "plugins {",
+            "    id 'com.android.application' version '8.5.2' apply false",
+            "    id 'com.chaquo.python' version '17.2.0' apply false",
+            "}",
+            "");
+    }
+
+    /** Workflow GitHub ala Lite: Gradle 8.7, tanpa wrapper. */
+    public static String templatePythonWorkflow(Param p) {
+        return gabung("\n",
+            "name: Build APK",
+            "on:",
+            "  workflow_dispatch:",
+            "jobs:",
+            "  build:",
+            "    runs-on: ubuntu-latest",
+            "    steps:",
+            "      - uses: actions/checkout@v4",
+            "      - uses: actions/setup-java@v4",
+            "        with:",
+            "          distribution: temurin",
+            "          java-version: '17'",
+            "      - uses: gradle/actions/setup-gradle@v3",
+            "        with:",
+            "          gradle-version: 8.7",
+            "      - run: gradle assembleDebug",
+            "");
+    }
+
+    /** app/build.gradle ala Lite + Chaquopy Python 3.11. Namespace adalah
+     *  package proyek sendiri, jadi R lahir di package proyek. */
+    public static String templatePythonAppGradle(Param p) {
+        String ver = p.ver == null ? "1.0" : p.ver.replace("'", "");
+        return gabung("\n",
+            "plugins {",
+            "    id 'com.android.application'",
+            "    id 'com.chaquo.python'",
+            "}",
+            "",
+            "android {",
+            "    namespace '" + p.packageName + "'",
+            "    compileSdk 36",
+            "",
+            "    defaultConfig {",
+            "        applicationId '" + p.packageName + "'",
+            "        minSdk " + Math.max(24, p.min),
+            "        targetSdk " + p.target,
+            "        versionCode " + p.code,
+            "        versionName '" + ver + "'",
+            "        ndk {",
+            "            abiFilters 'arm64-v8a', 'armeabi-v7a'",
+            "        }",
+            "    }",
+            "",
+            "    buildTypes {",
+            "        debug {",
+            "            debuggable false",
+            "            minifyEnabled true",
+            "            shrinkResources false",
+            "            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'",
+            "        }",
+            "        release {",
+            "            minifyEnabled true",
+            "            shrinkResources false",
+            "            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'",
+            "        }",
+            "    }",
+            "",
+            "    compileOptions {",
+            "        sourceCompatibility JavaVersion.VERSION_17",
+            "        targetCompatibility JavaVersion.VERSION_17",
+            "    }",
+            "}",
+            "",
+            "chaquopy {",
+            "    defaultConfig {",
+            "        version = \"3.11\"",
+            "    }",
+            "}",
+            "");
+    }
+
+    /** app/proguard-rules.pro ala Lite + keep Chaquopy (JNI/refleksi). */
+    public static String templatePythonProguard(Param p) {
+        return gabung("\n",
+            "# Aturan R8 proyek Python Kausar APK Builder Plus",
+            "# Nama MainActivity tetap karena disebut di AndroidManifest.xml,",
+            "# isi class-nya tetap diacak R8.",
+            "-keep class " + p.packageName + ".MainActivity { <init>(); }",
+            "# Chaquopy dipanggil lewat JNI dan refleksi dari Python,",
+            "# jadi nama class dan method-nya tidak boleh diacak.",
+            "-keep class com.chaquo.python.** { *; }",
+            "-dontwarn org.jetbrains.annotations.**",
+            "-keepclassmembers class * { public void *(android.view.View); }",
+            "-keepclassmembers enum * { public static **[] values(); public static ** valueOf(java.lang.String); }",
+            "-keep class * implements android.os.Parcelable { public static final android.os.Parcelable$Creator *; }",
+            "-keepclassmembers class * implements java.io.Serializable { static final long serialVersionUID; private static final java.io.ObjectStreamField[] serialPersistentFields; !static !transient <fields>; private void writeObject(java.io.ObjectOutputStream); private void readObject(java.io.ObjectInputStream); java.lang.Object writeReplace(); java.lang.Object readResolve(); }",
+            "");
+    }
+
+    /** AndroidManifest.xml sederhana ala Lite + izin pilihan pengguna. */
+    public static String templatePythonManifest(Param p) {
+        java.util.List<String> bagian = new java.util.ArrayList<String>();
+        bagian.add("<?xml version=\"1.0\" encoding=\"utf-8\"?>");
+        bagian.add("<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\">");
+        if (p.perms != null) {
+            java.util.List<String> urut = new java.util.ArrayList<String>(p.perms.keySet());
+            java.util.Collections.sort(urut);
+            for (String k : urut) {
+                String nama = k.contains(".") ? k : "android.permission." + k;
+                bagian.add("    <uses-permission android:name=\"" + xmlAman(nama) + "\" />");
+            }
+        }
+        bagian.add("    <application android:allowBackup=\"true\" android:icon=\"@mipmap/ic_launcher\" android:label=\"@string/app_name\" android:supportsRtl=\"true\" android:theme=\"@style/Theme.App\">");
+        bagian.add("        <activity android:name=\".MainActivity\" android:exported=\"true\">");
+        bagian.add("            <intent-filter>");
+        bagian.add("                <action android:name=\"android.intent.action.MAIN\" />");
+        bagian.add("                <category android:name=\"android.intent.category.LAUNCHER\" />");
+        bagian.add("            </intent-filter>");
+        bagian.add("        </activity>");
+        bagian.add("    </application>");
+        bagian.add("</manifest>");
+        bagian.add("");
+        return String.join("\n", bagian);
+    }
+
+    /** Layout sederhana ala Lite: satu TextView besar, enak TalkBack. */
+    public static String templatePythonLayout(Param p) {
+        return gabung("\n",
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?>",
+            "<LinearLayout xmlns:android=\"http://schemas.android.com/apk/res/android\"",
+            "    android:layout_width=\"match_parent\"",
+            "    android:layout_height=\"match_parent\"",
+            "    android:background=\"#E0F2F1\"",
+            "    android:gravity=\"center\"",
+            "    android:orientation=\"vertical\"",
+            "    android:padding=\"24dp\">",
+            "",
+            "    <TextView",
+            "        android:id=\"@+id/judul\"",
+            "        android:layout_width=\"match_parent\"",
+            "        android:layout_height=\"wrap_content\"",
+            "        android:gravity=\"center\"",
+            "        android:text=\"@string/teks_contoh\"",
+            "        android:textColor=\"#004D40\"",
+            "        android:textSize=\"28sp\" />",
+            "",
+            "</LinearLayout>",
+            "");
+    }
+
+    public static String templatePythonColors(Param p) {
+        return gabung("\n",
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?>",
+            "<resources>",
+            "    <color name=\"primary\">#00695C</color>",
+            "    <color name=\"primary_dark\">#004D40</color>",
+            "    <color name=\"accent\">#FFB300</color>",
+            "    <color name=\"background\">#E0F2F1</color>",
+            "</resources>",
+            "");
+    }
+
+    /** Tema ala Lite. Font hanya dirujuk bila berkas font ikut ditulis. */
+    public static String templatePythonThemes(Param p, boolean adaFont) {
+        java.util.List<String> bagian = new java.util.ArrayList<String>();
+        bagian.add("<?xml version=\"1.0\" encoding=\"utf-8\"?>");
+        bagian.add("<resources>");
+        bagian.add("    <style name=\"Theme.App\" parent=\"android:style/Theme.Material.Light.NoActionBar\">");
+        if (adaFont) bagian.add("        <item name=\"android:fontFamily\">@font/font_main</item>");
+        bagian.add("        <item name=\"android:colorPrimary\">@color/primary</item>");
+        bagian.add("        <item name=\"android:colorPrimaryDark\">@color/primary_dark</item>");
+        bagian.add("        <item name=\"android:colorAccent\">@color/accent</item>");
+        bagian.add("        <item name=\"android:windowBackground\">@color/background</item>");
+        bagian.add("    </style>");
+        // Nama tema lama tetap disediakan supaya build di perangkat dan
+        // proyek lama yang merujuk app_theme tidak error.
+        bagian.add("    <style name=\"app_theme\" parent=\"@style/Theme.App\" />");
+        bagian.add("</resources>");
+        bagian.add("");
+        return String.join("\n", bagian);
+    }
+
+    public static String templatePythonReadme(Param p) {
+        return gabung("\n",
+            p.name,
+            "Paket " + p.packageName,
+            "",
+            "Proyek Python ini dibuat oleh Kausar APK Builder Plus dengan",
+            "struktur proyek bersih mengikuti Kausar APK Builder Lite.",
+            "Kode Python ada di app/src/main/python/main.py.",
+            "MainActivity.java hanya jembatan Chaquopy untuk memanggil main().",
+            "",
+            "Bangun APK di Termux dengan perintah gradle assembleDebug.",
+            "Gradle yang dipakai 8.7 dan AGP 8.5.2, tanpa Gradle wrapper.",
+            "R8 aktif lewat minifyEnabled true di debug dan release, dengan",
+            "aturan di app/proguard-rules.pro. R8 mengacak nama dan membuang",
+            "kode yang tidak dipakai; R8 bukan enkripsi penuh.",
+            "Audio yang ditambahkan berada di app/src/main/res/raw.",
+            "");
+    }
+
     public static String templateLisensiJava(Param p) {
         String pkg = p.packageName;
         return gabung("\n", (("package " + pkg) + ";"), "", TeksUI.t("// Pemeriksa lisensi (versi berbayar) — dibuat otomatis oleh Kautsar Builder."), TeksUI.t("// Aplikasi ini memakai lisensi: saat pertama dibuka, pengguna harus"), "// memasukkan kode lisensi yang diberikan pengembang.", "//", TeksUI.t("// Alur: pengguna melihat ID perangkatnya di layar lisensi, menekan"), TeksUI.t("// \"Kirim ID Perangkat\" (membuka WhatsApp pengembang dengan ID itu),"), "// pengembang membalas kode lisensi, pengguna memasukkannya di sini.", TeksUI.t("// Kode lisensi = FNV-1a 32-bit dari (ID perangkat + \":\" + kata sandi"), TeksUI.t("// proyek), ditulis 8 huruf hex besar. Kata sandi proyek ada di berkas data proyek"), TeksUI.t("// (lisensi_seed) — RAHASIA, jangan dibagikan. Pengembang bisa"), TeksUI.t("// menghitung kode, contoh dengan Python:"), "//   h = 2166136261", "//   for b in (id_perangkat + \":\" + seed).encode():", "//       h = ((h ^ b) * 16777619) & 0xFFFFFFFF", "//   kode = \"%08X\" % h", TeksUI.t("// Setelah kode benar dimasukkan, status aktif tersimpan dan layar"), TeksUI.t("// lisensi tidak muncul lagi."), "import android.app.Activity;", "import android.content.Context;", "import android.content.Intent;", "import android.content.SharedPreferences;", "import android.net.Uri;", "import android.provider.Settings;", "import android.text.InputType;", "import android.view.View;", "import android.view.ViewGroup;", "import android.widget.Button;", "import android.widget.EditText;", "import android.widget.LinearLayout;", "import android.widget.ScrollView;", "import android.widget.TextView;", "import android.widget.Toast;", "import java.io.UnsupportedEncodingException;", "import java.net.URLEncoder;", "import java.util.Locale;", "import java.util.UUID;", "", "public class Lisensi {", "    // Nomor WhatsApp pengembang (kode negara, tanpa +).", (("    private static final String WA = " + q((p.wa != null ? p.wa : ""))) + ";"), TeksUI.t("    // Kata sandi proyek (lisensi_seed di berkas data proyek). RAHASIA."), (("    private static final String SEED = " + q((p.seed != null ? p.seed : ""))) + ";"), "", "    // ID perangkat: ANDROID_ID; cadangan UUID acak yang disimpan sekali", TeksUI.t("    // supaya stabil bila ANDROID_ID tidak tersedia."), "    public static String idPerangkat(Context ctx) {", "        String id = null;", "        try {", "            id = Settings.Secure.getString(ctx.getContentResolver(), Settings.Secure.ANDROID_ID);", "        } catch (Throwable ignored) {", "        }", "        if (id == null || id.length() == 0 || \"9774d56d682e549c\".equals(id)) {", "            SharedPreferences sp = ctx.getSharedPreferences(\"lisensi\", Context.MODE_PRIVATE);", "            id = sp.getString(\"id_cadangan\", null);", "            if (id == null || id.length() == 0) {", "                id = UUID.randomUUID().toString();", "                sp.edit().putString(\"id_cadangan\", id).apply();", "            }", "        }", "        return id;", "    }", "", "    // Kode lisensi untuk satu ID perangkat (8 huruf hex besar).", "    public static String kodeLisensi(String id) {", "        return String.format(\"%08X\", Integer.valueOf(fnv1a(id + \":\" + SEED)));", "    }", "", "    // FNV-1a 32-bit (offset 2166136261, prima 16777619).", "    private static int fnv1a(String s) {", "        byte[] b;", "        try {", "            b = s.getBytes(\"UTF-8\");", "        } catch (UnsupportedEncodingException e) {", "            b = s.getBytes();", "        }", "        int h = 0x811c9dc5;", "        for (int i = 0; i < b.length; i++) {", "            h ^= (b[i] & 0xFF);", "            h *= 0x01000193;", "        }", "        return h;", "    }", "", "    public static boolean sudahAktif(Context ctx) {", "        return ctx.getSharedPreferences(\"lisensi\", Context.MODE_PRIVATE).getBoolean(\"aktif\", false);", "    }", "", "    public static void tandaiAktif(Context ctx) {", "        ctx.getSharedPreferences(\"lisensi\", Context.MODE_PRIVATE).edit().putBoolean(\"aktif\", true).apply();", "    }", "", "    // Layar lisensi: ID perangkat + Kirim ID Perangkat (WhatsApp) +", TeksUI.t("    // kolom kode lisensi. Bila kode benar, tandai aktif lalu lanjut."), "    public static void tampilkanLayarLisensi(final Activity a, final Runnable lanjut) {", "        final String id = idPerangkat(a);", "        ScrollView sv = new ScrollView(a);", "        LinearLayout r = new LinearLayout(a);", "        r.setOrientation(LinearLayout.VERTICAL);", "        int pad = dp(a, 16);", "        r.setPadding(pad, dp(a, 12), pad, dp(a, 12));", "        sv.addView(r);", "", "        TextView judul = new TextView(a);", "        judul.setText(\"Aktivasi Lisensi\");", "        judul.setTextSize(20);", "        r.addView(judul);", "", "        TextView ket = new TextView(a);", TeksUI.t("        ket.setText(\"Aplikasi berbayar ini memerlukan kode lisensi. Kirim ID perangkat di bawah ini ke pengembang lewat WhatsApp, lalu masukkan kode lisensi yang dibalas pengembang.\");"), "        r.addView(ket);", "", "        TextView labelId = new TextView(a);", "        labelId.setText(\"ID Perangkat:\");", "        r.addView(labelId);", "", "        TextView teksId = new TextView(a);", "        teksId.setText(id);", "        teksId.setTextIsSelectable(true);", "        teksId.setTextSize(16);", "        r.addView(teksId);", "", "        Button kirim = new Button(a);", "        kirim.setText(\"Kirim ID Perangkat\");", "        kirim.setOnClickListener(new View.OnClickListener() {", "            @Override public void onClick(View v) {", "                try {", "                    String pesan = \"ID perangkat saya: \" + id + \"\\nMohon kode lisensinya.\";", "                    String tautan = \"https://wa.me/\" + WA + \"?text=\" + URLEncoder.encode(pesan, \"UTF-8\");", "                    a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(tautan)));", "                } catch (Throwable t) {", "                    Toast.makeText(a, \"Gagal membuka WhatsApp: \" + t.getMessage(), Toast.LENGTH_SHORT).show();", "                }", "            }", "        });", "        r.addView(kirim);", "", "        TextView labelKode = new TextView(a);", "        labelKode.setText(\"Kode lisensi dari pengembang:\");", "        r.addView(labelKode);", "", "        final EditText kodeEdit = new EditText(a);", "        kodeEdit.setHint(\"Masukkan kode lisensi, contoh: A1B2C3D4\");", "        kodeEdit.setSingleLine(true);", "        kodeEdit.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);", "        r.addView(kodeEdit);", "", "        final TextView status = new TextView(a);", "        status.setText(\"\");", "        r.addView(status);", "", "        Button aktif = new Button(a);", "        aktif.setText(\"Aktifkan\");", "        aktif.setOnClickListener(new View.OnClickListener() {", "            @Override public void onClick(View v) {", "                String kode = kodeEdit.getText().toString().trim().toUpperCase(Locale.US);", "                if (kode.equals(kodeLisensi(id))) {", "                    tandaiAktif(a);", "                    Toast.makeText(a, \"Lisensi aktif. Terima kasih!\", Toast.LENGTH_SHORT).show();", "                    if (lanjut != null) lanjut.run();", "                } else {", TeksUI.t("                    status.setText(\"Kode lisensi salah. Periksa lagi kode dari pengembang.\");"), "                }", "            }", "        });", "        r.addView(aktif);", "", "        a.setContentView(sv);", "        try {", "            a.getWindow().getDecorView().announceForAccessibility(\"Aktivasi Lisensi. ID Perangkat: \" + id);", "        } catch (Throwable ignored) {", "        }", "    }", "", "    private static int dp(Context ctx, float v) {", "        float density = ctx.getResources().getDisplayMetrics().density;", "        return (int) (v * density + 0.5f);", "    }", "}", "");

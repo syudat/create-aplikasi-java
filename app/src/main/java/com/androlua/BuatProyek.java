@@ -116,6 +116,17 @@ public class BuatProyek {
      * compose/python. Kembalikan "OK:&lt;folder&gt;" atau "GAGAL:&lt;pesan&gt;".
      */
     public static String buat(Param p, File akar) {
+        return buat(p, akar, null, null);
+    }
+
+    /**
+     * Buat proyek baru; fontTemplate/ikonTemplate adalah berkas template
+     * Lite (assets/alat/template_font.ttf dan template_icon.png) untuk
+     * struktur proyek Python bersih. Boleh null (tanpa konteks Android):
+     * proyek Python tetap dibuat, hanya tanpa font dan ikon 1x1.
+     */
+    public static String buat(Param p, File akar, byte[] fontTemplate,
+                              byte[] ikonTemplate) {
         File dir = new File(akar, p.name);
         if (dir.exists()) {
             return TeksUI.t("GAGAL:Proyek dengan nama \"") + p.name + TeksUI.t("\" sudah ada.");
@@ -209,13 +220,41 @@ public class BuatProyek {
             files.add(new Berkas("app/src/main/java/" + pkgPath + "/MainActivity.kt",
                     TemplateDasar.templateComposeMain(p)));
         } else if ("python".equals(tipe)) {
-            // Python (Chaquopy 17.2.0 + Python 3.11): host MainActivity.java
-            // (templatePythonMain) memanggil main.py di app/src/main/python/
-            // lewat Chaquopy. Lisensi memakai templateLisensiJava karena
-            // host-nya Java. SDK minimum 24 sudah divalidasi di
-            // CreateProjectActivity; BangunLokal menaikkan ke 24 bila perlu.
-            files.add(new Berkas("app/src/main/AndroidManifest.xml", manifest));
-            files.addAll(resFiles);
+            // Python (Chaquopy 17.2.0 + Python 3.11): struktur proyek
+            // bersih mengikuti Kausar APK Builder Lite (perintah Master
+            // Kausar 2026-12-27). MainActivity di package proyek memakai
+            // R package proyek sendiri, XML/manifest sederhana, ada
+            // settings.gradle/build.gradle/workflow/proguard/README ala
+            // Lite, ditambah hanya main.py + konfigurasi Chaquopy.
+            // init.lua tetap ada sebagai data internal Plus (daftar
+            // proyek/editor/build membacanya); berkas itu tidak masuk
+            // APK hasil Python bersih.
+            files.add(new Berkas("settings.gradle",
+                    TemplateDasar.templatePythonSettings(p)));
+            files.add(new Berkas("build.gradle",
+                    TemplateDasar.templatePythonRootGradle(p)));
+            files.add(new Berkas(".github/workflows/build.yml",
+                    TemplateDasar.templatePythonWorkflow(p)));
+            files.add(new Berkas("app/build.gradle",
+                    TemplateDasar.templatePythonAppGradle(p)));
+            files.add(new Berkas("app/proguard-rules.pro",
+                    TemplateDasar.templatePythonProguard(p)));
+            files.add(new Berkas("app/src/main/AndroidManifest.xml",
+                    TemplateDasar.templatePythonManifest(p)));
+            files.add(new Berkas("app/src/main/res/layout/activity_main.xml",
+                    TemplateDasar.templatePythonLayout(p)));
+            files.add(new Berkas("app/src/main/res/values/strings.xml",
+                    TemplateDasar.templateResStrings(p)));
+            files.add(new Berkas("app/src/main/res/values/colors.xml",
+                    TemplateDasar.templatePythonColors(p)));
+            files.add(new Berkas("app/src/main/res/values/themes.xml",
+                    TemplateDasar.templatePythonThemes(p, fontTemplate != null)));
+            if (fontTemplate != null) {
+                files.add(new Berkas("app/src/main/res/font/font_main.ttf",
+                        fontTemplate));
+            }
+            files.add(new Berkas("app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+                    ikonTemplate != null ? ikonTemplate : ikon));
             if (p.lisensi) {
                 files.add(new Berkas("app/src/main/java/" + pkgPath + "/Lisensi.java",
                         TemplateDasar.templateLisensiJava(p)));
@@ -224,6 +263,8 @@ public class BuatProyek {
                     TemplateDasar.templatePythonMain(p)));
             files.add(new Berkas("app/src/main/python/main.py",
                     TemplateDasar.templatePythonPy(p)));
+            files.add(new Berkas("README.txt",
+                    TemplateDasar.templatePythonReadme(p)));
         } else {
             return TeksUI.t("GAGAL:Jenis proyek tidak dikenal: ") + tipe;
         }
@@ -238,6 +279,10 @@ public class BuatProyek {
             if (!ok) {
                 return TeksUI.t("GAGAL:Gagal menulis ") + f.rel + ": " + galat.toString();
             }
+        }
+        if ("python".equals(tipe)) {
+            // Folder audio ala Lite (boleh kosong).
+            new File(dir, "app/src/main/res/raw").mkdirs();
         }
         // Setelan proyek tersimpan di dalam proyek itu sendiri
         // (settings.gradle, seperti proyek GitHub/Gradle): centang
@@ -262,7 +307,32 @@ public class BuatProyek {
      * (dipakai layar Buat Proyek).
      */
     public static String buat(Param p, Context ctx) {
-        return buat(p, folderProyek(ctx));
+        byte[] font = null;
+        byte[] ikon = null;
+        if ("python".equals(p.tipe)) {
+            font = bacaAset(ctx, "alat/template_font.ttf");
+            ikon = bacaAset(ctx, "alat/template_icon.png");
+        }
+        return buat(p, folderProyek(ctx), font, ikon);
+    }
+
+    /** Baca satu aset aplikasi; null bila tidak ada/gagal. */
+    private static byte[] bacaAset(Context ctx, String nama) {
+        java.io.InputStream in = null;
+        try {
+            in = ctx.getAssets().open(nama);
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[16384];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            return out.toByteArray();
+        } catch (Throwable t) {
+            return null;
+        } finally {
+            if (in != null) {
+                try { in.close(); } catch (Throwable ignored) { }
+            }
+        }
     }
 
     /**

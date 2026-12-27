@@ -57,6 +57,9 @@ public class BangunLokal {
     private final File projectDir;
     private final Listener listener;
     private final StringBuilder log = new StringBuilder();
+    /** Anti tamper proyek ini, diisi buatManifest() dan dipakai jalur
+     *  Python bersih untuk menjaga kelas PerisaiAplikasi di R8. */
+    private boolean antiTamperProyek = false;
     private final Handler main = new Handler(Looper.getMainLooper());
 
     private BangunLokal(Context ctx, String projectDir, Listener l) {
@@ -311,10 +314,46 @@ public class BangunLokal {
                 .replace("{{MAIN_ACTIVITY}}", aktivitasUtama(i.tipe, i.pkg))
                 .replace("{{PERMISSIONS}}", p.toString())
                 .replace("{{EXTRA_COMPONENTS}}", i.extraComponents == null ? "" : i.extraComponents);
+        antiTamperProyek = antiTamperAktif();
+        if ("python".equals(i.tipe)) {
+            // Manifest bersih Python (struktur Lite): tanpa kelas
+            // Application kerangka Plus, tanpa intent .alp milik IDE, dan
+            // tanpa atribut aplikasi sistem. FileProvider tetap ada karena
+            // kelas minimalnya ikut host-python.jar. Bila anti tamper
+            // aktif, PerisaiAplikasi varian bersih yang dipakai.
+            hasil = hasil.replaceAll("(?s)\\s*<intent-filter>(?:(?!</intent-filter>).)*\\.alp(?:(?!</intent-filter>).)*</intent-filter>", "");
+            hasil = hasil.replace("        android:largeHeap=\"true\"\n", "");
+            hasil = hasil.replace("        android:persistent=\"true\"\n", "");
+            hasil = hasil.replace("        android:resizeableActivity=\"true\"\n", "");
+            hasil = hasil.replace("        android:supportsPictureInPicture=\"true\">", ">");
+            hasil = hasil.replaceAll("(?s)\\s*<meta-data\\s+android:name=\"android.max_aspect\"[^>]*/>", "");
+            if (!antiTamperProyek) {
+                hasil = hasil.replace("        android:name=\"com.androlua.Aplikasi\"\n", "");
+            }
+            // Struktur proyek Lite: ikon di mipmap dan tema Theme.App
+            // dipakai apa adanya bila proyek menyediakannya.
+            if (new File(projectDir,
+                    "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png").isFile()) {
+                hasil = hasil.replace("android:icon=\"@drawable/icon\"",
+                        "android:icon=\"@mipmap/ic_launcher\"");
+            }
+            File temaProyek = new File(projectDir,
+                    "app/src/main/res/values/themes.xml");
+            if (temaProyek.isFile()) {
+                try {
+                    String isiTema = new String(baca(temaProyek), "UTF-8");
+                    if (isiTema.contains("name=\"Theme.App\"")) {
+                        hasil = hasil.replace("android:theme=\"@style/app_theme\"",
+                                "android:theme=\"@style/Theme.App\"");
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+        }
         // Anti tamper (5.7): kelas Application hasil diganti PerisaiAplikasi
         // (pemeriksa sertifikat + dex + debugger + hook + FLAG_SECURE).
         // Catatan perisai.dat-nya ditulis Penandatangan saat penandatanganan.
-        if (antiTamperAktif()) {
+        if (antiTamperProyek) {
             hasil = hasil.replace("com.androlua.Aplikasi", "com.androlua.PerisaiAplikasi");
             log.append(TeksUI.t("Anti tamper aktif untuk proyek ini.") + "\n");
         }
@@ -385,12 +424,12 @@ public class BangunLokal {
         File androidJar = new File(work, "android-min.jar");
         tulis(androidJar, bacaAset("alat/android-min.jar"));
 
-        // 2) aapt2 compile + link (--java membuat R.java di paket com.androlua,
-        // supaya sama dengan namespace build.gradle di build online — R dibuat
-        // Gradle di com.androlua, bukan di paket proyek. Template MainActivity
-        // mengimpor com.androlua.R (lihat TemplateDasar.java); tanpa
-        // --custom-package ini, R.java lahir di paket proyek dan import itu
-        // gagal di perangkat. --stable-ids tidak terpengaruh (hanya ID resource).
+        // 2) aapt2 compile + link. --custom-package menentukan package
+        // R.java: proyek Python bersih memakai package proyek sendiri
+        // (struktur Lite, MainActivity tanpa import R kerangka), tipe
+        // lain tetap com.androlua seperti semula supaya compiler
+        // Java/Kotlin/Compose yang sedang menunggu uji tidak berubah.
+        // --stable-ids tidak terpengaruh (hanya ID resource).
         File javaDir = new File(work, "java");
         File flat = new File(work, "compiled.zip");
         File base = new File(work, "base.apk");
@@ -405,10 +444,17 @@ public class BangunLokal {
         linkArgs.add("-I"); linkArgs.add(androidJar.getPath());
         linkArgs.add("--manifest"); linkArgs.add(new File(work, "AndroidManifest.xml").getPath());
         linkArgs.add("--stable-ids"); linkArgs.add(new File(work, "ids.txt").getPath());
-        linkArgs.add("--custom-package"); linkArgs.add("com.androlua");
+        linkArgs.add("--custom-package");
+        linkArgs.add("python".equals(info.tipe) ? info.pkg : "com.androlua");
         linkArgs.add("-R"); linkArgs.add(flat.getPath());
         if ("compose".equals(info.tipe)) {
             linkArgs.addAll(siapkanResCompose(lib, aapt2, work));
+        }
+        File aturanAapt = new File(work, "aapt-rules.pro");
+        if ("python".equals(info.tipe)) {
+            // Aturan keep dari aapt2 (komponen manifest + layout) untuk R8
+            // Python bersih, sama seperti Lite.
+            linkArgs.add("--proguard"); linkArgs.add(aturanAapt.getPath());
         }
         linkArgs.add("--auto-add-overlay");
         linkArgs.add("--java"); linkArgs.add(javaDir.getPath());
@@ -422,9 +468,10 @@ public class BangunLokal {
         // 2b) proyek Java/HTML/Situs Web/Kotlin/Python/Compose: kompilasi .java/.kt -> dex
         // (ECJ + D8 untuk Java; proyek HTML/Situs Web kini punya MainActivity.java
         // sendiri sehingga dikompilasi sama seperti Java; ECJ + kotlinc + D8
-        // untuk Kotlin; ECJ + D8 + kelas Chaquopy untuk Python — lihat
-        // BangunPython; ECJ + kotlinc + plugin Compose + D8 untuk Compose —
-        // lihat BangunCompose), digabung ke kerangka pada rakit().
+        // untuk Kotlin; ECJ + R8 bersih + kelas Chaquopy untuk Python —
+        // lihat BangunPython, TIDAK digabung ke kerangka Plus; ECJ +
+        // kotlinc + plugin Compose + D8 untuk Compose — lihat
+        // BangunCompose), tipe selain Python digabung ke kerangka pada rakit().
         // dexProyek berupa daftar (bisa lebih dari satu): proyek Compose
         // menghasilkan beberapa classes.dex karena runtime Compose besar.
         List<byte[]> dexProyek = null;
@@ -447,9 +494,15 @@ public class BangunLokal {
             kirim(PROGRESS, TeksUI.t("Mengompilasi proyek Python (Chaquopy)..."));
             List<File> rJava = new ArrayList<File>();
             kumpulBerakhiran(javaDir, ".java", rJava);
+            // Proyek Python lama mengimpor com.androlua.R. Supaya proyek
+            // lama tidak error, R.java hasil aapt2 (package proyek)
+            // disalin menjadi alias com.androlua.R hanya bila ada sumber
+            // proyek yang mengimpornya. Kode pengguna tidak diubah.
+            File aliasR = buatAliasRLamaPython(javaDir, info.pkg);
+            if (aliasR != null) rJava.add(aliasR);
             File kerjaPython = new File(work, "python");
             kerjaPython.mkdirs();
-            dexProyek = java.util.Collections.singletonList(BangunPython.kompilasiUntukRakit(ctx, projectDir, rJava, kerjaPython));
+            dexProyek = java.util.Collections.singletonList(BangunPython.kompilasiUntukRakit(ctx, projectDir, rJava, kerjaPython, info.pkg, aturanAapt, antiTamperProyek));
             log.append(BangunJava.ringkasanKompilasiTerakhir());
             kirim(PROGRESS, TeksUI.t("Menyiapkan runtime Python (Chaquopy)..."));
             dirPython = BangunPython.siapkanRuntime(ctx, projectDir, kerjaPython);
@@ -467,7 +520,7 @@ public class BangunLokal {
         // 3) rakit APK dari kerangka
         kirim(PROGRESS, TeksUI.t("Merakit APK..."));
         File unsigned = new File(work, "unsigned.apk");
-        rakit(new File(ctx.getPackageCodePath()), manifest, unsigned, lib, dexProyek, aktivitasUtama(info.tipe, info.pkg), base, dirPython);
+        rakit(new File(ctx.getPackageCodePath()), manifest, unsigned, lib, dexProyek, aktivitasUtama(info.tipe, info.pkg), base, dirPython, "python".equals(info.tipe));
 
         // 4) simpan APK yang belum ditandatangani (tanda tangan dilakukan terpisah: lihat Penandatangan)
         kirim(PROGRESS, TeksUI.t("Menyimpan APK..."));
@@ -479,6 +532,37 @@ public class BangunLokal {
 
         hapus(work);
         return out.getPath();
+    }
+
+    /**
+     * Alias R lama untuk proyek Python lama: bila ada berkas .java
+     * proyek yang mengimpor com.androlua.R, buat salinan R.java hasil
+     * aapt2 dengan package com.androlua di folder kerja. Mengembalikan
+     * berkas alias, atau null bila tidak dibutuhkan/gagal dibuat.
+     */
+    private File buatAliasRLamaPython(File javaDir, String pkg) {
+        try {
+            List<File> sumber = new ArrayList<File>();
+            kumpulBerakhiran(new File(projectDir, "app/src/main/java"),
+                    ".java", sumber);
+            boolean perlu = false;
+            for (File f : sumber) {
+                String isi = new String(baca(f), "UTF-8");
+                if (isi.contains("com.androlua.R")) { perlu = true; break; }
+            }
+            if (!perlu) return null;
+            File rProyek = new File(javaDir,
+                    pkg.replace('.', '/') + "/R.java");
+            if (!rProyek.isFile()) return null;
+            String isi = new String(baca(rProyek), "UTF-8");
+            isi = isi.replaceFirst("(?m)^package\s+" + Pattern.quote(pkg)
+                    + "\s*;", "package com.androlua;");
+            File alias = new File(javaDir, "com/androlua/R.java");
+            tulis(alias, isi.getBytes("UTF-8"));
+            return alias;
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
     private void jalankanAapt2(File lib, File aapt2, String... args) throws Exception {
@@ -663,11 +747,13 @@ public class BangunLokal {
 
     // ------------------------------------------------------------------ rakit zip
 
-    private void rakit(File template, byte[] manifest, File out, File libDir, List<byte[]> dexTambahan, String aktivitasUtama, File baseApk, File dirPython) throws Exception {
+    private void rakit(File template, byte[] manifest, File out, File libDir, List<byte[]> dexTambahan, String aktivitasUtama, File baseApk, File dirPython, boolean bersihPython) throws Exception {
         Set<String> buang = new HashSet<String>();
         Collections.addAll(buang, BUANG_ASET);
 
-        ZipFile zf = new ZipFile(template);
+        // Python bersih (struktur Lite) tidak membuka APK Plus sebagai
+        // kerangka sama sekali: tidak ada dex/panduan/suara Plus yang ikut.
+        ZipFile zf = bersihPython ? null : new ZipFile(template);
         Count cnt = new Count(new java.io.BufferedOutputStream(new FileOutputStream(out), 65536));
         ZipOutputStream zos = new ZipOutputStream(cnt);
         Set<String> ditulis = new HashSet<String>();
@@ -678,9 +764,17 @@ public class BangunLokal {
             tambah(zos, cnt, "AndroidManifest.xml", manifest, false);
             ditulis.add("AndroidManifest.xml");
 
-            // proyek Java: gabungkan dex hasil kompilasi dengan dex kerangka (classes.dex, classes2.dex, ...)
-            // lewat D8, supaya Activity buatan pengguna bisa dimuat bersama kelas mesin yang sudah ada.
-            if (dexTambahan != null) {
+            if (bersihPython) {
+                // Satu classes.dex hasil R8, STORED dan dijajarkan 4 bita
+                // seperti Lite.
+                if (dexTambahan == null || dexTambahan.size() != 1) {
+                    throw new IOException(TeksUI.t("D8 tidak menghasilkan classes.dex"));
+                }
+                tambah(zos, cnt, "classes.dex", dexTambahan.get(0), false);
+                ditulis.add("classes.dex");
+            } else if (dexTambahan != null) {
+                // proyek Java: gabungkan dex hasil kompilasi dengan dex kerangka (classes.dex, classes2.dex, ...)
+                // lewat D8, supaya Activity buatan pengguna bisa dimuat bersama kelas mesin yang sudah ada.
                 List<byte[]> dexLama = new ArrayList<byte[]>();
                 int idx = 1;
                 while (true) {
@@ -699,10 +793,14 @@ public class BangunLokal {
                 }
             }
 
-            // berkas proyek -> assets/ (init.lua dienkripsi, lihat Kripto)
-            byte[] kunci = Kripto.kunciAcak();
-            tambah(zos, cnt, "assets/kuncilua.bin", kunci, false);
-            ditulis.add("assets/kuncilua.bin");
+            // berkas proyek -> assets/ (init.lua dienkripsi, lihat Kripto).
+            // Python bersih tidak membawa kuncilua/kerangka Lua sama sekali.
+            byte[] kunci = bersihPython ? null : Kripto.kunciAcak();
+            if (!bersihPython) {
+                tambah(zos, cnt, "assets/kuncilua.bin", kunci, false);
+                ditulis.add("assets/kuncilua.bin");
+            }
+            Map<String, File> jniLibsProyek = new LinkedHashMap<String, File>();
             Map<String, File> proyek = new LinkedHashMap<String, File>();
             kumpul(projectDir, "", proyek);
             for (Map.Entry<String, File> e : proyek.entrySet()) {
@@ -724,6 +822,23 @@ public class BangunLokal {
                 // IDE, bukan isi aplikasi hasil — jangan ikut disalin.
                 if (kunciRel.equals("settings.gradle")
                         || kunciRel.startsWith("tanda-tangan-bawaan/")) continue;
+                // Python bersih: init.lua adalah data IDE, bukan isi APK.
+                // Berkas struktur proyek Lite (Gradle/README/workflow)
+                // juga bukan isi aplikasi hasil.
+                if (bersihPython && (kunciRel.equals("init.lua")
+                        || kunciRel.equals("build.gradle")
+                        || kunciRel.equals("README.txt")
+                        || kunciRel.equals("gradle.properties")
+                        || kunciRel.equals("local.properties")
+                        || kunciRel.startsWith(".github/"))) continue;
+                // Pustaka native proyek ikut ke lib/<abi>/ (ditulis sesudah
+                // runtime Chaquopy supaya nama Chaquopy tidak tertimpa).
+                if (bersihPython && kunciRel.startsWith("app/src/main/jniLibs/")
+                        && kunciRel.endsWith(".so")) {
+                    jniLibsProyek.put("lib/" + kunciRel.substring("app/src/main/jniLibs/".length()),
+                            e.getValue());
+                    continue;
+                }
                 // Python: kode .py di app/src/main/python/ sudah di-zip ke
                 // assets/chaquopy/app.imy oleh BangunPython — jangan salin
                 // mentah-mentah ke assets/ (tanpa enkripsi).
@@ -740,7 +855,9 @@ public class BangunLokal {
                 }
                 if (!ditulis.add(name)) continue;
                 byte[] data = baca(e.getValue());
-                if (name.endsWith(".lua") || name.endsWith(".aly")) data = Kripto.enkripsi(data, kunci);
+                if (!bersihPython && (name.endsWith(".lua") || name.endsWith(".aly"))) {
+                    data = Kripto.enkripsi(data, kunci);
+                }
                 // Audio pengguna disimpan TANPA kompresi (STORED) supaya
                 // MediaPlayer/SoundPool bisa memutar langsung dari APK dan
                 // berkas audio pasti ikut ter-build apa adanya. Format audio
@@ -784,6 +901,13 @@ public class BangunLokal {
                         .append(TeksUI.t(" pustaka native") + "\n");
             }
 
+            if (bersihPython) {
+                for (Map.Entry<String, File> e : jniLibsProyek.entrySet()) {
+                    if (!ditulis.add(e.getKey())) continue;
+                    tambah(zos, cnt, e.getKey(), baca(e.getValue()), true);
+                }
+            }
+
             // Kunci lama IDE tidak ada lagi — tidak ada lagi aset kerangka
             // yang perlu dibongkar lalu dikunci ulang. Enkripsi
             // init.lua proyek pengguna (kunci baru per build, di atas)
@@ -792,8 +916,8 @@ public class BangunLokal {
             // kerangka: dex, lib/, aset mesin (resources.arsc dan res/ TIDAK
             // diambil dari kerangka — lihat di bawah, diambil dari base.apk
             // hasil aapt2 supaya resource proyek ikut ke APK hasil)
-            Enumeration<? extends ZipEntry> en = zf.entries();
-            while (en.hasMoreElements()) {
+            Enumeration<? extends ZipEntry> en = bersihPython ? null : zf.entries();
+            while (en != null && en.hasMoreElements()) {
                 ZipEntry e = en.nextElement();
                 String n = e.getName();
                 if (e.isDirectory() || n.equals("AndroidManifest.xml") || n.startsWith("META-INF/")) continue;
@@ -846,7 +970,7 @@ public class BangunLokal {
             }
         } finally {
             zos.close();
-            zf.close();
+            if (zf != null) zf.close();
         }
         log.append(TeksUI.t("Rakit selesai: ")).append(ditulis.size()).append(TeksUI.t(" entri, ")).append(out.length()).append(TeksUI.t(" bita") + "\n");
     }

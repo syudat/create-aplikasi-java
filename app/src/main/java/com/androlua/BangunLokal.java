@@ -555,8 +555,8 @@ public class BangunLokal {
                     pkg.replace('.', '/') + "/R.java");
             if (!rProyek.isFile()) return null;
             String isi = new String(baca(rProyek), "UTF-8");
-            isi = isi.replaceFirst("(?m)^package\s+" + Pattern.quote(pkg)
-                    + "\s*;", "package com.androlua;");
+            isi = isi.replaceFirst("(?m)^package\\s+" + Pattern.quote(pkg)
+                    + "\\s*;", "package com.androlua;");
             File alias = new File(javaDir, "com/androlua/R.java");
             tulis(alias, isi.getBytes("UTF-8"));
             return alias;

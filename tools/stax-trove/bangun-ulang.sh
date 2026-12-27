@@ -17,13 +17,19 @@ trap 'rm -rf "$KERJA"' EXIT
 mkdir -p "$KERJA/out" "$KERJA/template-out" "$KERJA/dex" "$KERJA/template-dex"
 javac --release 8 -cp "$AJ" -d "$KERJA/out" \
   "$ALAT"/javax/xml/stream/*.java \
+  "$ALAT"/javax/swing/*.java \
+  "$ALAT"/java/awt/*.java \
+  "$ALAT"/kotlinx/coroutines/*.java \
+  "$ALAT"/org/jetbrains/annotations/*.java \
   "$ALAT/com/androlua/compilercompat/ClassValueCompat.java" \
   "$ALAT/com/androlua/compilercompat/IntrospectorCompat.java"
 javac --release 8 -cp "$AJ" -d "$KERJA/template-out" \
   "$ALAT/com/androlua/compilercompat/ReadNBytesTemplate.java"
+# java/awt hanya untuk kompilasi tanda tangan Icon; jangan ikut di-dex.
 # shellcheck disable=SC2046
 "$D8" --min-api 26 --lib "$AJ" --output "$KERJA/dex" \
-  $(find "$KERJA/out" -name '*.class') "$ALAT/trove4j-1.0.20200330.jar"
+  $(find "$KERJA/out" -name '*.class' -not -path '*/java/awt/*') \
+  "$ALAT/trove4j-1.0.20200330.jar"
 "$D8" --min-api 26 --lib "$AJ" --output "$KERJA/template-dex" \
   "$KERJA/template-out/com/androlua/compilercompat/ReadNBytesTemplate.class"
 javac -cp "$CP" -d "$KERJA" "$ALAT/PatchCompilerDex.java"

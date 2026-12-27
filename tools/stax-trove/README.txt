@@ -31,6 +31,14 @@ Kenapa ada:
      ChecksumInputStream oleh penambal, kelas templatnya sendiri tidak
      ikut masuk classes7.dex.
 
+4. Stub minimal untuk kelas yang bisa dicapai jalur kompilasi biasa
+   tetapi tidak ada di Android: kotlinx.coroutines Job/CompletableJob/
+   CompletableDeferred (+ pabriknya, menyimpan keadaan sungguhan),
+   javax.swing.Icon (supaya DummyIconManager dkk. bisa dimuat; ikon tidak
+   pernah digambar), dan anotasi org.jetbrains.annotations
+   NotNull/Nullable. java/awt Component/Graphics hanya untuk kompilasi
+   tanda tangan Icon.paintIcon dan tidak ikut di-dex.
+
 Penambal: PatchCompilerDex.java menambal classes.dex..classes6.dex di
 kotlin-compiler-dex.jar:
 - semua tipe java.lang.ClassValue menjadi ClassValueCompat (superclass,
@@ -58,8 +66,6 @@ dengan -no-jdk -no-reflect: JNA/JLine terminal, javac internal
 javax.tools; hanya untuk -Xuse-javac/annotation processing), AWT/Swing
 (editor/ikon), java.lang.management + javax.management (statistik),
 javax.script (REPL/JSR223), Gson ter-shade (laporan statistik build),
-kotlinx.coroutines Job (Cancellation tanpa job terpasang), sun.misc.Unsafe
-(LZ4 UnsafeUtils), dan anotasi org.jetbrains.annotations (anotasi tidak
-dimuat ART saat verifikasi). ConcurrentHashMap.keySet()KeySetView
+dan sun.misc.Unsafe (LZ4 UnsafeUtils). ConcurrentHashMap.keySet()KeySetView
 tercatat hilang hanya karena android.jar stub menulis return Set;
 runtime Android sejak API 24 menyediakan keySet()KeySetView.

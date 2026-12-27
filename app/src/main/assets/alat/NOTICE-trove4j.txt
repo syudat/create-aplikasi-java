@@ -1,0 +1,15 @@
+Trove4J (gnu.trove) yang ter-dex di dalam kotlin-compiler-dex.jar
+(classes7.dex) adalah pustaka pihak ketiga:
+
+  org.jetbrains.intellij.deps:trove4j:1.0.20200330
+  Fork of trove4j library used in IntelliJ Platform.
+  Pengembang: JetBrains Team (https://www.jetbrains.com)
+  Sumber: https://github.com/JetBrains/intellij-deps-trove4j
+  Lisensi: GNU Lesser General Public License 2.1
+           https://www.gnu.org/licenses/old-licenses/lgpl-2.1.en.html
+  SHA-256 jar asli: c5fd725bffab51846bf3c77db1383c60aaaebfe1b7fe2f00d23fe1b7df0a439d
+
+Jar asli disimpan apa adanya di tools/stax-trove/trove4j-1.0.20200330.jar
+dan hanya diubah bentuknya menjadi dex (D8, min-api 26) tanpa mengubah
+isinya. Kode sumbernya tersedia di repositori JetBrains di atas sesuai
+lisensi LGPL 2.1.

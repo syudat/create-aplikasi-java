@@ -249,7 +249,9 @@ public final class KeadaanBangun {
             if (kecil.contains("menunggu github") || kecil.contains("build antre") || kecil.contains("build sedang berjalan")
                     || kecil.contains("build selesai, memeriksa") || kecil.contains("build gagal, mengambil log")) return "github-tunggu";
             if (kecil.contains("mengunduh apk")) return "github-unduh";
-            if (kecil.contains("menandatangani") || kecil.contains("menyusun apk")) return "tanda-tangan";
+            if (kecil.contains("menandatangani") || kecil.contains("menyusun apk")
+                    || kecil.contains("memverifikasi tanda tangan")
+                    || kecil.contains("tanda tangan apk terverifikasi")) return "tanda-tangan";
             return null;
         }
 
@@ -276,7 +278,9 @@ public final class KeadaanBangun {
         }
         if (kecil.contains("merakit apk")) return "rakit";
         if (kecil.contains("menyimpan apk")) return "simpan";
-        if (kecil.contains("menandatangani") || kecil.contains("menyusun apk")) return "tanda-tangan";
+        if (kecil.contains("menandatangani") || kecil.contains("menyusun apk")
+                    || kecil.contains("memverifikasi tanda tangan")
+                    || kecil.contains("tanda tangan apk terverifikasi")) return "tanda-tangan";
         return null;
     }
 

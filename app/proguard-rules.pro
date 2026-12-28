@@ -5,6 +5,12 @@
 # Komponen manifest dijaga otomatis aturan aapt2 AGP. Compiler
 # bawaan berjalan dari aset jar/dex terpisah, bukan kelas Plus.
 
+# Penandatangan APK hasil memakai apksig dari libs. Kelas ini
+# tidak boleh di-shrink/obfuscate: tanda tangan adalah tahap akhir
+# yang menentukan APK bisa dipasang, dan kegagalannya pernah
+# meninggalkan APK mentah belum ditandatangani di HP.
+-keep class com.android.apksig.** { *; }
+-keep class com.androlua.Penandatangan { *; }
 -keep class com.androlua.Aplikasi { *; }
 -keep class com.androlua.PerisaiAplikasi { *; }
 -keep class com.androlua.Perisai { *; }

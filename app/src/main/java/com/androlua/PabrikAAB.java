@@ -767,22 +767,22 @@ public class PabrikAAB {
             String namaDasar = aab.getName();
             if (namaDasar.endsWith(".aab")) namaDasar = namaDasar.substring(0, namaDasar.length() - 4);
             dirKeluar.mkdirs();
-            hasil.add(tulisVarian(zf, semua, new File(dirKeluar, namaDasar + "-universal.apk"),
+            hasil.add(tulisVarian(zf, semua, new File(dirKeluar, namaDasar + "-universal-belum-ditandatangani.apk"),
                     "universal"));
-            hasil.add(tulisVarian(zf, dasar, new File(dirKeluar, namaDasar + "-dasar.apk"),
+            hasil.add(tulisVarian(zf, dasar, new File(dirKeluar, namaDasar + "-dasar-belum-ditandatangani.apk"),
                     "dasar"));
             for (Map.Entry<String, List<String>> entri : perAbi.entrySet()) {
                 List<String> isi = new ArrayList<String>(dasar);
                 isi.addAll(entri.getValue());
                 hasil.add(tulisVarian(zf, isi,
-                        new File(dirKeluar, namaDasar + "-abi-" + entri.getKey() + ".apk"),
+                        new File(dirKeluar, namaDasar + "-abi-" + entri.getKey() + "-belum-ditandatangani.apk"),
                         "abi-" + entri.getKey()));
             }
             for (Map.Entry<String, List<String>> entri : perBahasa.entrySet()) {
                 List<String> isi = new ArrayList<String>(dasar);
                 isi.addAll(entri.getValue());
                 hasil.add(tulisVarian(zf, isi,
-                        new File(dirKeluar, namaDasar + "-bahasa-" + entri.getKey() + ".apk"),
+                        new File(dirKeluar, namaDasar + "-bahasa-" + entri.getKey() + "-belum-ditandatangani.apk"),
                         "bahasa-" + entri.getKey()));
             }
         } finally {

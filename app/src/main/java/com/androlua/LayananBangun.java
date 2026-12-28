@@ -384,7 +384,20 @@ public class LayananBangun extends Service {
                 String pesan = e.getMessage();
                 if (pesan == null && e.getCause() != null) pesan = e.getCause().toString();
                 if (pesan == null) pesan = e.toString();
+                StringBuilder rincianGalat = new StringBuilder();
+                for (Throwable t = e; t != null; t = t.getCause()) {
+                    if (rincianGalat.length() > 0) rincianGalat.append(" <- ");
+                    rincianGalat.append(t.getClass().getName())
+                            .append(": ").append(t.getMessage());
+                    if (t.getCause() == t) break;
+                }
+                catatLogBangun(p, TeksUI.t("Build gagal: ") + rincianGalat);
                 p.keadaan.pesan = KeadaanBangun.potongTengah(pesan, 8000)
+                        + (p.keadaan.apkMentah != null
+                                && !p.keadaan.apkMentah.isEmpty()
+                                ? "\n\n" + TeksUI.t("APK mentah belum ditandatangani, jangan dipasang: ")
+                                        + p.keadaan.apkMentah
+                                : "")
                         + "\n\n" + TeksUI.t("Rincian: ")
                         + new File(new File(p.cfg.dirProyek, "bin"), "log-build.txt");
             }
@@ -403,6 +416,34 @@ public class LayananBangun extends Service {
                 if (type == BangunLokal.PROGRESS) terimaKemajuan(p, msg);
             }
         };
+    }
+
+    /** Kemajuan tanda tangan juga masuk log-build.txt, bukan hanya layar. */
+    private BangunLokal.Listener pendengarTandaTangan(final Pekerjaan p) {
+        return new BangunLokal.Listener() {
+            @Override public void onEvent(int type, String msg) {
+                if (type == BangunLokal.PROGRESS) {
+                    catatLogBangun(p, msg);
+                    terimaKemajuan(p, msg);
+                }
+            }
+        };
+    }
+
+    private void catatLogBangun(Pekerjaan p, String baris) {
+        try {
+            File bin = new File(p.cfg.dirProyek, "bin");
+            bin.mkdirs();
+            java.io.FileOutputStream out = new java.io.FileOutputStream(
+                    new File(bin, "log-build.txt"), true);
+            try {
+                out.write((baris + "\n").getBytes("UTF-8"));
+            } finally {
+                out.close();
+            }
+        } catch (Throwable ignored) {
+            // Log gagal ditulis tidak boleh menggagalkan tanda tangan.
+        }
     }
 
     private void terimaKemajuan(Pekerjaan p, String pesan) {
@@ -428,7 +469,10 @@ public class LayananBangun extends Service {
         String hasil = Penandatangan.tandatanganiSinkron(this, p.keadaan.apkMentah,
                 new File(new File(p.cfg.dirProyek), "bin").getAbsolutePath(), slug,
                 p.cfg.pisahAbi, p12 == null ? "" : p12, sandi == null ? "" : sandi,
-                p.cfg.appsdk, p.cfg.antiTamper, p.cfg.dirProyek, pendengar(p), p.token);
+                p.cfg.appsdk, p.cfg.antiTamper, p.cfg.dirProyek,
+                pendengarTandaTangan(p), p.token);
+        catatLogBangun(p, TeksUI.t("APK final tertanda tangan dan terverifikasi: ")
+                + hasil);
         p.token.periksa();
         p.keadaan.apkHasil = hasil;
         p.keadaan.pindahTahap("selesai", TeksUI.t("Build selesai."),
@@ -536,8 +580,12 @@ public class LayananBangun extends Service {
                 .replaceAll("\\.{2,}", ".").replaceAll("^\\.+", "")
                 .replaceAll("\\.+$", "");
         if (n.isEmpty()) n = "aplikasi";
-        String v = appver == null ? "1.0" : appver.replaceAll("\\s+", "");
-        return n + v;
+        String v = appver == null ? "1.0" : appver.replaceAll("\\s+", "")
+                .replaceAll("[^a-zA-Z0-9.\\-_]", "")
+                .replaceAll("\\.{2,}", ".")
+                .replaceAll("^\\.+", "").replaceAll("\\.+$", "");
+        if (v.isEmpty()) v = "1.0";
+        return n + "-" + v;
     }
 
     private static void rapikanAntreLocked() {

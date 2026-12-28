@@ -5,6 +5,7 @@ import android.os.Handler;
 import android.os.Looper;
 
 import com.android.apksig.ApkSigner;
+import com.android.apksig.ApkVerifier;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -289,6 +290,14 @@ public class Penandatangan {
         final Penandatangan p = this;
         if (tokenBatal != null) tokenBatal.periksa();
         kirim(BangunLokal.PROGRESS, TeksUI.t("Menandatangani APK..."));
+        // Hapus APK final lama lebih dulu: bila kunci gagal dimuat
+        // atau tanda tangan gagal, tidak ada APK lama yang tertinggal
+        // seolah hasil build baru.
+        File folderKeluar = new File(outDir);
+        folderKeluar.mkdirs();
+        new File(folderKeluar, slug + ".apk").delete();
+        new File(folderKeluar, PisahAbi.namaBerkas(slug, PisahAbi.ABI_64)).delete();
+        new File(folderKeluar, PisahAbi.namaBerkas(slug, PisahAbi.ABI_32)).delete();
 
                     PrivateKey key;
                     X509Certificate cert;
@@ -478,19 +487,131 @@ public class Penandatangan {
             throw new IOException(masalahPisah);
         }
         if (out.exists()) out.delete();
+        // Tandatangani ke berkas sementara dulu; nama final hanya
+        // muncul sesudah verifikasi lulus, jadi kegagalan di tengah
+        // tidak meninggalkan APK rusak bernama final.
+        File keluarTmp = new File(out.getPath() + ".ditandatangani.tmp");
+        if (keluarTmp.exists()) keluarTmp.delete();
+        kirim(BangunLokal.PROGRESS, TeksUI.t("Menandatangani APK (v1 dan v2): ")
+                + out.getName() + "...");
         ApkSigner.SignerConfig sc = new ApkSigner.SignerConfig.Builder("pembuat", key,
                 Collections.singletonList(cert)).build();
-        new ApkSigner.Builder(Collections.singletonList(sc))
-                .setInputApk(tmp)
-                .setOutputApk(out)
-                .setMinSdkVersion(minSdk)
-                .setV1SigningEnabled(true)
-                .setV2SigningEnabled(true)
-                .setV3SigningEnabled(false)
-                .build()
-                .sign();
-        tmp.delete();
+        try {
+            new ApkSigner.Builder(Collections.singletonList(sc))
+                    .setInputApk(tmp)
+                    .setOutputApk(keluarTmp)
+                    .setMinSdkVersion(minSdk)
+                    .setV1SigningEnabled(true)
+                    .setV2SigningEnabled(true)
+                    .setV3SigningEnabled(false)
+                    .build()
+                    .sign();
+            kirim(BangunLokal.PROGRESS, TeksUI.t("Memverifikasi tanda tangan APK: ")
+                    + out.getName() + "...");
+            verifikasiHasil(keluarTmp, cert, minSdk);
+            if (!keluarTmp.renameTo(out)) {
+                BangunLokal.salinBerkas(keluarTmp, out);
+                keluarTmp.delete();
+            }
+        } catch (Throwable e) {
+            // APK final yang gagal ditandatangani/diverifikasi tidak
+            // boleh tertinggal seolah siap dipasang.
+            if (out.exists()) out.delete();
+            if (keluarTmp.exists()) keluarTmp.delete();
+            if (e instanceof Exception) throw (Exception) e;
+            if (e instanceof Error) throw (Error) e;
+            throw new IOException(String.valueOf(e));
+        } finally {
+            tmp.delete();
+        }
+        kirim(BangunLokal.PROGRESS, TeksUI.t("Tanda tangan APK terverifikasi (v1 dan v2): ")
+                + out.getName() + " (" + out.length() + TeksUI.t(" bita)"));
         return out.getPath();
+    }
+
+    /**
+     * Verifikasi APK final sebelum build boleh dinyatakan selesai:
+     * tanda tangan v1+v2 sah menurut ApkVerifier, sertifikatnya sama
+     * dengan kunci yang dipakai, entri wajib ada, dan entri STORED
+     * (termasuk resources.arsc) sejajar 4 bita. Bila satu saja gagal,
+     * pemanggil menghapus APK final dan build gagal dengan jelas.
+     */
+    static void verifikasiHasil(File apk, X509Certificate cert, int minSdk)
+            throws Exception {
+        if (apk == null || !apk.isFile() || apk.length() == 0)
+            throw new IOException(TeksUI.t("APK hasil tanda tangan tidak ditemukan atau kosong."));
+        ApkVerifier.Result r = new ApkVerifier.Builder(apk)
+                .setMinCheckedPlatformVersion(minSdk)
+                .build()
+                .verify();
+        if (!r.isVerified())
+            throw new IOException(TeksUI.t("Verifikasi tanda tangan APK gagal: ")
+                    + r.getAllErrors());
+        // ApkVerifier tidak memeriksa v1 pada platform 24+; v1 hanya
+        // wajib dibuktikan untuk minSdk di bawah 24. v2 selalu wajib.
+        if ((minSdk < 24 && !r.isVerifiedUsingV1Scheme())
+                || !r.isVerifiedUsingV2Scheme())
+            throw new IOException(TeksUI.t("APK hasil tidak tertanda tangan v1 dan v2."));
+        List<X509Certificate> sertifikat = r.getSignerCertificates();
+        if (sertifikat == null || sertifikat.size() != 1
+                || !java.util.Arrays.equals(sertifikat.get(0).getEncoded(),
+                        cert.getEncoded()))
+            throw new IOException(TeksUI.t("Sertifikat APK hasil tidak sama dengan kunci tanda tangan."));
+        boolean adaManifest = false;
+        boolean adaDex = false;
+        boolean adaArsc = false;
+        ZipFile zf = new ZipFile(apk);
+        try {
+            Enumeration<? extends ZipEntry> en = zf.entries();
+            while (en.hasMoreElements()) {
+                ZipEntry e = en.nextElement();
+                String n = e.getName();
+                if (n.equals("AndroidManifest.xml")) adaManifest = true;
+                if (n.equals("classes.dex")) adaDex = true;
+                if (n.equals("resources.arsc")) adaArsc = true;
+            }
+        } finally {
+            zf.close();
+        }
+        if (!adaManifest || !adaDex || !adaArsc)
+            throw new IOException(TeksUI.t("APK hasil tidak lengkap: manifest=")
+                    + adaManifest + ", classes.dex=" + adaDex
+                    + ", resources.arsc=" + adaArsc);
+        periksaAlignment(apk);
+    }
+
+    /** Entri STORED harus mulai pada offset kelipatan 4 (zipalign).
+     *  Dibaca per header saja, bukan seluruh APK ke memori. */
+    private static void periksaAlignment(File apk) throws IOException {
+        java.io.RandomAccessFile raf = new java.io.RandomAccessFile(apk, "r");
+        try {
+            long pos = 0;
+            byte[] header = new byte[30];
+            while (pos + 30 <= raf.length()) {
+                raf.seek(pos);
+                raf.readFully(header);
+                long sig = (header[0] & 0xffL) | ((header[1] & 0xffL) << 8)
+                        | ((header[2] & 0xffL) << 16) | ((header[3] & 0xffL) << 24);
+                if (sig != 0x04034b50L) break;
+                int method = (header[8] & 0xff) | ((header[9] & 0xff) << 8);
+                long compressed = (header[18] & 0xffL) | ((header[19] & 0xffL) << 8)
+                        | ((header[20] & 0xffL) << 16) | ((header[21] & 0xffL) << 24);
+                int nameLen = (header[26] & 0xff) | ((header[27] & 0xff) << 8);
+                int extraLen = (header[28] & 0xff) | ((header[29] & 0xff) << 8);
+                long dataPos = pos + 30 + nameLen + extraLen;
+                if (method == ZipEntry.STORED && dataPos % 4 != 0) {
+                    byte[] nama = new byte[nameLen];
+                    raf.seek(pos + 30);
+                    raf.readFully(nama);
+                    throw new IOException(TeksUI.t("Entri APK tidak sejajar 4 bita: ")
+                            + new String(nama, "UTF-8") + " @" + dataPos);
+                }
+                if (compressed == 0xffffffffL) break; // ZIP64: berhenti, jangan salah offset
+                pos = dataPos + compressed;
+            }
+        } finally {
+            raf.close();
+        }
     }
 
     private static boolean isTandaTangan(String n) {

@@ -685,8 +685,12 @@ public class BangunProyek {
         n = n.replaceAll("^\\.+", "");
         n = n.replaceAll("\\.+$", "");
         if (n.isEmpty()) n = "aplikasi";
-        String v = appver == null ? "1.0" : appver.replaceAll("\\s+", "");
-        return n + v;
+        String v = appver == null ? "1.0" : appver.replaceAll("\\s+", "")
+                .replaceAll("[^a-zA-Z0-9.\\-_]", "")
+                .replaceAll("\\.{2,}", ".")
+                .replaceAll("^\\.+", "").replaceAll("\\.+$", "");
+        if (v.isEmpty()) v = "1.0";
+        return n + "-" + v;
     }
 
     /** Tambahkan keterangan arsitektur di belakang tiap baris jalur APK. */

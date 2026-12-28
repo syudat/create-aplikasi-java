@@ -73,4 +73,5 @@
     <string name="label_ubah_arsitektur_proyek">Alterar arquitetura do projeto</string>
     <string name="label_wear_os_tv">Wear OS e TV</string>
     <string name="label_widget_wallpaper">Widgets e papéis de parede</string>
+    <string name="label_proses_build">Proses Build</string>
 </resources>

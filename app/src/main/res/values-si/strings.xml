@@ -73,4 +73,5 @@
     <string name="label_ubah_arsitektur_proyek">ව්‍යාපෘති ගෘහ නිර්මාණ ශිල්පය වෙනස් කරන්න</string>
     <string name="label_wear_os_tv">Wear OS &amp; TV</string>
     <string name="label_widget_wallpaper">Widget සහ පසුබිම් රූපය</string>
+    <string name="label_proses_build">Proses Build</string>
 </resources>

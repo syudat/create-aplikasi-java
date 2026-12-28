@@ -73,4 +73,5 @@
     <string name="label_ubah_arsitektur_proyek">ప్రాజెక్ట్ ఆర్కిటెక్చర్ మార్చు</string>
     <string name="label_wear_os_tv">Wear OS &amp; TV</string>
     <string name="label_widget_wallpaper">విడ్జెట్‌లు &amp; వాల్‌పేపర్</string>
+    <string name="label_proses_build">Proses Build</string>
 </resources>

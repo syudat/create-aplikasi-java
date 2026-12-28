@@ -73,4 +73,5 @@
     <string name="label_ubah_arsitektur_proyek">ပရောဂျက် ဗိသုကာ ပြောင်းလဲရန်</string>
     <string name="label_wear_os_tv">Wear OS &amp; TV</string>
     <string name="label_widget_wallpaper">Widget နှင့် နောက်ခံပုံ</string>
+    <string name="label_proses_build">Proses Build</string>
 </resources>

@@ -73,4 +73,5 @@
     <string name="label_ubah_arsitektur_proyek">Жоба архитектурасын өзгерту</string>
     <string name="label_wear_os_tv">Wear OS және TV</string>
     <string name="label_widget_wallpaper">Виджет және тұсқағаз</string>
+    <string name="label_proses_build">Proses Build</string>
 </resources>

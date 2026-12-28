@@ -73,4 +73,5 @@
     <string name="label_ubah_arsitektur_proyek">Изменить архитектуру проекта</string>
     <string name="label_wear_os_tv">Wear OS и ТВ</string>
     <string name="label_widget_wallpaper">Виджеты и обои</string>
+    <string name="label_proses_build">Proses Build</string>
 </resources>

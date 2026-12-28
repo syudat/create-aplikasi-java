@@ -73,4 +73,5 @@
     <string name="label_ubah_arsitektur_proyek">திட்டக் கட்டமைப்பை மாற்று</string>
     <string name="label_wear_os_tv">Wear OS &amp; TV</string>
     <string name="label_widget_wallpaper">விட்ஜெட்கள் &amp; வால்பேப்பர்</string>
+    <string name="label_proses_build">Proses Build</string>
 </resources>

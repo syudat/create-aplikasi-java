@@ -73,4 +73,5 @@
     <string name="label_ubah_arsitektur_proyek">プロジェクトのアーキテクチャを変更</string>
     <string name="label_wear_os_tv">Wear OSとTV</string>
     <string name="label_widget_wallpaper">ウィジェットと壁紙</string>
+    <string name="label_proses_build">Proses Build</string>
 </resources>

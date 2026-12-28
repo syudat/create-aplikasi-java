@@ -73,4 +73,5 @@
     <string name="label_ubah_arsitektur_proyek">Layihə Arxitekturasını Dəyişdir</string>
     <string name="label_wear_os_tv">Wear OS və TV</string>
     <string name="label_widget_wallpaper">Vidcet və divar kağızı</string>
+    <string name="label_proses_build">Proses Build</string>
 </resources>

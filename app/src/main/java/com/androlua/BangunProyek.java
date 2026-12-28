@@ -5,6 +5,9 @@ import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.DialogInterface;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.content.res.AssetFileDescriptor;
 import android.media.MediaPlayer;
 import android.os.Environment;
@@ -89,6 +92,10 @@ public class BangunProyek {
      * Kembali: "" (tidak ada / izin belum aktif), jalur APK, atau
      * "HILANG:<jalur>" bila berkasnya sudah tidak ada.
      */
+    public static void catatJalurPasangTertunda(String jalur) {
+        jalurPasangTertunda = jalur;
+    }
+
     public static String ambilJalurPasangTertunda(Activity activity) {
         if (jalurPasangTertunda == null || jalurPasangTertunda.isEmpty()) return "";
         boolean sudahBisa = false;
@@ -210,9 +217,52 @@ public class BangunProyek {
 
     /** Membangun APK langsung di perangkat (tanpa internet, tanpa Termux). */
     private void bangunOffline() {
-        tampilkanProgress(TeksUI.t("Bangun di perangkat: ") + appname);
         buildGithub = false;
-        BangunLokal.bangun(activity, dir.getAbsolutePath(), pendengarBangunLokal);
+        mulaiLayananBangun(false);
+    }
+
+    /**
+     * Serahkan build ke layanan latar depan lalu buka layar proses.
+     * Menutup layar itu tidak membatalkan build; notifikasi membuka
+     * kembali proyek yang sama.
+     */
+    private void mulaiLayananBangun(boolean github) {
+        mintaIzinNotifikasiSekali();
+        LayananBangun.Konfigurasi cfg = new LayananBangun.Konfigurasi();
+        cfg.dirProyek = dir.getAbsolutePath();
+        cfg.namaProyek = appname;
+        cfg.namaPaket = packagename;
+        cfg.versi = appver;
+        cfg.tipe = InfoProyek.tipe(dir);
+        cfg.github = github;
+        cfg.pisahAbi = splitAbi;
+        cfg.tandaTanganPribadi = tandaTanganPribadi;
+        cfg.antiTamper = antiTamper;
+        cfg.namaKeystore = namaKeystoreTerpilih;
+        cfg.folderSigning = folderSigning().getAbsolutePath();
+        cfg.appsdk = appsdk;
+        String id = LayananBangun.mulai(activity, cfg);
+        Intent it = LayananBangun.intentProses(activity, id, cfg.dirProyek);
+        // Dari Activity, jangan buat tugas baru yang memisahkan layar proses.
+        it.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        activity.startActivity(it);
+    }
+
+    private void mintaIzinNotifikasiSekali() {
+        if (Build.VERSION.SDK_INT < 33) return;
+        try {
+            if (activity.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                    == PackageManager.PERMISSION_GRANTED) return;
+            android.content.SharedPreferences pref = activity.getSharedPreferences(
+                    "proses_bangun", Activity.MODE_PRIVATE);
+            if (pref.getBoolean("izin_notifikasi_diminta", false)) return;
+            pref.edit().putBoolean("izin_notifikasi_diminta", true).apply();
+            activity.requestPermissions(
+                    new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 7301);
+        } catch (Throwable ignored) {
+            // Build tetap jalan; layar proses menjelaskan bila notifikasi
+            // mungkin tidak tampil.
+        }
     }
 
     /** Bangun online (GitHub Actions): token dulu, lalu konfirmasi, lalu unggah. */
@@ -243,14 +293,8 @@ public class BangunProyek {
 
     /** Unggah proyek lalu bangun di GitHub Actions. */
     private void mulaiBangunOnline() {
-        tampilkanProgress(TeksUI.t("Bangun: ") + appname);
         buildGithub = true;
-        String fdir = activity.getFilesDir().getAbsolutePath();
-        Pengemas.bangun(dir.getAbsolutePath(), packagename,
-                GithubSettings.bacaToken(activity),
-                fdir + "/bangun-proyek.yml", fdir + "/engine.zip",
-                pendengarPengemas,
-                PengaturanActivity.keamananGithub(activity));
+        mulaiLayananBangun(true);
     }
 
     /** Pendengar BangunLokal (dipanggil di thread utama). */

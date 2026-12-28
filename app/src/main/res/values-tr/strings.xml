@@ -73,4 +73,5 @@
     <string name="label_ubah_arsitektur_proyek">Proje Mimarisini Değiştir</string>
     <string name="label_wear_os_tv">Wear OS &amp; TV</string>
     <string name="label_widget_wallpaper">Widget ve Duvar Kağıtları</string>
+    <string name="label_proses_build">Proses Build</string>
 </resources>

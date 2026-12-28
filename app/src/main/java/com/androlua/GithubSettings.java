@@ -1,6 +1,7 @@
 package com.androlua;
 
 import android.app.Activity;
+import android.content.Context;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.text.InputType;
@@ -27,13 +28,18 @@ import java.io.FileOutputStream;
  */
 public class GithubSettings {
 
-    private static File berkasToken(Activity activity) {
-        return new File(activity.getFilesDir(), "github.cfg");
+    private static File berkasToken(Context ctx) {
+        return new File(ctx.getFilesDir(), "github.cfg");
     }
 
     /** Baca token tersimpan ("" bila belum ada). */
     public static String bacaToken(Activity activity) {
-        File f = berkasToken(activity);
+        return bacaToken((Context) activity);
+    }
+
+    /** Baca token dari layanan latar depan tanpa Activity. */
+    public static String bacaToken(Context ctx) {
+        File f = berkasToken(ctx);
         if (!f.exists()) return "";
         try {
             FileInputStream in = new FileInputStream(f);

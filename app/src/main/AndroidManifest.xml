@@ -551,6 +551,17 @@
                 <data android:pathPattern=".*\\.apkm" />
             </intent-filter>
         </activity>
+        <activity
+            android:name="com.androlua.LayarProsesBangunActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:label="@string/label_proses_build"
+            android:theme="@style/app_theme"
+            android:exported="false" />
+        <service
+            android:name="com.androlua.LayananBangun"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
         <service
             android:name="com.androlua.LayananAdbOtomatis"
             android:enabled="true"

@@ -73,4 +73,5 @@
     <string name="label_ubah_arsitektur_proyek">Canza Tsarin Gine-ginen Aiki</string>
     <string name="label_wear_os_tv">Wear OS &amp; TV</string>
     <string name="label_widget_wallpaper">Widget da Hoton Bango</string>
+    <string name="label_proses_build">Proses Build</string>
 </resources>

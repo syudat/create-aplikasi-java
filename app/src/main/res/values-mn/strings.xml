@@ -73,4 +73,5 @@
     <string name="label_ubah_arsitektur_proyek">Төслийн архитектур өөрчлөх</string>
     <string name="label_wear_os_tv">Wear OS ба TV</string>
     <string name="label_widget_wallpaper">Виджет ба дэлгэцийн зураг</string>
+    <string name="label_proses_build">Proses Build</string>
 </resources>

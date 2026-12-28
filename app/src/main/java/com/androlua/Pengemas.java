@@ -50,12 +50,20 @@ public class Pengemas {
     private String owner, repo, branch;
     private final File projectDir, fileWorkflow, fileMesin;
     private final Listener listener;
+    private final boolean langsung;
+    private final KeadaanBangun.TokenBatal tokenBatal;
     private final Handler main = new Handler(Looper.getMainLooper());
     /** Enkripsi keamanan aplikasi aktif? (dari Pengaturan GitHub). */
     private final boolean keamanan;
 
     private Pengemas(String projectDir, String slug, String token, String fileWorkflow,
                       String fileMesin, Listener l, boolean keamanan) {
+        this(projectDir, slug, token, fileWorkflow, fileMesin, l, keamanan, false, null);
+    }
+
+    private Pengemas(String projectDir, String slug, String token, String fileWorkflow,
+                      String fileMesin, Listener l, boolean keamanan, boolean langsung,
+                      KeadaanBangun.TokenBatal tokenBatal) {
         this.projectDir = new File(projectDir);
         this.slug = slug;
         this.token = token;
@@ -63,6 +71,8 @@ public class Pengemas {
         this.fileMesin = new File(fileMesin);
         this.listener = l;
         this.keamanan = keamanan;
+        this.langsung = langsung;
+        this.tokenBatal = tokenBatal;
     }
 
     /**
@@ -77,7 +87,8 @@ public class Pengemas {
             @Override
             public void run() {
                 try {
-                    p.jalankan();
+                    String apk = p.jalankan();
+                    p.kirim(SUCCESS, apk);
                 } catch (java.net.UnknownHostException e) {
                     p.kirim(FAILED, TeksUI.t("Tidak bisa menjangkau GitHub (") + e.getMessage() + ").\n\n"
                             + TeksUI.t("Periksa koneksi internet: pastikan data seluler/Wi-Fi aktif dan benar-benar punya akses internet, ")
@@ -91,7 +102,21 @@ public class Pengemas {
         }, "Pengemas").start();
     }
 
+    /** Jalankan di thread pemanggil untuk layanan latar depan. */
+    public static String bangunSinkron(String projectDir, String slug, String token,
+                                       String fileWorkflow, String fileMesin,
+                                       Listener listener, boolean keamanan,
+                                       KeadaanBangun.TokenBatal tokenBatal) throws Exception {
+        return new Pengemas(projectDir, slug, token, fileWorkflow, fileMesin,
+                listener, keamanan, true, tokenBatal).jalankan();
+    }
+
     private void kirim(final int type, final String msg) {
+        if (listener == null) return;
+        if (langsung) {
+            listener.onEvent(type, msg);
+            return;
+        }
         main.post(new Runnable() {
             @Override
             public void run() {
@@ -102,7 +127,8 @@ public class Pengemas {
 
     // ------------------------------------------------------------------ alur utama
 
-    private void jalankan() throws Exception {
+    private String jalankan() throws Exception {
+        if (tokenBatal != null) tokenBatal.periksa();
         if (token == null || token.length() < 10) throw new IOException(TeksUI.t("Token GitHub belum diisi"));
         if (!fileWorkflow.isFile() || !fileMesin.isFile())
             throw new IOException(TeksUI.t("Berkas mesin build tidak ditemukan di aplikasi (bangun-proyek.yml / engine.zip). ")
@@ -128,7 +154,7 @@ public class Pengemas {
             Resp c = request("POST", "/user/repos", b.toString());
             if (c.code != 201) throw gagal(TeksUI.t("Membuat repo"), c);
             branch = new JSONObject(c.body).optString("default_branch", "main");
-            Thread.sleep(3000);
+            tidurBisaBatal(3000);
         } else if (r.code == 200) {
             branch = new JSONObject(r.body).optString("default_branch", "main");
         } else {
@@ -144,7 +170,7 @@ public class Pengemas {
         if (unggah(base, remote, ".github/workflows/bangun-proyek.yml", baca(fileWorkflow),
                 TeksUI.t("Workflow bangun-proyek.yml"))) {
             // workflow baru: beri waktu GitHub mendaftarkannya
-            Thread.sleep(3000);
+            tidurBisaBatal(3000);
         }
         unggah(base, remote, "mesin/engine.zip", baca(fileMesin),
                 TeksUI.t("Mesin build (sekali saja, beberapa MB)"));
@@ -153,6 +179,8 @@ public class Pengemas {
         List<File> files = new ArrayList<File>();
         kumpulkan(projectDir, files, true);
         if (files.isEmpty()) throw new IOException(TeksUI.t("Tidak ada file proyek untuk diunggah"));
+        kirim(PROGRESS, TeksUI.t("Mengunggah berkas proyek: ") + files.size()
+                + TeksUI.t(" berkas diperiksa..."));
         int n = 0, diunggah = 0;
         Map<String, Boolean> lokal = new HashMap<String, Boolean>();
         for (File f : files) {
@@ -190,7 +218,7 @@ public class Pengemas {
         body.put("inputs", inputs);
         r = request("POST", base + "/actions/workflows/" + WORKFLOW + "/dispatches", body.toString());
         for (int coba = 0; r.code == 404 && coba < 5; coba++) { // workflow baru belum terdaftar
-            Thread.sleep(4000);
+            tidurBisaBatal(4000);
             r = request("POST", base + "/actions/workflows/" + WORKFLOW + "/dispatches", body.toString());
         }
         if (r.code != 204) throw gagal(TeksUI.t("Menjalankan workflow"), r);
@@ -202,7 +230,7 @@ public class Pengemas {
         while (true) {
             if (System.currentTimeMillis() - mulai > 30L * 60 * 1000)
                 throw new IOException(TeksUI.t("Build melebihi 30 menit, dihentikan menunggu"));
-            Thread.sleep(5000);
+            tidurBisaBatal(5000);
             r = request("GET", base + "/actions/workflows/" + WORKFLOW
                     + "/runs?event=workflow_dispatch&per_page=5", null);
             if (r.code != 200) continue;
@@ -215,6 +243,7 @@ public class Pengemas {
                         run = o;
                 }
             }
+            if (tokenBatal != null) tokenBatal.periksa();
             if (run == null) {
                 if (!statusTerakhir.equals("antre")) kirim(PROGRESS, TeksUI.t("Menunggu GitHub memulai build..."));
                 statusTerakhir = "antre";
@@ -229,8 +258,7 @@ public class Pengemas {
             }
             if ("completed".equals(status)) {
                 if ("success".equals(run.optString("conclusion"))) break;
-                gagalBuild(base, runId, run.optString("conclusion"));
-                return;
+                throw new IOException(gagalBuild(base, runId, run.optString("conclusion")));
             }
         }
 
@@ -255,7 +283,8 @@ public class Pengemas {
         boolean ada = ekstrakApk(zip, apk);
         zip.delete();
         if (!ada) throw new IOException(TeksUI.t("Arsip hasil build tidak berisi APK"));
-        kirim(SUCCESS, apk.getAbsolutePath());
+        if (tokenBatal != null) tokenBatal.periksa();
+        return apk.getAbsolutePath();
     }
 
     /** Unggah satu berkas bila isinya beda dengan di repo. Mengembalikan true jika diunggah. */
@@ -276,7 +305,7 @@ public class Pengemas {
         return true;
     }
 
-    private void gagalBuild(String base, long runId, String kesimpulan) throws Exception {
+    private String gagalBuild(String base, long runId, String kesimpulan) throws Exception {
         kirim(PROGRESS, TeksUI.t("Build gagal, mengambil log..."));
         StringBuilder ringkas = new StringBuilder();
         try {
@@ -312,7 +341,7 @@ public class Pengemas {
         } catch (Exception e) {
             ringkas.append(TeksUI.t("(log tidak dapat diambil: ")).append(e.getMessage()).append(")");
         }
-        kirim(FAILED, TeksUI.t("Build gagal (") + kesimpulan + ").\n\n" + ringkas);
+        return TeksUI.t("Build gagal (") + kesimpulan + ").\n\n" + ringkas;
     }
 
     // ------------------------------------------------------------------ GitHub API
@@ -321,7 +350,7 @@ public class Pengemas {
         Map<String, String> m = new HashMap<String, String>();
         Resp r = request("GET", base + "/git/trees/" + enc(branch) + "?recursive=1", null);
         for (int coba = 0; (r.code == 404 || r.code == 409) && coba < 5; coba++) { // repo baru
-            try { Thread.sleep(2000); } catch (InterruptedException ignored) { }
+            tidurBisaBatal(2000);
             r = request("GET", base + "/git/trees/" + enc(branch) + "?recursive=1", null);
         }
         if (r.code == 401 || r.code == 403) throw gagal(TeksUI.t("Token ditolak GitHub"), r);
@@ -354,7 +383,18 @@ public class Pengemas {
         String body;
     }
 
-    private Resp request(String method, String path, String body) throws IOException {
+    private void tidurBisaBatal(long milidetik) throws Exception {
+        long akhir = System.currentTimeMillis() + milidetik;
+        while (true) {
+            if (tokenBatal != null) tokenBatal.periksa();
+            long sisa = akhir - System.currentTimeMillis();
+            if (sisa <= 0L) return;
+            Thread.sleep(Math.min(250L, sisa));
+        }
+    }
+
+    private Resp request(String method, String path, String body) throws Exception {
+        if (tokenBatal != null) tokenBatal.periksa();
         URL url = new URL(path.startsWith("http") ? path : API + path);
         HttpURLConnection c = (HttpURLConnection) url.openConnection();
         c.setConnectTimeout(20000);
@@ -373,16 +413,23 @@ public class Pengemas {
             o.write(b);
             o.close();
         }
-        Resp r = new Resp();
-        r.code = c.getResponseCode();
-        InputStream in = r.code >= 400 ? c.getErrorStream() : c.getInputStream();
-        r.body = in == null ? "" : new String(bacaStream(in), "UTF-8");
-        c.disconnect();
-        return r;
+        if (tokenBatal != null) tokenBatal.catatSambungan(c);
+        try {
+            Resp r = new Resp();
+            r.code = c.getResponseCode();
+            InputStream in = r.code >= 400 ? c.getErrorStream() : c.getInputStream();
+            r.body = in == null ? "" : new String(bacaStream(in), "UTF-8");
+            if (tokenBatal != null) tokenBatal.periksa();
+            return r;
+        } finally {
+            if (tokenBatal != null) tokenBatal.hapusSambungan(c);
+            c.disconnect();
+        }
     }
 
     /** Unduh file; pengalihan (redirect) diikuti manual agar token tidak ikut terkirim ke host lain. */
-    private void unduh(String alamat, File tujuan) throws IOException {
+    private void unduh(String alamat, File tujuan) throws Exception {
+        if (tokenBatal != null) tokenBatal.periksa();
         HttpURLConnection c = (HttpURLConnection) new URL(alamat).openConnection();
         c.setInstanceFollowRedirects(false);
         c.setConnectTimeout(20000);
@@ -390,6 +437,7 @@ public class Pengemas {
         c.setRequestProperty("Authorization", "Bearer " + token);
         c.setRequestProperty("Accept", "application/vnd.github+json");
         c.setRequestProperty("User-Agent", "PembuatAplikasi");
+        if (tokenBatal != null) tokenBatal.catatSambungan(c);
         int code = c.getResponseCode();
         if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
             String lokasi = c.getHeaderField("Location");
@@ -399,6 +447,7 @@ public class Pengemas {
             c.setConnectTimeout(20000);
             c.setReadTimeout(120000);
             c.setRequestProperty("User-Agent", "PembuatAplikasi");
+            if (tokenBatal != null) tokenBatal.catatSambungan(c);
             code = c.getResponseCode();
         }
         if (code != 200) throw new IOException(TeksUI.t("Unduhan gagal (HTTP ") + code + ")");
@@ -406,9 +455,13 @@ public class Pengemas {
         OutputStream out = new FileOutputStream(tujuan);
         byte[] buf = new byte[16384];
         int n;
-        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+        while ((n = in.read(buf)) > 0) {
+            if (tokenBatal != null) tokenBatal.periksa();
+            out.write(buf, 0, n);
+        }
         out.close();
         in.close();
+        if (tokenBatal != null) tokenBatal.hapusSambungan(c);
         c.disconnect();
     }
 

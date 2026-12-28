@@ -59,6 +59,8 @@ public class BangunKotlin {
      *  tidak disimpan di folder proyek, jadi tidak ikut terkumpul oleh kumpulJava. */
     private final List<File> sumberTambahan;
     private final Listener listener;
+    private final boolean langsung;
+    private final KeadaanBangun.TokenBatal tokenBatal;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final StringBuilder log = new StringBuilder();
 
@@ -71,10 +73,17 @@ public class BangunKotlin {
     }
 
     private BangunKotlin(Context ctx, File projectDir, Listener l, List<File> sumberTambahan) {
+        this(ctx, projectDir, l, sumberTambahan, false, null);
+    }
+
+    private BangunKotlin(Context ctx, File projectDir, Listener l, List<File> sumberTambahan,
+                   boolean langsung, KeadaanBangun.TokenBatal tokenBatal) {
         this.ctx = ctx.getApplicationContext();
         this.projectDir = projectDir;
         this.listener = l;
         this.sumberTambahan = sumberTambahan;
+        this.langsung = langsung;
+        this.tokenBatal = tokenBatal;
     }
 
     /** Dipakai BangunLokal (sinkron, di thread sendiri): kompilasi .kt+.java -> dex tanpa UI progress. */
@@ -82,8 +91,18 @@ public class BangunKotlin {
         return new BangunKotlin(ctx, projectDir, null, sumberTambahan).jalankan();
     }
 
+    static byte[] kompilasiUntukRakit(Context ctx, File projectDir, List<File> sumberTambahan,
+                                      Listener listener, KeadaanBangun.TokenBatal tokenBatal)
+            throws Exception {
+        return new BangunKotlin(ctx, projectDir, listener, sumberTambahan, true, tokenBatal).jalankan();
+    }
+
     private void kirim(final int type, final String msg) {
         if (listener == null) return;
+        if (langsung) {
+            listener.onEvent(type, msg);
+            return;
+        }
         main.post(new Runnable() {
             @Override
             public void run() {
@@ -105,6 +124,7 @@ public class BangunKotlin {
         if (!new File(ctx.getApplicationInfo().nativeLibraryDir).isDirectory())
             throw new IOException(TeksUI.t("Direktori native tidak ditemukan"));
 
+        if (tokenBatal != null) tokenBatal.periksa();
         kirim(PROGRESS, TeksUI.t("Menyiapkan compiler Kotlin (kotlinc 1.9.24 + ECJ + D8)..."));
         File cache = new File(ctx.getCacheDir(), "bangun-kotlin");
         hapus(cache);
@@ -185,16 +205,19 @@ public class BangunKotlin {
         // 2) ECJ untuk .java (R.java + .java pengguna) -> javaOut.
         // kotlinc butuh hasil ini di classpath-nya (R + kelas Java pengguna).
         if (!javaFiles.isEmpty()) {
+            if (tokenBatal != null) tokenBatal.periksa();
             kirim(PROGRESS, TeksUI.t("Mengompilasi ") + javaFiles.size() + TeksUI.t(" berkas .java (ECJ)..."));
             kompilasiECJ(eclCl, javaFiles, androidJar, javaOut);
         }
 
         // 3) kotlinc untuk .kt -> kotlinOut
+        if (tokenBatal != null) tokenBatal.periksa();
         kirim(PROGRESS, TeksUI.t("Mengompilasi ") + ktFiles.size() + TeksUI.t(" berkas .kt (kotlinc)..."));
         kompilasiKotlin(kotlinCl, ktFiles, androidJar, stdlibJar, javaOut, kotlinHome, kotlinOut);
 
         // 4) dex hasil kompilasi (ECJ + kotlinc + stdlib) dengan D8 (R8 dalam mode dexer saja)
-        kirim(PROGRESS, TeksUI.t("Mengemas bytecode Kotlin (D8)..."));
+        if (tokenBatal != null) tokenBatal.periksa();
+        kirim(PROGRESS, TeksUI.t("Mengompilasi DEX (D8)..."));
         List<File> classFiles = new ArrayList<File>();
         kumpulBerakhiran(javaOut, ".class", classFiles);
         kumpulBerakhiran(kotlinOut, ".class", classFiles);
@@ -202,6 +225,8 @@ public class BangunKotlin {
         // dex kerangka sudah berisi com.androlua.R yang sama.
         BangunJava.buangKelasR(classFiles);
         if (classFiles.isEmpty()) throw new IOException(TeksUI.t("kotlinc/ECJ tidak menghasilkan berkas .class"));
+        kirim(PROGRESS, TeksUI.t("Mengompilasi DEX (D8) dari ") + classFiles.size()
+                + TeksUI.t(" berkas .class..."));
 
         // Proyek Kotlin WAJIB punya kelas MainActivity (peluncur di manifest).
         // Tanpa pemeriksaan ini, build "berhasil" tetapi APK hasil langsung
@@ -228,6 +253,7 @@ public class BangunKotlin {
         File hasil = new File(dexOut, "classes.dex");
         if (!hasil.isFile()) throw new IOException(TeksUI.t("D8 tidak menghasilkan classes.dex"));
         byte[] data = BangunLokal.baca(hasil);
+        if (tokenBatal != null) tokenBatal.periksa();
         kirim(PROGRESS, TeksUI.t("Kompilasi Kotlin selesai (") + data.length + TeksUI.t(" bita dex)."));
         return data;
     }

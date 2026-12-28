@@ -73,4 +73,5 @@
     <string name="label_ubah_arsitektur_proyek">更改项目架构</string>
     <string name="label_wear_os_tv">Wear OS 与 TV</string>
     <string name="label_widget_wallpaper">小部件与壁纸</string>
+    <string name="label_proses_build">Proses Build</string>
 </resources>

@@ -73,4 +73,5 @@
     <string name="label_ubah_arsitektur_proyek">프로젝트 아키텍처 변경</string>
     <string name="label_wear_os_tv">Wear OS &amp; TV</string>
     <string name="label_widget_wallpaper">위젯 및 배경화면</string>
+    <string name="label_proses_build">Proses Build</string>
 </resources>

@@ -73,4 +73,5 @@
     <string name="label_ubah_arsitektur_proyek">प्रोजेक्ट आर्किटेक्चर बदलें</string>
     <string name="label_wear_os_tv">Wear OS और TV</string>
     <string name="label_widget_wallpaper">विजेट और वॉलपेपर</string>
+    <string name="label_proses_build">Proses Build</string>
 </resources>

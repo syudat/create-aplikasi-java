@@ -73,4 +73,5 @@
     <string name="label_ubah_arsitektur_proyek">تغيير بنية المشروع</string>
     <string name="label_wear_os_tv">Wear OS و TV</string>
     <string name="label_widget_wallpaper">الأدوات المصغّرة والخلفيات</string>
+    <string name="label_proses_build">Proses Build</string>
 </resources>

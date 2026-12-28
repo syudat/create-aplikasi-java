@@ -127,6 +127,16 @@ public class BangunPython {
                 Arrays.asList(jar), paketProyek, aturanAapt, antiTamper);
     }
 
+    static byte[] kompilasiUntukRakit(Context ctx, File projectDir, List<File> rJava,
+                                      File kerja, String paketProyek, File aturanAapt,
+                                      boolean antiTamper, BangunJava.Listener listener,
+                                      KeadaanBangun.TokenBatal tokenBatal) throws Exception {
+        if (tokenBatal != null) tokenBatal.periksa();
+        File jar = jarChaquo(ctx, kerja);
+        return BangunJava.kompilasiUntukRakitPython(ctx, projectDir, rJava,
+                Arrays.asList(jar), paketProyek, aturanAapt, antiTamper, listener, tokenBatal);
+    }
+
     // ------------------------------------------------------------------ aset runtime
 
     /** Siapkan seluruh runtime Chaquopy untuk satu proyek Python di folder

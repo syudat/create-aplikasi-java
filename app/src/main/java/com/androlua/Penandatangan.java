@@ -49,14 +49,28 @@ import java.util.zip.ZipOutputStream;
 public class Penandatangan {
     private final Context ctx;
     private final BangunLokal.Listener listener;
+    private final boolean langsung;
+    private final KeadaanBangun.TokenBatal tokenBatal;
     private final Handler main = new Handler(Looper.getMainLooper());
 
     private Penandatangan(Context ctx, BangunLokal.Listener l) {
+        this(ctx, l, false, null);
+    }
+
+    private Penandatangan(Context ctx, BangunLokal.Listener l, boolean langsung,
+                          KeadaanBangun.TokenBatal tokenBatal) {
         this.ctx = ctx.getApplicationContext();
         this.listener = l;
+        this.langsung = langsung;
+        this.tokenBatal = tokenBatal;
     }
 
     private void kirim(final int type, final String msg) {
+        if (listener == null) return;
+        if (langsung) {
+            listener.onEvent(type, msg);
+            return;
+        }
         main.post(new Runnable() {
             @Override
             public void run() {
@@ -247,6 +261,35 @@ public class Penandatangan {
             @Override
             public void run() {
                 try {
+                    String hasil = p.tandatanganiSinkron(mentah, outDir, slug, pisah, p12,
+                            sandi, minSdk, antiTamper, dirProyek);
+                    p.kirim(BangunLokal.SUCCESS, hasil);
+                } catch (Throwable e) {
+                    p.kirim(BangunLokal.FAILED, TeksUI.t("Gagal menandatangani: ") + e.getMessage());
+                }
+            }
+        }, "Penandatangan").start();
+    }
+
+    /** Tandatangani di thread pemanggil untuk layanan latar depan. */
+    public static String tandatanganiSinkron(Context ctx, String mentah, String outDir, String slug,
+                                            boolean pisah, String p12, String sandi, int minSdk,
+                                            boolean antiTamper, String dirProyek,
+                                            BangunLokal.Listener listener,
+                                            KeadaanBangun.TokenBatal tokenBatal) throws Exception {
+        return new Penandatangan(ctx, listener, true, tokenBatal)
+                .tandatanganiSinkron(mentah, outDir, slug, pisah, p12, sandi,
+                        minSdk, antiTamper, dirProyek);
+    }
+
+    private String tandatanganiSinkron(final String mentah, final String outDir, final String slug,
+                                       final boolean pisah, final String p12, final String sandi,
+                                       final int minSdk, final boolean antiTamper,
+                                       final String dirProyek) throws Exception {
+        final Penandatangan p = this;
+        if (tokenBatal != null) tokenBatal.periksa();
+        kirim(BangunLokal.PROGRESS, TeksUI.t("Menandatangani APK..."));
+
                     PrivateKey key;
                     X509Certificate cert;
                     if (p12 == null || p12.length() == 0) {
@@ -353,23 +396,21 @@ public class Penandatangan {
                         // -32bit menyimpan armeabi-v7a (membuang arm64-v8a).
                         String berkas64 = PisahAbi.namaBerkas(slug, PisahAbi.ABI_64);
                         String berkas32 = PisahAbi.namaBerkas(slug, PisahAbi.ABI_32);
+                        if (tokenBatal != null) tokenBatal.periksa();
                         p.kirim(BangunLokal.PROGRESS, "Menyusun APK 64 bit...");
                         hasil.add(p.satu(in, new File(out, berkas64), PisahAbi.abiYangDibuang(berkas64), key, cert, minSdk, antiTamper));
+                        if (tokenBatal != null) tokenBatal.periksa();
                         p.kirim(BangunLokal.PROGRESS, "Menyusun APK 32 bit...");
                         hasil.add(p.satu(in, new File(out, berkas32), PisahAbi.abiYangDibuang(berkas32), key, cert, minSdk, antiTamper));
                     } else {
                         p.kirim(BangunLokal.PROGRESS, "Menandatangani APK...");
                         hasil.add(p.satu(in, new File(out, slug + ".apk"), null, key, cert, minSdk, antiTamper));
                     }
+                    if (tokenBatal != null) tokenBatal.periksa();
                     in.delete();
                     StringBuilder sb = new StringBuilder();
                     for (String h : hasil) sb.append(sb.length() > 0 ? "\n" : "").append(h);
-                    p.kirim(BangunLokal.SUCCESS, sb.toString());
-                } catch (Throwable e) {
-                    p.kirim(BangunLokal.FAILED, TeksUI.t("Gagal menandatangani: ") + e.getMessage());
-                }
-            }
-        }, "Penandatangan").start();
+                    return sb.toString();
     }
 
     /** Kata sandi acak untuk kunci bawaan proyek (huruf/angka tanpa yang mudah tertukar). */

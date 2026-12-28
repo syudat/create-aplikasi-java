@@ -54,6 +54,8 @@ public class BangunJava {
     private final File aturanAapt;
     private final boolean antiTamper;
     private final Listener listener;
+    private final boolean langsung;
+    private final KeadaanBangun.TokenBatal tokenBatal;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final StringBuilder log = new StringBuilder();
 
@@ -68,7 +70,34 @@ public class BangunJava {
     }
 
     private BangunJava(Context ctx, File projectDir, Listener l) {
-        this(ctx, projectDir, l, null, null);
+        this(ctx, projectDir, l, null, null, false, null, null, false, false, null);
+    }
+
+    private BangunJava(Context ctx, File projectDir, Listener l,
+                       boolean langsung, KeadaanBangun.TokenBatal tokenBatal) {
+        this(ctx, projectDir, l, null, null, false, null, null, false, langsung, tokenBatal);
+    }
+
+    private BangunJava(Context ctx, File projectDir, Listener l, List<File> sumberTambahan,
+                       boolean langsung, KeadaanBangun.TokenBatal tokenBatal) {
+        this(ctx, projectDir, l, sumberTambahan, null, false, null, null, false, langsung, tokenBatal);
+    }
+
+    private BangunJava(Context ctx, File projectDir, Listener l, List<File> sumberTambahan,
+                       List<File> pustakaTambahan, boolean modeR8Python, String paketProyek,
+                       File aturanAapt, boolean antiTamper, boolean langsung,
+                       KeadaanBangun.TokenBatal tokenBatal) {
+        this.ctx = ctx.getApplicationContext();
+        this.projectDir = projectDir;
+        this.listener = l;
+        this.langsung = langsung;
+        this.tokenBatal = tokenBatal;
+        this.sumberTambahan = sumberTambahan;
+        this.pustakaTambahan = pustakaTambahan;
+        this.modeR8Python = modeR8Python;
+        this.paketProyek = paketProyek;
+        this.aturanAapt = aturanAapt;
+        this.antiTamper = antiTamper;
     }
 
     private BangunJava(Context ctx, File projectDir, Listener l, List<File> sumberTambahan) {
@@ -83,15 +112,8 @@ public class BangunJava {
     private BangunJava(Context ctx, File projectDir, Listener l, List<File> sumberTambahan,
                        List<File> pustakaTambahan, boolean modeR8Python, String paketProyek,
                        File aturanAapt, boolean antiTamper) {
-        this.ctx = ctx.getApplicationContext();
-        this.projectDir = projectDir;
-        this.listener = l;
-        this.sumberTambahan = sumberTambahan;
-        this.pustakaTambahan = pustakaTambahan;
-        this.modeR8Python = modeR8Python;
-        this.paketProyek = paketProyek;
-        this.aturanAapt = aturanAapt;
-        this.antiTamper = antiTamper;
+        this(ctx, projectDir, l, sumberTambahan, pustakaTambahan, modeR8Python,
+                paketProyek, aturanAapt, antiTamper, false, null);
     }
 
     public static void bangun(final Context ctx, final String projectDir, final Listener l) {
@@ -122,6 +144,12 @@ public class BangunJava {
         return new BangunJava(ctx, projectDir, null, sumberTambahan).jalankan();
     }
 
+    static byte[] kompilasiUntukRakit(Context ctx, File projectDir, List<File> sumberTambahan,
+                                      Listener listener, KeadaanBangun.TokenBatal tokenBatal)
+            throws Exception {
+        return new BangunJava(ctx, projectDir, listener, sumberTambahan, true, tokenBatal).jalankan();
+    }
+
     /** Kompilasi proyek Python (Chaquopy): seperti kompilasiUntukRakit, tapi
      *  pustakaTambahan (mis. chaquopy_java.jar) ikut di classpath ECJ — supaya
      *  host MainActivity yang mengimpor com.chaquo.python.* bisa dikompilasi —
@@ -134,8 +162,21 @@ public class BangunJava {
                 true, paketProyek, aturanAapt, antiTamper).jalankan();
     }
 
+    static byte[] kompilasiUntukRakitPython(Context ctx, File projectDir, List<File> sumberTambahan,
+                                            List<File> pustakaTambahan, String paketProyek,
+                                            File aturanAapt, boolean antiTamper,
+                                            Listener listener, KeadaanBangun.TokenBatal tokenBatal)
+            throws Exception {
+        return new BangunJava(ctx, projectDir, listener, sumberTambahan, pustakaTambahan,
+                true, paketProyek, aturanAapt, antiTamper, true, tokenBatal).jalankan();
+    }
+
     private void kirim(final int type, final String msg) {
         if (listener == null) return;
+        if (langsung) {
+            listener.onEvent(type, msg);
+            return;
+        }
         main.post(new Runnable() {
             @Override
             public void run() {
@@ -160,6 +201,7 @@ public class BangunJava {
     // ------------------------------------------------------------------ alur utama
 
     private byte[] jalankan() throws Exception {
+        if (tokenBatal != null) tokenBatal.periksa();
         if (!new File(ctx.getApplicationInfo().nativeLibraryDir).isDirectory())
             throw new IOException(TeksUI.t("Direktori native tidak ditemukan"));
 
@@ -212,6 +254,7 @@ public class BangunJava {
         classesOut.mkdirs();
 
         // 2) kompilasi dengan ECJ
+        if (tokenBatal != null) tokenBatal.periksa();
         kirim(PROGRESS, TeksUI.t("Mengompilasi ") + javaFiles.size() + TeksUI.t(" berkas .java (ECJ)..."));
         List<String> args = new ArrayList<String>();
         args.add("-nowarn");
@@ -286,10 +329,16 @@ public class BangunJava {
             buangKelasR(classFiles);
         }
         if (classFiles.isEmpty()) throw new IOException(TeksUI.t("ECJ tidak menghasilkan berkas .class"));
+        if (tokenBatal != null) tokenBatal.periksa();
         if (modeR8Python) {
-            return jalankanR8Python(r8Cl, cache, androidJar, classFiles, hostJar);
+            kirim(PROGRESS, TeksUI.t("Mengompilasi DEX (R8) dari ") + classFiles.size()
+                    + TeksUI.t(" berkas .class..."));
+            byte[] hasilR8 = jalankanR8Python(r8Cl, cache, androidJar, classFiles, hostJar);
+            if (tokenBatal != null) tokenBatal.periksa();
+            return hasilR8;
         }
-        kirim(PROGRESS, TeksUI.t("Mengemas bytecode Java (D8)..."));
+        kirim(PROGRESS, TeksUI.t("Mengompilasi DEX (D8) dari ") + classFiles.size()
+                + TeksUI.t(" berkas .class..."));
 
         File dexOut = new File(cache, "dexout");
         dexOut.mkdirs();
@@ -330,6 +379,7 @@ public class BangunJava {
         File hasil = new File(dexOut, "classes.dex");
         if (!hasil.isFile()) throw new IOException(TeksUI.t("D8 tidak menghasilkan classes.dex"));
         byte[] data = BangunLokal.baca(hasil);
+        if (tokenBatal != null) tokenBatal.periksa();
         kirim(PROGRESS, TeksUI.t("Kompilasi Java selesai (") + data.length + TeksUI.t(" bita dex)."));
         return data;
     }
@@ -414,6 +464,7 @@ public class BangunJava {
             }
         }
         byte[] data = BangunLokal.baca(hasil);
+        if (tokenBatal != null) tokenBatal.periksa();
         kirim(PROGRESS, TeksUI.t("Kompilasi Java selesai (") + data.length + TeksUI.t(" bita dex)."));
         return data;
     }

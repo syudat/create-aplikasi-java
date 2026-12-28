@@ -73,4 +73,5 @@
     <string name="label_ubah_arsitektur_proyek">Đổi kiến trúc dự án</string>
     <string name="label_wear_os_tv">Wear OS &amp; TV</string>
     <string name="label_widget_wallpaper">Tiện ích &amp; hình nền</string>
+    <string name="label_proses_build">Proses Build</string>
 </resources>

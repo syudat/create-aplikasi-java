@@ -56,6 +56,8 @@ public class BangunLokal {
     private final Context ctx;
     private final File projectDir;
     private final Listener listener;
+    private final boolean langsung;
+    private final KeadaanBangun.TokenBatal tokenBatal;
     private final StringBuilder log = new StringBuilder();
     /** Anti tamper proyek ini, diisi buatManifest() dan dipakai jalur
      *  Python bersih untuk menjaga kelas PerisaiAplikasi di R8. */
@@ -63,9 +65,16 @@ public class BangunLokal {
     private final Handler main = new Handler(Looper.getMainLooper());
 
     private BangunLokal(Context ctx, String projectDir, Listener l) {
+        this(ctx, projectDir, l, false, null);
+    }
+
+    private BangunLokal(Context ctx, String projectDir, Listener l,
+                        boolean langsung, KeadaanBangun.TokenBatal tokenBatal) {
         this.ctx = ctx.getApplicationContext();
         this.projectDir = new File(projectDir);
         this.listener = l;
+        this.langsung = langsung;
+        this.tokenBatal = tokenBatal;
     }
 
     public static void bangun(final Context ctx, final String projectDir, final Listener l) {
@@ -73,36 +82,73 @@ public class BangunLokal {
         new Thread(new Runnable() {
             @Override
             public void run() {
-                File bin = new File(b.projectDir, "bin");
                 try {
-                    String apk = b.jalankan();
-                    b.simpanLog(bin);
+                    String apk = b.jalankanDanCatat();
                     b.kirim(SUCCESS, apk);
                 } catch (Throwable e) {
-                    b.log.append("\n" + TeksUI.t("GAGAL: ")).append(e).append('\n');
-                    // Bila gagal saat/setelah kompilasi Java, tetap catat berkas
-                    // apa saja yang sempat dikumpulkan ECJ (supaya terlihat di
-                    // log-build.txt apakah berkas di samping MainActivity ikut).
-                    String ringkasan = BangunJava.ringkasanKompilasiTerakhir();
-                    if (ringkasan != null && ringkasan.length() > 0) b.log.append(ringkasan);
-                    // InvocationTargetException dari refleksi hanya pembungkus:
-                    // penyebab aslinya ada di getCause() dan sebelumnya tidak
-                    // pernah ditulis ke log, sehingga log-build.txt tidak
-                    // pernah berisi "Caused by". Tulis seluruh rantai penyebab
-                    // beserta stack trace-nya.
-                    tulisRantaiPenyebab(b.log, e);
-                    b.simpanLog(bin);
-                    String pesan = e.getMessage();
-                    if (pesan == null && e.getCause() != null) pesan = e.getCause().toString();
-                    if (pesan == null) pesan = e.toString();
-                    b.kirim(FAILED, TeksUI.t("Gagal: ") + pesan + "\n" + "\n" + TeksUI.t("Rincian: ") + new File(bin, "log-build.txt"));
+                    b.kirim(FAILED, pesanGagal(e, new File(b.projectDir, "bin")));
                 }
             }
         }, "BangunLokal").start();
     }
 
+    /**
+     * Jalankan pipeline di thread pemanggil. Dipakai layanan latar depan;
+     * kemajuan dikirim langsung di thread build, bukan lewat Activity.
+     */
+    public static String bangunSinkron(Context ctx, String projectDir, Listener listener,
+                                       KeadaanBangun.TokenBatal tokenBatal) throws Exception {
+        return new BangunLokal(ctx, projectDir, listener, true, tokenBatal)
+                .jalankanDanCatat();
+    }
+
+    private String jalankanDanCatat() throws Exception {
+        File bin = new File(projectDir, "bin");
+        try {
+            if (tokenBatal != null) tokenBatal.periksa();
+            String apk = jalankan();
+            if (tokenBatal != null) tokenBatal.periksa();
+            simpanLog(bin);
+            return apk;
+        } catch (KeadaanBangun.DibatalkanException e) {
+            log.append("\n").append(TeksUI.t("DIBATALKAN: ")).append(e.getMessage()).append('\n');
+            simpanLog(bin);
+            throw e;
+        } catch (Exception e) {
+            catatGagal(bin, e);
+            throw e;
+        } catch (Error e) {
+            catatGagal(bin, e);
+            throw e;
+        }
+    }
+
+    private void catatGagal(File bin, Throwable e) {
+        log.append("\n" + TeksUI.t("GAGAL: ")).append(e).append('\n');
+        String ringkasan = BangunJava.ringkasanKompilasiTerakhir();
+        if (ringkasan != null && ringkasan.length() > 0) log.append(ringkasan);
+        tulisRantaiPenyebab(log, e);
+        simpanLog(bin);
+    }
+
+    private static String pesanGagal(Throwable e, File bin) {
+        String pesan = e.getMessage();
+        if (pesan == null && e.getCause() != null) pesan = e.getCause().toString();
+        if (pesan == null) pesan = e.toString();
+        return TeksUI.t("Gagal: ") + pesan + "\n" + "\n" + TeksUI.t("Rincian: ")
+                + new File(bin, "log-build.txt");
+    }
+
     private void kirim(final int type, final String msg) {
         log.append("[").append(type).append("] ").append(msg).append('\n');
+        // Flush per tahap: bila proses dibunuh sistem di tengah compiler,
+        // log-build.txt tetap menunjukkan tahap terakhir, bukan log lama.
+        simpanLog(new File(projectDir, "bin"));
+        if (listener == null) return;
+        if (langsung) {
+            listener.onEvent(type, msg);
+            return;
+        }
         main.post(new Runnable() {
             @Override
             public void run() {
@@ -113,6 +159,16 @@ public class BangunLokal {
 
     private void simpanLog(File bin) {
         try {
+            // Log compiler dapat membesar sangat cepat. Simpan awal dan
+            // ekornya (error utama biasanya di akhir) agar penulisan per
+            // tahap dan pembacaan UI tidak membekukan aplikasi.
+            if (log.length() > 1000000) {
+                String awal = log.substring(0, 100000);
+                String akhir = log.substring(log.length() - 700000);
+                log.setLength(0);
+                log.append(awal).append("\n").append(TeksUI.t("...(log dipotong)"))
+                        .append("\n").append(akhir);
+            }
             bin.mkdirs();
             FileOutputStream o = new FileOutputStream(new File(bin, "log-build.txt"));
             o.write(log.toString().getBytes("UTF-8"));
@@ -377,7 +433,9 @@ public class BangunLokal {
     // ------------------------------------------------------------------ alur utama
 
     private String jalankan() throws Exception {
-        kirim(PROGRESS, TeksUI.t("Membaca data proyek..."));
+        if (tokenBatal != null) tokenBatal.periksa();
+        kirim(PROGRESS, TeksUI.t("Membaca data proyek: ") + hitungBerkasProyek(projectDir)
+                + TeksUI.t(" berkas..."));
         Info info = bacaInit();
         log.append(TeksUI.t("Aplikasi ")).append(info.appname).append(" | ").append(info.pkg).append(TeksUI.t(" | SDK "))
                 .append(info.min).append('/').append(info.target).append(TeksUI.t(" | izin ")).append(info.perms).append('\n');
@@ -393,7 +451,8 @@ public class BangunLokal {
         res.mkdirs();
 
         // 1) resource contoh + id yang sama dengan resources.arsc aplikasi ini
-        kirim(PROGRESS, TeksUI.t("Menyiapkan manifest..."));
+        if (tokenBatal != null) tokenBatal.periksa();
+        kirim(PROGRESS, TeksUI.t("Menyiapkan manifest dan resource XML..."));
         tulis(new File(res, "drawable/icon.png"), android.util.Base64.decode(PNG_1X1, 0));
         tulis(new File(res, "values/styles.xml"),
                 "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources><style name=\"app_theme\"/></resources>\n");
@@ -407,6 +466,8 @@ public class BangunLokal {
         // supaya aapt2 mengompilasinya dan R.layout / R.string bisa dipakai.
         // Berkas proyek menang bila namanya sama (mis. values/styles.xml).
         salinRes(new File(projectDir, "app/src/main/res"), res);
+        kirim(PROGRESS, TeksUI.t("Menyiapkan manifest dan resource XML: ")
+                + hitungBerkas(res) + TeksUI.t(" berkas resource..."));
 
         String[][] ids = {{"drawable", "icon"}, {"style", "app_theme"}, {"xml", "accessibility_service_config"},
                 {"xml", "androlua_filepaths"}};
@@ -433,8 +494,12 @@ public class BangunLokal {
         File javaDir = new File(work, "java");
         File flat = new File(work, "compiled.zip");
         File base = new File(work, "base.apk");
+        if (tokenBatal != null) tokenBatal.periksa();
+        kirim(PROGRESS, TeksUI.t("Mengompilasi XML dan resource: ")
+                + hitungBerkas(res) + TeksUI.t(" berkas (aapt2)..."));
         jalankanAapt2(lib, aapt2, "compile", "--dir", res.getPath(), "-o", flat.getPath());
-        kirim(PROGRESS, TeksUI.t("Mengompilasi manifest (aapt2)..."));
+        if (tokenBatal != null) tokenBatal.periksa();
+        kirim(PROGRESS, TeksUI.t("Menghubungkan manifest dan resource (aapt2)..."));
         // Argumen link dibangun dinamis: proyek Compose menambah -R + --extra-packages
         // untuk tiap pustaka Compose (lihat siapkanResCompose), supaya aapt2
         // membuat R.java pustaka (androidx.compose.ui.R, dst.) dengan ID yang
@@ -479,19 +544,21 @@ public class BangunLokal {
         // tipe lain. Diisi BangunPython.siapkanRuntime() lalu dibaca rakit().
         File dirPython = null;
         if ("java".equals(info.tipe) || "html".equals(info.tipe) || "situs".equals(info.tipe)) {
-            kirim(PROGRESS, TeksUI.t("Mengompilasi proyek Java..."));
+            kirim(PROGRESS, TeksUI.t("Menyiapkan compiler Java (ECJ + D8)..."));
             List<File> rJava = new ArrayList<File>();
             kumpulBerakhiran(javaDir, ".java", rJava);
-            dexProyek = java.util.Collections.singletonList(BangunJava.kompilasiUntukRakit(ctx, projectDir, rJava));
+            dexProyek = java.util.Collections.singletonList(BangunJava.kompilasiUntukRakit(
+                    ctx, projectDir, rJava, pendengarJava(), tokenBatal));
             log.append(BangunJava.ringkasanKompilasiTerakhir());
         } else if ("kotlin".equals(info.tipe)) {
-            kirim(PROGRESS, TeksUI.t("Mengompilasi proyek Kotlin..."));
+            kirim(PROGRESS, TeksUI.t("Menyiapkan compiler Kotlin (kotlinc 1.9.24 + ECJ + D8)..."));
             List<File> rJava = new ArrayList<File>();
             kumpulBerakhiran(javaDir, ".java", rJava);
-            dexProyek = java.util.Collections.singletonList(BangunKotlin.kompilasiUntukRakit(ctx, projectDir, rJava));
+            dexProyek = java.util.Collections.singletonList(BangunKotlin.kompilasiUntukRakit(
+                    ctx, projectDir, rJava, pendengarKotlin(), tokenBatal));
             log.append(BangunKotlin.ringkasanKompilasiTerakhir());
         } else if ("python".equals(info.tipe)) {
-            kirim(PROGRESS, TeksUI.t("Mengompilasi proyek Python (Chaquopy)..."));
+            kirim(PROGRESS, TeksUI.t("Menyiapkan compiler Java (ECJ + D8)..."));
             List<File> rJava = new ArrayList<File>();
             kumpulBerakhiran(javaDir, ".java", rJava);
             // Proyek Python lama mengimpor com.androlua.R. Supaya proyek
@@ -502,27 +569,34 @@ public class BangunLokal {
             if (aliasR != null) rJava.add(aliasR);
             File kerjaPython = new File(work, "python");
             kerjaPython.mkdirs();
-            dexProyek = java.util.Collections.singletonList(BangunPython.kompilasiUntukRakit(ctx, projectDir, rJava, kerjaPython, info.pkg, aturanAapt, antiTamperProyek));
+            dexProyek = java.util.Collections.singletonList(BangunPython.kompilasiUntukRakit(
+                    ctx, projectDir, rJava, kerjaPython, info.pkg, aturanAapt,
+                    antiTamperProyek, pendengarJava(), tokenBatal));
             log.append(BangunJava.ringkasanKompilasiTerakhir());
+            if (tokenBatal != null) tokenBatal.periksa();
             kirim(PROGRESS, TeksUI.t("Menyiapkan runtime Python (Chaquopy)..."));
             dirPython = BangunPython.siapkanRuntime(ctx, projectDir, kerjaPython);
+            if (tokenBatal != null) tokenBatal.periksa();
             log.append(TeksUI.t("Runtime Python (Chaquopy ")).append(BangunPython.CHAQUOPY_VERSION)
                     .append(TeksUI.t(" + Python ")).append(BangunPython.PYTHON_VERSION)
                     .append(TeksUI.t(") disiapkan di ")).append(dirPython.getPath()).append('\n');
         } else if ("compose".equals(info.tipe)) {
-            kirim(PROGRESS, TeksUI.t("Mengompilasi proyek Compose (kotlinc + plugin Compose)..."));
+            kirim(PROGRESS, TeksUI.t("Menyiapkan compiler Kotlin + plugin Compose (kotlinc 1.9.24 + Compose 1.5.14)..."));
             List<File> rJava = new ArrayList<File>();
             kumpulBerakhiran(javaDir, ".java", rJava);
-            dexProyek = BangunCompose.kompilasiUntukRakit(ctx, projectDir, rJava);
+            dexProyek = BangunCompose.kompilasiUntukRakit(
+                    ctx, projectDir, rJava, pendengarCompose(), tokenBatal);
             log.append(BangunCompose.ringkasanKompilasiTerakhir());
         }
 
         // 3) rakit APK dari kerangka
+        if (tokenBatal != null) tokenBatal.periksa();
         kirim(PROGRESS, TeksUI.t("Merakit APK..."));
         File unsigned = new File(work, "unsigned.apk");
         rakit(new File(ctx.getPackageCodePath()), manifest, unsigned, lib, dexProyek, aktivitasUtama(info.tipe, info.pkg), base, dirPython, "python".equals(info.tipe));
 
         // 4) simpan APK yang belum ditandatangani (tanda tangan dilakukan terpisah: lihat Penandatangan)
+        if (tokenBatal != null) tokenBatal.periksa();
         kirim(PROGRESS, TeksUI.t("Menyimpan APK..."));
         File bin = new File(projectDir, "bin");
         bin.mkdirs();
@@ -532,6 +606,55 @@ public class BangunLokal {
 
         hapus(work);
         return out.getPath();
+    }
+
+    private BangunJava.Listener pendengarJava() {
+        return new BangunJava.Listener() {
+            @Override public void onEvent(int type, String msg) {
+                if (type == BangunJava.PROGRESS) kirim(PROGRESS, msg);
+            }
+        };
+    }
+
+    private BangunKotlin.Listener pendengarKotlin() {
+        return new BangunKotlin.Listener() {
+            @Override public void onEvent(int type, String msg) {
+                if (type == BangunKotlin.PROGRESS) kirim(PROGRESS, msg);
+            }
+        };
+    }
+
+    private BangunCompose.Listener pendengarCompose() {
+        return new BangunCompose.Listener() {
+            @Override public void onEvent(int type, String msg) {
+                if (type == BangunCompose.PROGRESS) kirim(PROGRESS, msg);
+            }
+        };
+    }
+
+    private static int hitungBerkas(File dir) {
+        if (dir == null || !dir.exists()) return 0;
+        if (dir.isFile()) return 1;
+        File[] isi = dir.listFiles();
+        if (isi == null) return 0;
+        int jumlah = 0;
+        for (File f : isi) jumlah += hitungBerkas(f);
+        return jumlah;
+    }
+
+    private static int hitungBerkasProyek(File dir) {
+        if (dir == null || !dir.exists()) return 0;
+        if (dir.isFile()) return 1;
+        File[] isi = dir.listFiles();
+        if (isi == null) return 0;
+        int jumlah = 0;
+        for (File f : isi) {
+            String nama = f.getName();
+            if (f.isDirectory() && ("bin".equals(nama) || "build".equals(nama)
+                    || ".git".equals(nama) || ".gradle".equals(nama))) continue;
+            jumlah += hitungBerkasProyek(f);
+        }
+        return jumlah;
     }
 
     /**
@@ -566,6 +689,7 @@ public class BangunLokal {
     }
 
     private void jalankanAapt2(File lib, File aapt2, String... args) throws Exception {
+        if (tokenBatal != null) tokenBatal.periksa();
         List<String> cmd = new ArrayList<String>();
         cmd.add(aapt2.getPath());
         Collections.addAll(cmd, args);
@@ -577,11 +701,19 @@ public class BangunLokal {
         for (int i = 2; i < cmd.size(); i++) log.append(cmd.get(i)).append(' ');
         log.append('\n');
         Process p = pb.start();
-        BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream(), "UTF-8"));
+        try { p.getOutputStream().close(); } catch (Throwable ignored) { }
+        if (tokenBatal != null) tokenBatal.catatProses(p);
         StringBuilder o = new StringBuilder();
-        String line;
-        while ((line = r.readLine()) != null) o.append(line).append('\n');
-        int code = p.waitFor();
+        int code;
+        try {
+            BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream(), "UTF-8"));
+            String line;
+            while ((line = r.readLine()) != null) o.append(line).append('\n');
+            code = p.waitFor();
+        } finally {
+            if (tokenBatal != null) tokenBatal.hapusProses(p);
+        }
+        if (tokenBatal != null) tokenBatal.periksa();
         log.append(o).append(TeksUI.t("keluar: ")).append(code).append('\n');
         // Output mentah lengkap sudah dicatat di log (log-build.txt); pesan
         // yang dilempar ke pengguna hanya SATU baris pertama yang relevan,
@@ -697,11 +829,20 @@ public class BangunLokal {
             throw new IOException(TeksUI.t("Resource pustaka Compose tidak ditemukan (alat/compose/compose-res.zip kosong). Coba pasang ulang aplikasi Kautsar Builder."));
         java.util.Arrays.sort(paket);
         List<String> tambahan = new ArrayList<String>();
+        int totalPaket = 0;
+        for (File p : paket) {
+            if (p.isDirectory() && new File(p, "res").isDirectory()) totalPaket++;
+        }
         int dihitung = 0;
         for (File p : paket) {
             if (!p.isDirectory()) continue;
             File resDir = new File(p, "res");
             if (!resDir.isDirectory()) continue;
+            if (tokenBatal != null) tokenBatal.periksa();
+            kirim(PROGRESS, TeksUI.t("Menghubungkan manifest dan resource Compose ")
+                    + (dihitung + 1) + "/" + totalPaket + ": " + p.getName()
+                    + " (" + hitungBerkas(resDir)
+                    + TeksUI.t(" berkas resource)..."));
             File flat = new File(work, "compose-" + p.getName() + ".zip");
             jalankanAapt2(lib, aapt2, "compile", "--dir", resDir.getPath(), "-o", flat.getPath());
             tambahan.add("-R");
@@ -786,7 +927,17 @@ public class BangunLokal {
                     din.close();
                     idx++;
                 }
+                if (tokenBatal != null) tokenBatal.periksa();
+                long bitaDex = 0L;
+                for (byte[] d : dexLama) bitaDex += d.length;
+                for (byte[] d : dexTambahan) bitaDex += d.length;
+                kirim(PROGRESS, TeksUI.t("Merakit APK: menggabungkan ")
+                        + (dexLama.size() + dexTambahan.size())
+                        + TeksUI.t(" berkas DEX (") + bitaDex + TeksUI.t(" bita)..."));
                 Map<String, byte[]> gabungan = BangunJava.gabungDex(ctx, dexLama, dexTambahan);
+                if (tokenBatal != null) tokenBatal.periksa();
+                kirim(PROGRESS, TeksUI.t("Merakit APK: ") + gabungan.size()
+                        + TeksUI.t(" berkas DEX hasil gabungan..."));
                 for (Map.Entry<String, byte[]> e : gabungan.entrySet()) {
                     tambah(zos, cnt, e.getKey(), e.getValue(), true);
                     ditulis.add(e.getKey());

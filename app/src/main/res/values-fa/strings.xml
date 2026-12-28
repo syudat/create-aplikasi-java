@@ -73,4 +73,5 @@
     <string name="label_ubah_arsitektur_proyek">تغییر معماری پروژه</string>
     <string name="label_wear_os_tv">Wear OS &amp; TV</string>
     <string name="label_widget_wallpaper">ویجت‌ها و تصاویر پس‌زمینه</string>
+    <string name="label_proses_build">Proses Build</string>
 </resources>

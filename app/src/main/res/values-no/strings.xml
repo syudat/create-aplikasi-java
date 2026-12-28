@@ -73,4 +73,5 @@
     <string name="label_ubah_arsitektur_proyek">Endre prosjektarkitektur</string>
     <string name="label_wear_os_tv">Wear OS og TV</string>
     <string name="label_widget_wallpaper">Widgeter og bakgrunn</string>
+    <string name="label_proses_build">Proses Build</string>
 </resources>

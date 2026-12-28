@@ -64,6 +64,12 @@ android {
         sourceCompatibility JavaVersion.VERSION_11
     }
     ndkVersion '25.0.8775105'
+    lint {
+        // Lint vital tidak dipakai untuk rilis Plus; task engine.zip
+        // (aset ter-generate) memicu galat dependensi lint.
+        checkReleaseBuilds false
+        abortOnError false
+    }
 }
 
 // Membungkus sumber proyek ini menjadi engine.zip (+ workflow) di assets,

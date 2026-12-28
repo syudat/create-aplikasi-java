@@ -136,7 +136,7 @@ public class TemplateDasar {
         return gabung("\n", "      <nav>", "        <a href=\"index.html\">Beranda</a>", TeksUI.t("        <a href=\"tentang.html\">Tentang</a>"), "        <a href=\"kontak.html\">Kontak</a>", "      </nav>");
     }
     public static String templateHtmlIndex(Param p) {
-        return gabung("\n", "<!DOCTYPE html>", "<html lang=\"id\">", "<head>", "  <meta charset=\"UTF-8\">", "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">", (("  <title>" + p.name) + "</title>"), "  <link rel=\"stylesheet\" href=\"style.css\">", "</head>", "<body>", (("  <h1>Halo dari " + p.name) + "</h1>"), TeksUI.t("  <p>Ini proyek HTML. JavaScript sudah diaktifkan di WebView aplikasi ini.</p>"), TeksUI.t("  <button id=\"tombol\">Tekan saya</button>"), "  <script src=\"script.js\"></script>", "</body>", "</html>", "");
+        return gabung("\n", "<!DOCTYPE html>", "<html lang=\"id\">", "<head>", "  <meta charset=\"UTF-8\">", "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">", (("  <title>" + p.name) + "</title>"), "  <link rel=\"stylesheet\" href=\"style.css\">", "</head>", "<body>", (("  <h1>Halo dari " + p.name) + "</h1>"), TeksUI.t("  <p>Ini proyek HTML. JavaScript sudah diaktifkan di WebView aplikasi ini.</p>"), "  <button id=\"tombol\">Tekan saya</button>", "  <script src=\"script.js\"></script>", "</body>", "</html>", "");
     }
     public static String templateHtmlCss(Param p) {
         return gabung("\n", "body {", "  font-family: sans-serif;", "  padding: 16px;", "  background: #ffffff;", "  color: #222222;", "}", "");

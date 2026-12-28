@@ -240,6 +240,31 @@ public class BangunJava {
         List<File> javaFiles = new ArrayList<File>();
         ringkasanTerakhir = "";
         kumpulJava(projectDir, javaFiles);
+        // Perbaikan otomatis proyek game lama: template kuis/tebak
+        // angka pernah diterjemahkan sampai nama variabelnya ikut
+        // berubah (ANSWER/button/questions) padahal field-nya tetap
+        // Indonesia, sehingga ECJ gagal. Berkas proyek Master tidak
+        // diubah; salinan sementara di cache yang diperbaiki.
+        for (int i = 0; i < javaFiles.size(); i++) {
+            File f = javaFiles.get(i);
+            try {
+                String isi = new String(bacaBerkas(f), "UTF-8");
+                if (isi.contains("JAWABAN") && isi.contains("ANSWER[")) {
+                    String perbaiki = isi
+                            .replace("ANSWER[number - 1]", "JAWABAN[nomor - 1]")
+                            .replace("button[i].setText(\"Play Again\")",
+                                    "tombol[i].setText(\"Main Lagi\")")
+                            .replace("questions.setText(\"Quiz finished. Your score \" + score + \" from \" + NUMBER_QUESTIONS",
+                                    "soal.setText(\"Kuis selesai. Skormu \" + skor + \" dari \" + JUMLAH_SOAL")
+                            .replace("status.setText(\"Incorrect. Correct answer: \"",
+                                    "status.setText(\"Salah. Jawaban benar: \"");
+                    File salinan = new File(cache, "perbaikan-" + f.getName());
+                    tulisBerkas(salinan, perbaiki.getBytes("UTF-8"));
+                    javaFiles.set(i, salinan);
+                }
+            } catch (Throwable ignored) {
+            }
+        }
         int jumlahR = sumberTambahan == null ? 0 : sumberTambahan.size();
         if (sumberTambahan != null) javaFiles.addAll(sumberTambahan);
         if (javaFiles.isEmpty())
@@ -389,6 +414,28 @@ public class BangunJava {
         for (File f : fs) {
             if (f.isDirectory()) kumpulBerakhiran(f, akhiran, out);
             else if (f.getName().endsWith(akhiran)) out.add(f);
+        }
+    }
+
+    private static byte[] bacaBerkas(File f) throws IOException {
+        java.io.FileInputStream in = new java.io.FileInputStream(f);
+        try {
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[65536];
+            int n;
+            while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+            return out.toByteArray();
+        } finally {
+            in.close();
+        }
+    }
+
+    private static void tulisBerkas(File f, byte[] data) throws IOException {
+        java.io.FileOutputStream o = new java.io.FileOutputStream(f);
+        try {
+            o.write(data);
+        } finally {
+            o.close();
         }
     }
 

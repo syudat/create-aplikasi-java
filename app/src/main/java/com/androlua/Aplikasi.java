@@ -69,19 +69,33 @@ public class Aplikasi extends Application {
             System.exit(10);
             return;
         }
-        if (!periksaKeutuhanString()) {
-            // String/panduan diubah oleh pihak lain: tolak berjalan.
-            try {
-                android.widget.Toast.makeText(this,
-                        TeksUI.t("Aplikasi ini telah diubah sehingga tidak dapat dijalankan."),
-                        android.widget.Toast.LENGTH_LONG).show();
-            } catch (Throwable t) {
-                // abaikan: tetap berhenti di bawah
+        // Pemeriksaan keutuhan string/panduan (50 bahasa) berjalan di
+        // latar sesudah layar pertama, supaya bukaan pertama tidak
+        // lemot; hasil lolos dicache per pemasangan seperti sebelumnya.
+        // Bila terbukti diubah, aplikasi tetap dihentikan.
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                if (!periksaKeutuhanString()) {
+                    new android.os.Handler(android.os.Looper.getMainLooper())
+                            .post(new Runnable() {
+                                @Override
+                                public void run() {
+                                    try {
+                                        android.widget.Toast.makeText(Aplikasi.this,
+                                                TeksUI.t("Aplikasi ini telah diubah sehingga tidak dapat dijalankan."),
+                                                android.widget.Toast.LENGTH_LONG).show();
+                                    } catch (Throwable t) {
+                                        // abaikan: tetap berhenti di bawah
+                                    }
+                                    android.os.Process.killProcess(
+                                            android.os.Process.myPid());
+                                    System.exit(10);
+                                }
+                            });
+                }
             }
-            android.os.Process.killProcess(android.os.Process.myPid());
-            System.exit(10);
-            return;
-        }
+        }, "keutuhan-string").start();
         CrashHandler crashHandler = CrashHandler.getInstance();
         // Daftarkan crashHandler
         crashHandler.init(getApplicationContext());

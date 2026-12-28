@@ -1,32 +1,48 @@
-# Aturan R8/ProGuard Kautsar Builder — disiapkan 2026-11-23 (Tahap 4).
-#
-# STATUS: minifyEnabled masih false di build.gradle. Berkas ini sudah
-# disambungkan lewat proguardFiles supaya siap; menyalakan minify WAJIB
-# lewat build GitHub Actions + uji HP dulu, karena aplikasi ini sarat
-# pemanggilan reflektif (mesin Lua memanggil kelas Java menurut nama,
-# JNI terminal, dan kelas kerangka bawaan di paket android.*).
-# Mengaktifkan tanpa uji berisiko membuang kelas yang dipakai diam-diam.
-#
-# Prinsip aman: pertahankan SEMUA nama kelas paket aplikasi dan paket
-# bawaan; R8 hanya boleh membuang kode yang terbukti tidak terjangkau
-# dari titik masuk ini — dan itupun setelah uji HP lolos.
+# Aturan R8 Kausar APK Builder Plus — dinyalakan 2026-12-29 atas
+# perintah Master: Plus sendiri di-shrink/obfuscate supaya lebih
+# ringan dan nama kelas tidak mudah dibaca/diubah orang.
+# Obfuscation bukan enkripsi penuh; APK tetap bisa dibongkar.
+# Komponen manifest dijaga otomatis aturan aapt2 AGP. Compiler
+# bawaan berjalan dari aset jar/dex terpisah, bukan kelas Plus.
 
-# Titik masuk sistem
 -keep class com.androlua.Aplikasi { *; }
 -keep class com.androlua.PerisaiAplikasi { *; }
-
-# Semua kelas aplikasi: dipanggil menurut nama oleh Lua/JNI/refleksi
--keep class com.androlua.** { *; }
+-keep class com.androlua.Perisai { *; }
+-keep class android.** { *; }
 -keep class com.nirenr.** { *; }
 -keep class novan.** { *; }
-
-# Kelas kerangka bawaan (paket android.* milik AndroLua) jangan diubah
--keep class android.** { *; }
-
-# Metode native (JNI) tidak boleh berganti nama
 -keepclasseswithmembernames class * {
     native <methods>;
 }
-
-# Atribut untuk refleksi dan anotasi
--keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+-keep class * extends android.app.Activity { <init>(); }
+-keep class * extends android.app.Service { <init>(); }
+-keep class * extends android.content.BroadcastReceiver { <init>(); }
+-keep class * extends android.content.ContentProvider { <init>(); }
+-keep class * extends android.view.View {
+    <init>(android.content.Context);
+    <init>(android.content.Context, android.util.AttributeSet);
+    <init>(android.content.Context, android.util.AttributeSet, int);
+}
+-keepclassmembers class * {
+    public void *(android.view.View);
+}
+-keepclassmembers enum * {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+-keepclassmembers class * implements android.os.Parcelable {
+    public static final ** CREATOR;
+}
+-keepclassmembers class * implements java.io.Serializable {
+    static final long serialVersionUID;
+    private static final java.io.ObjectStreamField[] serialPersistentFields;
+    !static !transient <fields>;
+    private void writeObject(java.io.ObjectOutputStream);
+    private void readObject(java.io.ObjectInputStream);
+    java.lang.Object writeReplace();
+    java.lang.Object readResolve();
+}
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,RuntimeVisibleAnnotations,AnnotationDefault
+-keepclassmembers class **.R$* {
+    public static <fields>;
+}

@@ -1,4 +1,4 @@
-package com.androlua;
+package app.perisai;
 
 import android.app.Activity;
 import android.app.Application;

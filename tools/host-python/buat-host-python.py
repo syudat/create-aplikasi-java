@@ -3,7 +3,7 @@
 
 Jar ini hanya berisi kelas host minimal untuk APK hasil Python bersih
 (struktur Lite): android.content.FileProvider (dideklarasikan manifest
-template) dan com.androlua.Perisai/PerisaiAplikasi (anti tamper).
+template) dan app.perisai.Perisai/PerisaiAplikasi (anti tamper).
 PerisaiAplikasi di sini mewarisi android.app.Application langsung, BUKAN
 Aplikasi milik Plus, supaya hasil Python tidak membawa kerangka Plus.
 
@@ -22,8 +22,8 @@ ANDROID_JAR = os.path.join(AKAR, "app", "src", "main", "assets", "alat", "androi
 KELUAR = os.path.join(AKAR, "app", "src", "main", "assets", "alat", "host-python.jar")
 SUMBER = [
     os.path.join(SRC, "android", "content", "FileProvider.java"),
-    os.path.join(SRC, "com", "androlua", "Perisai.java"),
-    os.path.join(SRC, "com", "androlua", "PerisaiAplikasi.java"),
+    os.path.join(SRC, "app", "perisai", "Perisai.java"),
+    os.path.join(SRC, "app", "perisai", "PerisaiAplikasi.java"),
 ]
 
 

@@ -59,6 +59,10 @@ public class BangunKotlin {
      *  tidak disimpan di folder proyek, jadi tidak ikut terkumpul oleh kumpulJava. */
     private final List<File> sumberTambahan;
     private final Listener listener;
+    private String paketProyek;
+    private File aturanAapt;
+    private boolean antiTamper;
+    private int minApi = 21;
     private final boolean langsung;
     private final KeadaanBangun.TokenBatal tokenBatal;
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -87,14 +91,26 @@ public class BangunKotlin {
     }
 
     /** Dipakai BangunLokal (sinkron, di thread sendiri): kompilasi .kt+.java -> dex tanpa UI progress. */
-    static byte[] kompilasiUntukRakit(Context ctx, File projectDir, List<File> sumberTambahan) throws Exception {
+    static R8Bersih.Hasil kompilasiUntukRakit(Context ctx, File projectDir, List<File> sumberTambahan) throws Exception {
         return new BangunKotlin(ctx, projectDir, null, sumberTambahan).jalankan();
     }
 
-    static byte[] kompilasiUntukRakit(Context ctx, File projectDir, List<File> sumberTambahan,
+    static R8Bersih.Hasil kompilasiUntukRakit(Context ctx, File projectDir, List<File> sumberTambahan,
                                       Listener listener, KeadaanBangun.TokenBatal tokenBatal)
             throws Exception {
         return new BangunKotlin(ctx, projectDir, listener, sumberTambahan, true, tokenBatal).jalankan();
+    }
+
+    static R8Bersih.Hasil kompilasiBersih(Context ctx, File projectDir, List<File> sumberTambahan,
+                                          String paketProyek, File aturanAapt, boolean antiTamper,
+                                          int minApi, Listener listener,
+                                          KeadaanBangun.TokenBatal tokenBatal) throws Exception {
+        BangunKotlin b = new BangunKotlin(ctx, projectDir, listener, sumberTambahan, true, tokenBatal);
+        b.paketProyek = paketProyek;
+        b.aturanAapt = aturanAapt;
+        b.antiTamper = antiTamper;
+        b.minApi = minApi;
+        return b.jalankan();
     }
 
     private void kirim(final int type, final String msg) {
@@ -113,7 +129,7 @@ public class BangunKotlin {
 
     // ------------------------------------------------------------------ alur utama
 
-    private byte[] jalankan() throws Exception {
+    private R8Bersih.Hasil jalankan() throws Exception {
         // Compiler Kotlin DEX 038 hanya bisa dimuat Android 8.0 (API 26)
         // ke atas; di bawah itu DexClassLoader gagal samar, jadi beri
         // pesan jelas. Jalur Java/HTML/Situs/Python tidak terpengaruh.
@@ -162,7 +178,6 @@ public class BangunKotlin {
             throw new IOException(TeksUI.t("Compiler Kotlin rusak/tidak bisa dimuat (kotlin-compiler-dex.jar mungkin rusak). Coba pasang ulang aplikasi Kautsar Builder."), e);
         }
         Object eclCl = buatDexClassLoader(ecjJar.getPath() + File.pathSeparator + stubJar.getPath(), odex, induk);
-        Object r8Cl = buatDexClassLoader(r8Jar, odex, induk);
 
         // kotlin-home tiruan: compiler mencari kotlin-stdlib.jar di <kotlin-home>/lib.
         // Isinya salinan aset (bukan dari compiler-dex, supaya kotlinc bisa membacanya sebagai jar biasa).
@@ -217,15 +232,12 @@ public class BangunKotlin {
 
         // 4) dex hasil kompilasi (ECJ + kotlinc + stdlib) dengan D8 (R8 dalam mode dexer saja)
         if (tokenBatal != null) tokenBatal.periksa();
-        kirim(PROGRESS, TeksUI.t("Mengompilasi DEX (D8)..."));
+        kirim(PROGRESS, TeksUI.t("Mengompilasi DEX (R8)..."));
         List<File> classFiles = new ArrayList<File>();
         kumpulBerakhiran(javaOut, ".class", classFiles);
         kumpulBerakhiran(kotlinOut, ".class", classFiles);
-        // Kelas R hasil aapt2 jangan ikut di-dex (lihat BangunJava.buangKelasR):
-        // dex kerangka sudah berisi com.androlua.R yang sama.
-        BangunJava.buangKelasR(classFiles);
         if (classFiles.isEmpty()) throw new IOException(TeksUI.t("kotlinc/ECJ tidak menghasilkan berkas .class"));
-        kirim(PROGRESS, TeksUI.t("Mengompilasi DEX (D8) dari ") + classFiles.size()
+        kirim(PROGRESS, TeksUI.t("Mengompilasi DEX (R8) dari ") + classFiles.size()
                 + TeksUI.t(" berkas .class..."));
 
         // Proyek Kotlin WAJIB punya kelas MainActivity (peluncur di manifest).
@@ -242,20 +254,23 @@ public class BangunKotlin {
                     + TeksUI.t("(atau MainActivity.java) berisi kelas MainActivity turunan android.app.Activity ")
                     + TeksUI.t("di paket proyek, lalu bangun lagi."));
 
-        List<Path> programPaths = new ArrayList<Path>();
-        for (File f : classFiles) programPaths.add(f.toPath());
-        programPaths.add(stdlibJar.toPath());
-
-        File dexOut = new File(cache, "dexout");
-        dexOut.mkdirs();
-        jalankanD8(r8Cl, programPaths, androidJar.toPath(), dexOut);
-
-        File hasil = new File(dexOut, "classes.dex");
-        if (!hasil.isFile()) throw new IOException(TeksUI.t("D8 tidak menghasilkan classes.dex"));
-        byte[] data = BangunLokal.baca(hasil);
+        R8Bersih.Opsi opsi = new R8Bersih.Opsi();
+        opsi.cache = cache;
+        opsi.androidJar = androidJar;
+        opsi.classFiles = classFiles;
+        opsi.programJars.add(stdlibJar);
+        opsi.minApi = minApi;
+        opsi.paketProyek = paketProyek;
+        opsi.aturanAapt = aturanAapt;
+        opsi.projectDir = projectDir;
+        opsi.antiTamper = antiTamper;
+        opsi.kotlin = true;
+        R8Bersih.Hasil hasil = R8Bersih.jalankan(ctx, opsi);
         if (tokenBatal != null) tokenBatal.periksa();
-        kirim(PROGRESS, TeksUI.t("Kompilasi Kotlin selesai (") + data.length + TeksUI.t(" bita dex)."));
-        return data;
+        long totalDex = 0;
+        for (byte[] d : hasil.dex) totalDex += d.length;
+        kirim(PROGRESS, TeksUI.t("Kompilasi Kotlin selesai (") + totalDex + TeksUI.t(" bita dex)."));
+        return hasil;
     }
 
     // ------------------------------------------------------------------ ECJ (.java)
@@ -367,30 +382,6 @@ public class BangunKotlin {
                     : TeksUI.t("(compiler tidak menulis rincian; lihat log-build.txt)");
             throw new IOException(TeksUI.t("Kompilasi Kotlin gagal (") + exitCode + "):\n" + rincian);
         }
-    }
-
-    // ------------------------------------------------------------------ D8 (dex)
-
-    /** Dex dengan D8 (pola yang sama seperti BangunJava.jalankan / gabungDex). */
-    private static void jalankanD8(Object r8Cl, List<Path> programPaths, Path androidJar, File dexOut) throws Exception {
-        Class<?> cD8Command = loadClass(r8Cl, "com.android.tools.r8.D8Command");
-        Class<?> cD8 = loadClass(r8Cl, "com.android.tools.r8.D8");
-        Class<?> cOutputMode = loadClass(r8Cl, "com.android.tools.r8.OutputMode");
-
-        Object builder = cD8Command.getMethod("builder").invoke(null);
-        Class<?> cBuilder = builder.getClass();
-        cBuilder.getMethod("addProgramFiles", Path[].class).invoke(builder, (Object) programPaths.toArray(new Path[0]));
-        cBuilder.getMethod("addLibraryFiles", Path[].class).invoke(builder, (Object) new Path[]{androidJar});
-        cBuilder.getMethod("setMinApiLevel", int.class).invoke(builder, 21);
-        Object dexIndexed = null;
-        for (Object c : cOutputMode.getEnumConstants()) {
-            if (c.toString().equals("DexIndexed")) dexIndexed = c;
-        }
-        if (dexIndexed == null) throw new IOException(TeksUI.t("OutputMode.DexIndexed tidak ditemukan"));
-        cBuilder.getMethod("setOutput", Path.class, cOutputMode).invoke(builder, dexOut.toPath(), dexIndexed);
-        Object command = cBuilder.getMethod("build").invoke(builder);
-        Method mRun = cD8.getMethod("run", cD8Command);
-        mRun.invoke(null, command);
     }
 
     // ------------------------------------------------------------------ util (pola yang sama seperti BangunJava)

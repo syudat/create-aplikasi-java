@@ -14,6 +14,9 @@ import android.provider.Settings;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -134,16 +137,9 @@ public class JavaHomeActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         AutoUjiEmulator.mulaiBilaEmulator(this);
-        // Cadangan otomatis: pasang/batalkan jadwal mengikuti pilihan
-        // tersimpan, supaya pilihan lama langsung aktif tanpa harus
-        // membuka Pengaturan lagi. Aman dipanggil berulang.
-        try {
-            PenjadwalCadangan.pasang(this);
-        } catch (Throwable ignored) {
-        }
-        // Sinkronisasi cloud otomatis: bila aktif, jadwalkan berkala dan
-        // jalankan sekali di latar saat aplikasi dibuka (dibatasi jeda
-        // minimum di SinkronOtomatisAndroid).
+        // Cadangan otomatis ditunda sesudah layar pertama (akhir
+        // onCreate). Cloud tidak diubah sama sekali atas perintah
+        // Master; blok cloud di bawah tetap seperti semula.
         try {
             if (SinkronOtomatisAndroid.aktif(this)) {
                 SinkronOtomatisAndroid.jadwalkanBerkala(this);
@@ -184,8 +180,20 @@ public class JavaHomeActivity extends Activity {
         shell.addView(sv, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
-        LinearLayout barisTab = new LinearLayout(this);
+        // Tab bawah sungguhan: wadah TabWidget + semantik koleksi tab
+        // untuk TalkBack (role tab, posisi, status terpilih), bukan
+        // deretan tombol biasa. Ikon + label pendek, target 64dp.
+        android.widget.TabWidget barisTab = new android.widget.TabWidget(this);
         barisTab.setOrientation(LinearLayout.HORIZONTAL);
+        barisTab.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+            @Override public void onInitializeAccessibilityNodeInfo(View host,
+                    AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setCollectionInfo(AccessibilityNodeInfo.CollectionInfo.obtain(
+                        1, NAMA_TAB.length, false,
+                        AccessibilityNodeInfo.CollectionInfo.SELECTION_MODE_SINGLE));
+            }
+        });
         LinearLayout.LayoutParams lpBarisTab = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lpBarisTab.topMargin = dp(8);
@@ -195,7 +203,30 @@ public class JavaHomeActivity extends Activity {
             Button b = new Button(this);
             b.setText(namaTab(i));
             b.setContentDescription(t("Tab") + " " + namaTab(i));
-            b.setMinHeight(dp(56));
+            int[] ikonTab = {android.R.drawable.ic_menu_myplaces,
+                    android.R.drawable.ic_menu_preferences,
+                    android.R.drawable.ic_menu_gallery};
+            Drawable ikon = getResources().getDrawable(ikonTab[i]);
+            int ukuranIkon = dp(24);
+            ikon.setBounds(0, 0, ukuranIkon, ukuranIkon);
+            b.setCompoundDrawables(null, ikon, null, null);
+            b.setCompoundDrawablePadding(dp(2));
+            final int posisiTab = i;
+            b.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+                @Override public void onInitializeAccessibilityNodeInfo(View host,
+                        AccessibilityNodeInfo info) {
+                    super.onInitializeAccessibilityNodeInfo(host, info);
+                    info.setClassName("android.widget.TabWidget");
+                    info.setCollectionItemInfo(
+                            AccessibilityNodeInfo.CollectionItemInfo.obtain(
+                                    0, 1, posisiTab, 1, false, host.isSelected()));
+                    info.setSelected(host.isSelected());
+                    info.setCheckable(true);
+                    info.setChecked(host.isSelected());
+                }
+            });
+            b.setMinHeight(dp(64));
+            b.setMinWidth(dp(48));
             GayaStudio.tombol(b);
             b.setTextSize(14f);
             b.setMaxLines(2);
@@ -206,7 +237,7 @@ public class JavaHomeActivity extends Activity {
                 }
             });
             LinearLayout.LayoutParams lpTab = new LinearLayout.LayoutParams(
-                    0, dp(56), 1f);
+                    0, dp(64), 1f);
             if (i > 0) lpTab.leftMargin = dp(4);
             if (i < NAMA_TAB.length - 1) lpTab.rightMargin = dp(4);
             barisTab.addView(b, lpTab);
@@ -634,15 +665,29 @@ public class JavaHomeActivity extends Activity {
         tampilkanTab(tabAktif);
         announce(APP_NAME + TeksUI.t(", ") + TeksUI.teksArg(kodeBahasa, TeksUI.t("Versi {N}"), namaVersi())
                 + TeksUI.t(", ") + t("Tab") + " " + namaTab(tabAktif));
-        // Analitik: catat kunjungan layar utama (sekali per onCreate).
-        AnalitikActivity.catatLayar(this, t("Layar Utama"));
-        // Log crash: tampilkan log pembukaan sebelumnya yang berakhir crash.
-        tampilkanLogCrashTerakhir();
-        try {
-            com.androlua.update.PembantuPembaruan.periksaDanTampilkan(this);
-        } catch (Throwable ignored) {
-        }
-        tampilkanToastDeveloperSekali();
+        // Pekerjaan sesudah layar pertama: analitik, log crash,
+        // periksa pembaruan, jadwal cadangan/cloud. Semua ditunda
+        // sampai Beranda/tab sudah tampil.
+        final android.os.Handler penunda = new android.os.Handler(
+                android.os.Looper.getMainLooper());
+        penunda.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (isFinishing()) return;
+                try {
+                    PenjadwalCadangan.pasang(JavaHomeActivity.this);
+                } catch (Throwable ignored) {
+                }
+                AnalitikActivity.catatLayar(JavaHomeActivity.this, t("Layar Utama"));
+                tampilkanLogCrashTerakhir();
+                try {
+                    com.androlua.update.PembantuPembaruan.periksaDanTampilkan(
+                            JavaHomeActivity.this);
+                } catch (Throwable ignored) {
+                }
+                tampilkanToastDeveloperSekali();
+            }
+        }, 400);
     }
 
     private void tampilkanToastDeveloperSekali() {
@@ -679,6 +724,8 @@ public class JavaHomeActivity extends Activity {
             if (tombolTab[i] == null) continue;
             boolean aktif = i == tab;
             tombolTab[i].setSelected(aktif);
+            tombolTab[i].setTypeface(null, aktif ? Typeface.BOLD : Typeface.NORMAL);
+            tombolTab[i].setAlpha(aktif ? 1f : 0.65f);
             tombolTab[i].setContentDescription(t("Tab") + " " + namaTab(i)
                     + (aktif ? TeksUI.t(", ") + t("sedang dipilih") : ""));
         }
@@ -866,15 +913,43 @@ public class JavaHomeActivity extends Activity {
     }
 
     /** Daftar proyek langsung di Beranda, memakai pembaca proyek lama. */
+    private int generasiDaftarProyek = 0;
+
     private void muatDaftarProyekBeranda() {
         if (daftarProyekBeranda == null) return;
+        // Pindai folder proyek di latar: layar pertama (Beranda + tab)
+        // tidak menunggu IO penyimpanan di thread utama.
+        final int generasi = ++generasiDaftarProyek;
+        final String root = rootProyek();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                String hasil = "";
+                String galat = null;
+                try {
+                    hasil = InfoProyek.daftar(new File(root));
+                } catch (Throwable e) {
+                    galat = String.valueOf(e.getMessage());
+                }
+                final String hasilAkhir = hasil;
+                final String galatAkhir = galat;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (generasi != generasiDaftarProyek
+                                || daftarProyekBeranda == null || isFinishing()) return;
+                        tampilkanDaftarProyekBeranda(hasilAkhir, galatAkhir);
+                    }
+                });
+            }
+        }, "daftar-proyek").start();
+    }
+
+    private void tampilkanDaftarProyekBeranda(String hasil, String galat) {
         daftarProyekBeranda.removeAllViews();
-        String hasil = "";
-        try {
-            hasil = InfoProyek.daftar(new File(rootProyek()));
-        } catch (Throwable e) {
+        if (galat != null) {
             label(daftarProyekBeranda,
-                    TeksUI.t("Gagal memuat daftar proyek: ") + e.getMessage(), true);
+                    TeksUI.t("Gagal memuat daftar proyek: ") + galat, true);
             return;
         }
         int jumlah = 0;
@@ -1039,6 +1114,7 @@ public class JavaHomeActivity extends Activity {
         // Dari Pengaturan/Tema kembali ke Beranda; dari Beranda keluar.
         if (tabAktif != 0) {
             tampilkanTab(0);
+            if (tombolTab[0] != null) tombolTab[0].requestFocus();
             return;
         }
         finishAffinity();

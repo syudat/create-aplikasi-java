@@ -119,7 +119,7 @@ public class BangunPython {
      *  chaquopy_java.jar dan host minimal host-python.jar menjadi satu
      *  classes.dex, tanpa dex kerangka Plus. Lihat
      *  BangunJava.kompilasiUntukRakitPython. */
-    static byte[] kompilasiUntukRakit(Context ctx, File projectDir, List<File> rJava,
+    static R8Bersih.Hasil kompilasiUntukRakit(Context ctx, File projectDir, List<File> rJava,
                                       File kerja, String paketProyek, File aturanAapt,
                                       boolean antiTamper) throws Exception {
         File jar = jarChaquo(ctx, kerja);
@@ -127,7 +127,7 @@ public class BangunPython {
                 Arrays.asList(jar), paketProyek, aturanAapt, antiTamper);
     }
 
-    static byte[] kompilasiUntukRakit(Context ctx, File projectDir, List<File> rJava,
+    static R8Bersih.Hasil kompilasiUntukRakit(Context ctx, File projectDir, List<File> rJava,
                                       File kerja, String paketProyek, File aturanAapt,
                                       boolean antiTamper, BangunJava.Listener listener,
                                       KeadaanBangun.TokenBatal tokenBatal) throws Exception {

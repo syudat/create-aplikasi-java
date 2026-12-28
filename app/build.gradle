@@ -35,17 +35,23 @@ android {
     }
     buildTypes {
         release {
-            // minify (R8) SENGAJA masih false: aturan sudah disiapkan di
-            // proguard-rules.pro, tetapi menyalakannya wajib lewat build
-            // Actions + uji HP dulu (aplikasi sarat refleksi Lua/JNI).
-            minifyEnabled false
+            // R8 shrink/obfuscate + resource shrinking untuk Plus
+            // sendiri (perintah Master 2026-12-29). Aturan keep di
+            // proguard-rules.pro menjaga titik masuk/refleksi/JNI.
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             debuggable false
             jniDebuggable false
         }
         debug {
-            minifyEnabled false
-            debuggable true
+            // Asset yang diterbitkan dibangun sebagai debug dengan
+            // kunci tetap; R8 tetap dinyalakan dan debuggable false
+            // supaya nama kelas benar-benar teracak.
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            debuggable false
             jniDebuggable false
             signingConfig signingConfigs.debug
         }
@@ -67,21 +73,18 @@ def engineOut = "$buildDir/generated/engine"
 tasks.register('zipEngine', Zip) {
     onlyIf { System.getenv('SKIP_ENGINE_ZIP') == null }
     from(rootDir) {
-        exclude '**/build/**', '.gradle/**', '.git/**', '**/.cxx/**', '.idea/**',
-                'proyek/**', 'mesin/**', '*.apk', 'local.properties',
-                // Alat kompilasi khusus build DI PERANGKAT (ECJ/D8/android.jar) tidak dibutuhkan
-                // oleh GitHub Actions (Gradle di sana punya javac + compileSdk sendiri), dan
-                // ukurannya besar (puluhan MB) sehingga memperlambat/menggagalkan unggahan
-                // engine.zip dari HP. pack.py juga sudah membuang folder assets/alat/ sebelum
-                // build di CI, jadi mengecualikannya di sini tidak mengubah hasil build sama sekali.
-                'app/src/main/assets/alat/**'
+        // Mesin online bersih: hanya pack.py + host jar minimal.
+        // Source Plus tidak lagi dikirim; APK hasil online adalah
+        // proyek Gradle mandiri tanpa kerangka Plus/androlua.
+        include 'tools/pack.py'
+        include 'app/src/main/assets/alat/host-python.jar'
     }
     archiveFileName = 'engine.zip'
     destinationDirectory = file(engineOut)
 }
 tasks.register('copyWorkflow', Copy) {
     onlyIf { System.getenv('SKIP_ENGINE_ZIP') == null }
-    from("$rootDir/.github/workflows/bangun-proyek.yml")
+    from("$rootDir/tools/bangun-proyek.yml")
     into(engineOut)
 }
 android.sourceSets.main.assets.srcDir(engineOut)

@@ -42,7 +42,9 @@ public class LayananBangun extends Service {
     private static final String AKSI_MULAI = "com.androlua.bangun.MULAI";
     private static final String AKSI_BATAL = "com.androlua.bangun.BATAL";
     private static final String AKSI_TANDATANGANI = "com.androlua.bangun.TANDATANGANI";
+    private static final String AKSI_ULANGI = "com.androlua.bangun.ULANGI";
     private static final String KANAL = "proses_build";
+    private static final String KANAL_GAGAL = "build_gagal";
     private static final String PREF = "proses_bangun";
     private static final int NOTIF_DASAR = 73000;
 
@@ -124,6 +126,23 @@ public class LayananBangun extends Service {
         it.putExtra(EXTRA_ID, id);
         mulaiLayanan(ctx, it);
         return id;
+    }
+
+    /** Coba lagi dari notifikasi error: hanya build gagal/batal tanpa
+     *  tanda tangan pribadi (tidak melewati pilihan/kata sandi) dan
+     *  mulai() mencegah build ganda proyek yang sama. */
+    public static void ulangi(Context ctx, String id) {
+        Konfigurasi cfg;
+        synchronized (KUNCI) {
+            Pekerjaan p = SEMUA.get(id);
+            if (p == null) p = muat(ctx, id);
+            if (p == null || p.cfg.tandaTanganPribadi) return;
+            if (p.keadaan.status != KeadaanBangun.Status.GAGAL
+                    && p.keadaan.status != KeadaanBangun.Status.DIBATALKAN) return;
+            cfg = p.cfg;
+        }
+        hapusNotifikasi(ctx, id);
+        mulai(ctx, cfg);
     }
 
     public static void batalkan(Context ctx, String id) {
@@ -237,6 +256,10 @@ public class LayananBangun extends Service {
         String id = intent == null ? null : intent.getStringExtra(EXTRA_ID);
         if (AKSI_BATAL.equals(aksi) && id != null) {
             batalkan(this, id);
+            return START_STICKY;
+        }
+        if (AKSI_ULANGI.equals(aksi) && id != null) {
+            ulangi(this, id);
             return START_STICKY;
         }
         jalankanBerikutnya();
@@ -552,13 +575,24 @@ public class LayananBangun extends Service {
         buatKanal(ctx);
         NotificationManager nm = (NotificationManager)
                 ctx.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm != null) nm.notify(idNotifikasi(p.id), buatNotifikasi(ctx, p));
+        if (nm == null) return;
+        if (p.keadaan.status == KeadaanBangun.Status.GAGAL) {
+            // Id terpisah supaya error benar-benar memberi tahu sekali,
+            // bukan pembaruan diam notifikasi proses yang sama.
+            nm.cancel(idNotifikasi(p.id));
+            nm.notify(idNotifikasi(p.id) + 50000, buatNotifikasi(ctx, p));
+        } else {
+            nm.notify(idNotifikasi(p.id), buatNotifikasi(ctx, p));
+        }
     }
 
     public static void hapusNotifikasi(Context ctx, String id) {
         NotificationManager nm = (NotificationManager)
                 ctx.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm != null && id != null) nm.cancel(idNotifikasi(id));
+        if (nm != null && id != null) {
+            nm.cancel(idNotifikasi(id));
+            nm.cancel(idNotifikasi(id) + 50000);
+        }
     }
 
     private static int idNotifikasi(String id) {
@@ -569,17 +603,32 @@ public class LayananBangun extends Service {
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager nm = (NotificationManager)
                 ctx.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm == null || nm.getNotificationChannel(KANAL) != null) return;
-        NotificationChannel kanal = new NotificationChannel(KANAL,
-                TeksUI.t("Proses build"), NotificationManager.IMPORTANCE_LOW);
-        kanal.setDescription(TeksUI.t("Kemajuan build APK di latar belakang"));
-        nm.createNotificationChannel(kanal);
+        if (nm == null) return;
+        if (nm.getNotificationChannel(KANAL) == null) {
+            NotificationChannel kanal = new NotificationChannel(KANAL,
+                    TeksUI.t("Proses build"), NotificationManager.IMPORTANCE_LOW);
+            kanal.setDescription(TeksUI.t("Kemajuan build APK di latar belakang"));
+            nm.createNotificationChannel(kanal);
+        }
+        if (nm.getNotificationChannel(KANAL_GAGAL) == null) {
+            NotificationChannel gagal = new NotificationChannel(KANAL_GAGAL,
+                    TeksUI.t("Build gagal"), NotificationManager.IMPORTANCE_DEFAULT);
+            gagal.setDescription(TeksUI.t("Kemajuan build APK di latar belakang"));
+            nm.createNotificationChannel(gagal);
+        }
     }
 
     private static Notification buatNotifikasi(Context ctx, Pekerjaan p) {
         KeadaanBangun k = p.keadaan;
-        String judul = k.namaProyek + " (" + KeadaanBangun.labelBahasa(k.tipe) + ")";
+        boolean gagal = k.status == KeadaanBangun.Status.GAGAL;
+        String judul = (gagal ? TeksUI.t("Build gagal") + ": " : "")
+                + k.namaProyek + " (" + KeadaanBangun.labelBahasa(k.tipe) + ")";
         String isi = k.teksStatus();
+        if (gagal && k.pesan != null && !k.pesan.isEmpty()) {
+            String ringkas = k.pesan.split("\\n")[0].trim();
+            if (ringkas.length() > 300) ringkas = ringkas.substring(0, 300);
+            if (!isi.contains(ringkas)) isi += "\n" + ringkas;
+        }
         if (k.rincian != null && !k.rincian.isEmpty() && !isi.contains(k.rincian)) {
             isi += "\n" + k.rincian;
         }
@@ -589,10 +638,9 @@ public class LayananBangun extends Service {
         }
 
         Notification.Builder b;
-        if (Build.VERSION.SDK_INT >= 26) b = new Notification.Builder(ctx, KANAL);
+        if (Build.VERSION.SDK_INT >= 26) b = new Notification.Builder(ctx, gagal ? KANAL_GAGAL : KANAL);
         else b = new Notification.Builder(ctx);
-        int ikon = ctx.getResources().getIdentifier("icon", "drawable", ctx.getPackageName());
-        b.setSmallIcon(ikon != 0 ? ikon : android.R.drawable.stat_sys_download)
+        b.setSmallIcon(R.drawable.icon)
                 .setContentTitle(judul)
                 .setContentText(isi.replace('\n', ' '))
                 .setStyle(new Notification.BigTextStyle().bigText(isi))
@@ -618,6 +666,22 @@ public class LayananBangun extends Service {
                             batal, benderaPending());
             b.addAction(android.R.drawable.ic_menu_close_clear_cancel,
                     TeksUI.t("Batalkan build"), batalIntent);
+        } else if (gagal) {
+            b.addAction(android.R.drawable.ic_menu_view, TeksUI.t("Buka"),
+                    PendingIntent.getActivity(ctx, idNotifikasi(p.id) + 20000,
+                            intentProses(ctx, p.id, p.cfg.dirProyek), benderaPending()));
+            if (!p.cfg.tandaTanganPribadi) {
+                Intent ulangi = new Intent(ctx, LayananBangun.class);
+                ulangi.setAction(AKSI_ULANGI);
+                ulangi.putExtra(EXTRA_ID, p.id);
+                PendingIntent ulangiIntent = Build.VERSION.SDK_INT >= 26
+                        ? PendingIntent.getForegroundService(ctx, idNotifikasi(p.id) + 40000,
+                                ulangi, benderaPending())
+                        : PendingIntent.getService(ctx, idNotifikasi(p.id) + 40000,
+                                ulangi, benderaPending());
+                b.addAction(android.R.drawable.ic_menu_rotate, TeksUI.t("Coba lagi"),
+                        ulangiIntent);
+            }
         }
         return b.build();
     }

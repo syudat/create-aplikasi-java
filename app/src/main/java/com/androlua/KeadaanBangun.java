@@ -173,12 +173,12 @@ public final class KeadaanBangun {
             hasil.add(new Tahap("siapkan-compiler", TeksUI.t("Menyiapkan compiler Kotlin (kotlinc 1.9.24 + ECJ + D8)...")));
             hasil.add(new Tahap("kompilasi-java", TeksUI.t("Mengompilasi kode Java pendukung...")));
             hasil.add(new Tahap("kompilasi-kode", TeksUI.t("Mengompilasi kode Kotlin...")));
-            hasil.add(new Tahap("dex", TeksUI.t("Mengompilasi DEX (D8)...")));
+            hasil.add(new Tahap("dex", TeksUI.t("Mengompilasi DEX (R8)...")));
         } else if ("compose".equals(t)) {
             hasil.add(new Tahap("siapkan-compiler", TeksUI.t("Menyiapkan compiler Kotlin + plugin Compose (kotlinc 1.9.24 + Compose 1.5.14)...")));
             hasil.add(new Tahap("kompilasi-java", TeksUI.t("Mengompilasi kode Java pendukung...")));
             hasil.add(new Tahap("kompilasi-kode", TeksUI.t("Mengompilasi kode Compose...")));
-            hasil.add(new Tahap("dex", TeksUI.t("Mengompilasi DEX (D8)...")));
+            hasil.add(new Tahap("dex", TeksUI.t("Mengompilasi DEX (R8)...")));
         } else if ("python".equals(t)) {
             hasil.add(new Tahap("siapkan-compiler", TeksUI.t("Menyiapkan compiler Java (ECJ + D8)...")));
             hasil.add(new Tahap("kompilasi-kode", TeksUI.t("Mengompilasi kode host Python...")));
@@ -192,7 +192,7 @@ public final class KeadaanBangun {
                     ? TeksUI.t("Mengompilasi kode Situs Web...")
                     : TeksUI.t("Mengompilasi kode Java...");
             hasil.add(new Tahap("kompilasi-kode", label));
-            hasil.add(new Tahap("dex", TeksUI.t("Mengompilasi DEX (D8)...")));
+            hasil.add(new Tahap("dex", TeksUI.t("Mengompilasi DEX (R8)...")));
         }
 
         hasil.add(new Tahap("rakit", TeksUI.t("Merakit APK...")));

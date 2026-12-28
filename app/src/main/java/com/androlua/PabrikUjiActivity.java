@@ -331,7 +331,7 @@ public class PabrikUjiActivity extends Activity {
         // 3) Kompilasi ECJ + D8 atas salinan kerja.
         byte[] dex;
         try {
-            dex = BangunJava.kompilasiUntukRakit(this, dirKerja);
+            dex = BangunJava.kompilasiUntukRakit(this, dirKerja).dex.get(0);
         } catch (Throwable t) {
             String pesan = t.getMessage();
             if (pesan == null) pesan = t.toString();

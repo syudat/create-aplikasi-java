@@ -39,28 +39,33 @@ import java.util.zip.ZipFile;
  */
 public class PerisaiAplikasi extends Application {
 
+    /** Kategori sebab kegagalan pemeriksaan; null bila lulus.
+     *  Dibaca LayarPerisaiActivity (launcher) untuk menampilkan
+     *  layar penolakan. Proses TIDAK dibunuh diam-diam lagi. */
+    public static String sebabGagal = null;
+
     @Override
     public void onCreate() {
         super.onCreate();
-        if (!periksa()) {
-            berhenti();
+        sebabGagal = periksa();
+        if (sebabGagal != null) {
             return;
         }
         kunciLayar();
     }
 
-    /** Jalankan semua pemeriksaan. False = ada gangguan / catatan tidak sah. */
-    private boolean periksa() {
+    /** Jalankan semua pemeriksaan. Null = lulus; selain itu kategori sebab. */
+    private String periksa() {
         try {
             Perisai.Data data = bacaCatatan();
-            if (data == null) return false; // anti tamper aktif tapi catatan hilang = tidak sah
-            if (!periksaSertifikat(data)) return false;
-            if (!periksaDex(data)) return false;
-            if (!periksaDebugger()) return false;
-            if (!periksaHook()) return false;
-            return true;
+            if (data == null) return "catatan keamanan (perisai.dat) hilang atau rusak";
+            if (!periksaSertifikat(data)) return "sertifikat tanda tangan tidak cocok";
+            if (!periksaDex(data)) return "isi aplikasi (dex) berubah dari catatan";
+            if (!periksaDebugger()) return "debugger terdeteksi menempel";
+            if (!periksaHook()) return "jejak injeksi (hook) terdeteksi";
+            return null;
         } catch (Throwable t) {
-            return false;
+            return "pemeriksaan keamanan gagal dijalankan: " + t;
         }
     }
 
@@ -183,12 +188,4 @@ public class PerisaiAplikasi extends Application {
         }
     }
 
-    /** Tolak berjalan: matikan proses aplikasi sekarang juga. */
-    private void berhenti() {
-        try {
-            android.os.Process.killProcess(android.os.Process.myPid());
-        } catch (Throwable ignored) {
-        }
-        System.exit(0);
-    }
 }

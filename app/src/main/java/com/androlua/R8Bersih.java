@@ -152,9 +152,16 @@ public class R8Bersih {
         if (o.paketProyek != null && o.paketProyek.length() > 0) {
             r.append("-keep class ").append(o.paketProyek).append(".MainActivity { <init>(); }\n");
         }
-        r.append("-keep class android.content.FileProvider { <init>(); }\n");
+        // Kelas host yang disebut manifest hasil dijaga penuh, bukan
+        // hanya constructor: method override/refleksi tidak boleh
+        // ter-shrink sampai aplikasi hasil crash sebelum Activity.
+        r.append("-keep class android.content.FileProvider { *; }\n");
+        r.append("-keep class android.content.FileProvider$* { *; }\n");
         if (o.antiTamper) {
-            r.append("-keep class app.perisai.PerisaiAplikasi { <init>(); }\n");
+            r.append("-keep class app.perisai.PerisaiAplikasi { *; }\n");
+            r.append("-keep class app.perisai.Perisai { *; }\n");
+            r.append("-keep class app.perisai.Perisai$* { *; }\n");
+            r.append("-keep class app.perisai.LayarPerisaiActivity { *; }\n");
         }
         r.append("-keep class * extends android.app.Application { <init>(); }\n");
         r.append("-keep class * extends android.app.Activity { <init>(); }\n");

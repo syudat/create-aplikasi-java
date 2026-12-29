@@ -24,6 +24,7 @@ SUMBER = [
     os.path.join(SRC, "android", "content", "FileProvider.java"),
     os.path.join(SRC, "app", "perisai", "Perisai.java"),
     os.path.join(SRC, "app", "perisai", "PerisaiAplikasi.java"),
+    os.path.join(SRC, "app", "perisai", "LayarPerisaiActivity.java"),
 ]
 
 

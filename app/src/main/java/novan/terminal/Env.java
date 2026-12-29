@@ -61,13 +61,10 @@ public class Env {
         } else {
             preload = "";
         }
-        java.io.File preloadLib = new java.io.File(prefix, "lib/libtermux-exec-ld-preload.so");
-        if (!preloadLib.exists()) {
-            preloadLib = new java.io.File(prefix, "lib/libtermux-exec.so");
-        }
-        if (preloadLib.exists()) {
-            preload = preload.isEmpty() ? preloadLib.getPath() : preload + ":" + preloadLib.getPath();
-        }
+        // Pustaka preload bawaan bootstrap Termux TIDAK dipakai lagi:
+        // ia dibangun untuk prefix asli /data/data/com.termux/... dan
+        // bisa menggagalkan shell di prefix aplikasi ini. Cukup
+        // libkautsarexec.so milik aplikasi ini untuk proses anak.
         if (!preload.isEmpty()) {
             r4.put("LD_PRELOAD", preload);
         }
@@ -77,6 +74,8 @@ public class Env {
         // Termux asli yang dikodekan keras); DPKG_ADMINDIR/DPKG_DATADIR
         // mengarahkan dpkg ke data di prefix sendiri.
         r4.put("TERMUX_PREFIX", prefix.getPath());
+        r4.put("SHELL", shell());
+        r4.put("PS1", "\\w \\$ ");
         java.io.File aptConf = new java.io.File(prefix, "etc/apt/apt.conf");
         if (aptConf.isFile()) {
             r4.put("APT_CONFIG", aptConf.getPath());
@@ -94,6 +93,27 @@ public class Env {
     public static String shell() {
         File file = new File(prefix, "bin/bash");
         return file.exists() ? file.getPath() : "/system/bin/sh";
+    }
+
+    /**
+     * Perintah shell awal untuk PTY. Bash di prefix TIDAK boleh
+     * dieksekusi langsung (targetSdk 36: Android 10+ menolak execve
+     * biner di folder data aplikasi) dan tidak boleh bergantung pada
+     * LD_PRELOAD yang dimuat shell sistem. Bash dijalankan lewat
+     * linker sistem secara eksplisit; shell sistem dipakai apa adanya.
+     */
+    public static String perintahShell() {
+        File bash = new File(prefix, "bin/bash");
+        if (bash.isFile()) {
+            String linker = Process.is64Bit()
+                    ? "/system/bin/linker64" : "/system/bin/linker";
+            return linker + " " + kutip(bash.getPath());
+        }
+        return "/system/bin/sh";
+    }
+
+    static String kutip(String s) {
+        return "'" + s.replace("'", "'\\''") + "'";
     }
 
     static String[] wrap(String... strArr) {

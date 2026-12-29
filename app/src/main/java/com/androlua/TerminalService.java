@@ -74,7 +74,7 @@ public class TerminalService extends Service {
             if (!dir.isDirectory()) dir.mkdirs();
             final Pty dibuka;
             try {
-                dibuka = Pty.open(Env.shell(), dir.getAbsolutePath(), 24, 80);
+                dibuka = Pty.open(Env.perintahShell(), dir.getAbsolutePath(), 24, 80);
             } catch (Throwable t) {
                 layar.write("\r" + "\n" + TeksUI.t("Gagal membuka shell: ") + t.getMessage() + "\r\n");
                 return false;
@@ -85,6 +85,13 @@ public class TerminalService extends Service {
             }
             pty = dibuka;
             jalan = true;
+            try {
+                layar.write(TeksUI.t("Shell: ") + Env.perintahShell()
+                        + TeksUI.t(" | penolong exec: ")
+                        + (Env.adaKautsarExec(ctx) ? TeksUI.t("ada") : TeksUI.t("tidak ada"))
+                        + "\r\n");
+            } catch (Throwable ignored) {
+            }
             pembaca = new Thread(new Runnable() {
                 @Override
                 public void run() {
@@ -99,8 +106,14 @@ public class TerminalService extends Service {
                     } catch (Throwable ignored) {
                     }
                     jalan = false;
+                    int kodeKeluar = -1;
                     try {
-                        layar.write("\r" + "\n" + TeksUI.t("[Shell selesai]") + "\r" + "\n");
+                        kodeKeluar = Pty.waitFor(pty.pid);
+                    } catch (Throwable ignored) {
+                    }
+                    try {
+                        layar.write("\r" + "\n" + TeksUI.t("[Shell selesai, kode keluar ")
+                                + kodeKeluar + "]" + "\r" + "\n");
                     } catch (Throwable ignored) {
                     }
                     mintaSegarkan();

@@ -444,6 +444,7 @@ public class Penandatangan {
         // pisah yang kehilangan semua pustaka native bisa ditolak
         // dengan pesan jelas (bukan diam-diam menjadi APK yang crash).
         java.util.List<String> entriMentah = new java.util.ArrayList<String>();
+        boolean manifestPerisai = false;
         java.util.List<String> entriHasil = new java.util.ArrayList<String>();
         try {
             Enumeration<? extends ZipEntry> en = zf.entries();
@@ -453,11 +454,14 @@ public class Penandatangan {
                 if (e.isDirectory()) continue;
                 entriMentah.add(n);
                 if (isTandaTangan(n)) continue;
-                if (antiTamper && n.equals(Perisai.NAMA_ASET)) continue; // ditulis ulang di bawah
+                if (n.equals(Perisai.NAMA_ASET)) continue; // ditulis ulang di bawah bila anti tamper aktif
                 if (PisahAbi.buangEntri(n, buangAbi)) continue;
                 InputStream is = zf.getInputStream(e);
                 byte[] data = BangunLokal.bacaStream(is);
                 is.close();
+                if (n.equals("AndroidManifest.xml")) {
+                    manifestPerisai = mengandungTeks(data, "app.perisai.PerisaiAplikasi");
+                }
                 if (crcDex != null && Perisai.namaDex(n)) {
                     CRC32 c = new CRC32();
                     c.update(data);
@@ -480,6 +484,16 @@ public class Penandatangan {
         // Perbaikan 5.8: tolak APK pisah yang kehilangan pustaka native
         // ABI-nya (misalnya proyek hanya membawa .so arm64-v8a, lalu
         // APK -32bit dibuat tanpa pustaka apa pun dan crash saat dibuka).
+        // Pasangan manifest/catatan perisai wajib cocok: manifest
+        // PerisaiAplikasi tanpa perisai.dat membuat aplikasi membunuh
+        // dirinya saat dibuka. Lebih baik build gagal di sini.
+        if (manifestPerisai != antiTamper) {
+            tmp.delete();
+            throw new IOException(TeksUI.t(
+                    "Anti tamper tidak cocok: manifest memakai Perisai=")
+                    + manifestPerisai + TeksUI.t(", catatan perisai ditulis=")
+                    + antiTamper + TeksUI.t(". Build dibatalkan supaya aplikasi hasil tidak langsung keluar saat dibuka."));
+        }
         String masalahPisah = PisahAbi.periksaHasil(entriMentah, entriHasil,
                 PisahAbi.abiYangDisimpan(out.getName()));
         if (masalahPisah.length() > 0) {
@@ -527,6 +541,18 @@ public class Penandatangan {
         kirim(BangunLokal.PROGRESS, TeksUI.t("Tanda tangan APK terverifikasi (v1 dan v2): ")
                 + out.getName() + " (" + out.length() + TeksUI.t(" bita)"));
         return out.getPath();
+    }
+
+    /** Cari teks dalam manifest biner (UTF-8 maupun UTF-16LE). */
+    private static boolean mengandungTeks(byte[] data, String teks) {
+        try {
+            String utf8 = new String(data, "UTF-8");
+            if (utf8.contains(teks)) return true;
+            String utf16 = new String(data, "UTF-16LE");
+            return utf16.contains(teks);
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     /**

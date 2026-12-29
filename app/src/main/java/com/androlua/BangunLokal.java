@@ -56,6 +56,10 @@ public class BangunLokal {
     /** Anti tamper proyek ini, diisi buatManifest() dan dipakai jalur
      *  Python bersih untuk menjaga kelas PerisaiAplikasi di R8. */
     private boolean antiTamperProyek = false;
+    /** Keputusan anti tamper tunggal dari pemanggil (null = baca lama).
+     *  Nilai yang sama dipakai manifest, keep R8, dan Penandatangan
+     *  (perisai.dat) supaya manifest dan catatan tidak pernah berbeda. */
+    private Boolean antiTamperDiputuskan = null;
     private final Handler main = new Handler(Looper.getMainLooper());
 
     private BangunLokal(Context ctx, String projectDir, Listener l) {
@@ -92,8 +96,15 @@ public class BangunLokal {
      */
     public static String bangunSinkron(Context ctx, String projectDir, Listener listener,
                                        KeadaanBangun.TokenBatal tokenBatal) throws Exception {
-        return new BangunLokal(ctx, projectDir, listener, true, tokenBatal)
-                .jalankanDanCatat();
+        return bangunSinkron(ctx, projectDir, listener, tokenBatal, null);
+    }
+
+    public static String bangunSinkron(Context ctx, String projectDir, Listener listener,
+                                       KeadaanBangun.TokenBatal tokenBatal,
+                                       Boolean antiTamper) throws Exception {
+        BangunLokal b = new BangunLokal(ctx, projectDir, listener, true, tokenBatal);
+        b.antiTamperDiputuskan = antiTamper;
+        return b.jalankanDanCatat();
     }
 
     private String jalankanDanCatat() throws Exception {
@@ -390,13 +401,70 @@ public class BangunLokal {
             // kerangka Plus; catatan perisai.dat ditulis Penandatangan.
             hasil = hasil.replace("    <application\n",
                     "    <application\n        android:name=\"app.perisai.PerisaiAplikasi\"\n");
+            // Launcher menjadi layar gerbang Perisai: bila pemeriksaan
+            // gagal, sebabnya tampil di layar, bukan proses dibunuh
+            // diam-diam. Activity utama proyek jadi tidak exported.
+            hasil = hasil.replaceFirst("(?s)\\s*<intent-filter>.*?</intent-filter>", "");
+            hasil = hasil.replaceFirst("android:exported=\"true\"",
+                    "android:exported=\"false\"");
+            String gerbang = "        <activity\n"
+                    + "            android:name=\"app.perisai.LayarPerisaiActivity\"\n"
+                    + "            android:label=\"" + xml(i.appname) + "\"\n"
+                    + "            android:exported=\"true\">\n"
+                    + "            <intent-filter>\n"
+                    + "                <action android:name=\"android.intent.action.MAIN\" />\n"
+                    + "                <category android:name=\"android.intent.category.LAUNCHER\" />\n"
+                    + "            </intent-filter>\n"
+                    + "            <meta-data android:name=\"app.perisai.activity_utama\"\n"
+                    + "                android:value=\"" + aktivitasUtama(i.tipe, i.pkg) + "\" />\n"
+                    + "        </activity>\n";
+            hasil = hasil.replace("{{EXTRA_COMPONENTS}}", gerbang + "{{EXTRA_COMPONENTS}}")
+                    .replace("    </application>", gerbang + "    </application>");
             log.append(TeksUI.t("Anti tamper aktif untuk proyek ini.") + "\n");
+        }
+        if (!proyekMemakaiFileProvider()) {
+            // Provider diinisialisasi sebelum Activity; proyek yang
+            // tidak memakainya tidak boleh membawa titik crash itu.
+            hasil = hasil.replaceAll(
+                    "(?s)\\s*<provider\\b[^>]*android:name=\"android\\.content\\.FileProvider\"[^>]*(?:/>|>.*?</provider>)",
+                    "");
         }
         return hasil;
     }
 
+    /** true bila manifest/kode proyek merujuk FileProvider. */
+    private boolean proyekMemakaiFileProvider() {
+        try {
+            java.util.List<File> berkas = new java.util.ArrayList<File>();
+            kumpulBerkasTeks(new File(projectDir, "app/src/main"), berkas);
+            for (File f : berkas) {
+                String isi = new String(baca(f), "UTF-8");
+                if (isi.contains("FileProvider")) return true;
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
+    }
+
+    private static void kumpulBerkasTeks(File dir, java.util.List<File> out) {
+        File[] fs = dir.listFiles();
+        if (fs == null) return;
+        for (File f : fs) {
+            if (f.isDirectory()) {
+                kumpulBerkasTeks(f, out);
+            } else {
+                String n = f.getName().toLowerCase(java.util.Locale.ROOT);
+                if (n.endsWith(".java") || n.endsWith(".kt") || n.endsWith(".py")
+                        || n.endsWith(".xml")) {
+                    out.add(f);
+                }
+            }
+        }
+    }
+
     /** Anti tamper untuk proyek ini? settings.gradle proyek menang atas bawaan Pengaturan. */
     private boolean antiTamperAktif() {
+        if (antiTamperDiputuskan != null) return antiTamperDiputuskan.booleanValue();
         try {
             SetelanProyek.Setelan s = SetelanProyek.baca(projectDir);
             if (s.adaAntiTamper) return s.antiTamper;
@@ -1052,8 +1120,18 @@ public class BangunLokal {
             c.update(data);
             e.setCrc(c.getValue());
             long header = 30 + name.getBytes("UTF-8").length;
-            int pad = (int) ((4 - ((cnt.n + header) % 4)) % 4);
-            if (pad > 0) e.setExtra(new byte[pad]);
+            // Extra field alignment yang sah: header ID 0xd935 +
+            // ukuran + byte nol, total dipilih agar data STORED
+            // mulai pada kelipatan 4. Bukan byte nol mentah.
+            int sisa = (int) ((cnt.n + header) % 4);
+            int totalExtra = (4 - sisa) % 4;
+            if (totalExtra < 4) totalExtra += 4;
+            byte[] extra = new byte[totalExtra];
+            extra[0] = 0x35;
+            extra[1] = (byte) 0xd9;
+            extra[2] = (byte) (totalExtra - 4);
+            extra[3] = 0;
+            e.setExtra(extra);
         }
         zos.putNextEntry(e);
         zos.write(data);

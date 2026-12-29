@@ -330,7 +330,8 @@ public class LayananBangun extends Service {
                             }
                         }, PengaturanActivity.keamananGithub(this), p.token);
             } else {
-                mentah = BangunLokal.bangunSinkron(this, p.cfg.dirProyek, pendengar, p.token);
+                mentah = BangunLokal.bangunSinkron(this, p.cfg.dirProyek, pendengar, p.token,
+                        Boolean.valueOf(p.cfg.antiTamper));
             }
             p.token.periksa();
             p.keadaan.apkMentah = mentah;

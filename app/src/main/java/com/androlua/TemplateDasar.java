@@ -222,12 +222,83 @@ public class TemplateDasar {
         // (main.py contoh menampilkan Toast, wajib thread utama).
         // Galat dari main() ditampilkan di layar, tidak membuat aplikasi
         // macet atau tertutup diam-diam.
-        String badan = gabung("\n", "        setContentView(R.layout.activity_main);", TeksUI.t("        // Teks contoh di layar utama (isinya di res/values/strings.xml)."), "        final TextView judul = (TextView) findViewById(R.id.judul);", "        if (judul != null) judul.setText(R.string.teks_contoh);", "        if (judul != null) judul.append(\"\\nMemulai Python...\");", "        new Thread(new Runnable() {", "            @Override public void run() {", "                try {", "                    if (!Python.isStarted()) {", "                        Python.start(new AndroidPlatform(MainActivity.this));", "                    }", "                    runOnUiThread(new Runnable() {", "                        @Override public void run() {", "                            try {", "                                if (judul != null) judul.setText(R.string.teks_contoh);", "                                Python.getInstance().getModule(\"main\").callAttr(\"main\");", "                            } catch (Throwable t) {", "                                if (judul != null) judul.setText(\"Python gagal dijalankan: \" + t);", "                            }", "                        }", "                    });", "                } catch (final Throwable t) {", "                    runOnUiThread(new Runnable() {", "                        @Override public void run() {", "                            if (judul != null) judul.setText(\"Python gagal dimulai: \" + t);", "                        }", "                    });", "                }", "            }", "        }).start();");
-        String kepala = gabung("\n", (("package " + pkg) + ";"), "", "import android.app.Activity;", "import android.os.Bundle;", "import android.widget.TextView;", "import com.chaquo.python.Python;", "import com.chaquo.python.android.AndroidPlatform;", "", "// MainActivity proyek Python.", "// Tampilannya dari res/layout/activity_main.xml.", "// Logika aplikasi ada di app/src/main/python/main.py dan dipanggil", "// lewat Chaquopy. R berasal dari package proyek ini sendiri.");
+        // Layar tampil DULU (teks contoh + tahap), Python.start di
+        // thread latar. Semua kegagalan Java/Python ditampilkan di
+        // layar sebagai stack trace lengkap yang bisa digulir dan
+        // disalin, bukan aplikasi terpental tanpa penjelasan. Bila
+        // layout/font/tema gagal dimuat, layar cadangan programatik
+        // dipakai. Crash native (abort/segfault di pustaka Chaquopy)
+        // memang tidak bisa ditangkap catch; itu batas jujurnya.
+        String badan = gabung("\n",
+                "        TextView judul = null;",
+                "        try {",
+                "            setContentView(R.layout.activity_main);",
+                "            judul = (TextView) findViewById(R.id.judul);",
+                "        } catch (Throwable t) {",
+                "            tampilkanGalat(\"Layar utama gagal dimuat\", t);",
+                "            return;",
+                "        }",
+                "        final TextView teks = judul;",
+                "        if (teks != null) {",
+                "            teks.setText(R.string.teks_contoh);",
+                "            teks.append(\"\\nTahap: layar tampil. Memulai Python...\");",
+                "            teks.announceForAccessibility(\"Memulai Python\");",
+                "        }",
+                "        new Thread(new Runnable() {",
+                "            @Override public void run() {",
+                "                try {",
+                "                    if (!Python.isStarted()) {",
+                "                        Python.start(new AndroidPlatform(MainActivity.this));",
+                "                    }",
+                "                    runOnUiThread(new Runnable() {",
+                "                        @Override public void run() {",
+                "                            try {",
+                "                                if (teks != null) teks.setText(R.string.teks_contoh);",
+                "                                Python.getInstance().getModule(\"main\").callAttr(\"main\");",
+                "                                if (teks != null) teks.append(\"\\nTahap: Python berjalan.\");",
+                "                            } catch (Throwable t) {",
+                "                                tampilkanGalat(\"Python gagal dijalankan\", t);",
+                "                            }",
+                "                        }",
+                "                    });",
+                "                } catch (final Throwable t) {",
+                "                    runOnUiThread(new Runnable() {",
+                "                        @Override public void run() {",
+                "                            tampilkanGalat(\"Python gagal dimulai\", t);",
+                "                        }",
+                "                    });",
+                "                }",
+                "            }",
+                "        }).start();");
+        String penolong = gabung("\n",
+                "    /** Layar galat programatik: tidak bergantung resource proyek. */",
+                "    private void tampilkanGalat(String tahap, Throwable t) {",
+                "        try {",
+                "            java.io.StringWriter sw = new java.io.StringWriter();",
+                "            t.printStackTrace(new java.io.PrintWriter(sw));",
+                "            String rincian = tahap + \"\\nPackage: \" + getPackageName()",
+                "                    + \"\\nAndroid: \" + android.os.Build.VERSION.RELEASE",
+                "                    + \" (API \" + android.os.Build.VERSION.SDK_INT + \")\"",
+                "                    + \"\\nABI: \" + android.os.Build.SUPPORTED_ABIS[0]",
+                "                    + \"\\n\\n\" + sw.toString();",
+                "            ScrollView gulir = new ScrollView(this);",
+                "            TextView teksGalat = new TextView(this);",
+                "            teksGalat.setText(rincian);",
+                "            teksGalat.setTextSize(16);",
+                "            teksGalat.setTextIsSelectable(true);",
+                "            teksGalat.setPadding(32, 32, 32, 32);",
+                "            teksGalat.setContentDescription(tahap);",
+                "            gulir.addView(teksGalat);",
+                "            setContentView(gulir);",
+                "            teksGalat.announceForAccessibility(tahap);",
+                "        } catch (Throwable abaikan) {",
+                "        }",
+                "    }");
+        String kepala = gabung("\n", (("package " + pkg) + ";"), "", "import android.app.Activity;", "import android.os.Bundle;", "import android.widget.ScrollView;", "import android.widget.TextView;", "import com.chaquo.python.Python;", "import com.chaquo.python.android.AndroidPlatform;", "", "// MainActivity proyek Python.", "// Tampilannya dari res/layout/activity_main.xml.", "// Logika aplikasi ada di app/src/main/python/main.py dan dipanggil", "// lewat Chaquopy. R berasal dari package proyek ini sendiri.");
         if ((p.lisensi == true)) {
-            return gabung("\n", kepala, TeksUI.t("// Proyek ini memakai LISENSI (versi berbayar): layar lisensi tampil"), TeksUI.t("// saat pertama dibuka; kelas Lisensi.java ada di paket yang sama."), "public class MainActivity extends Activity {", "    @Override", "    protected void onCreate(Bundle savedInstanceState) {", "        super.onCreate(savedInstanceState);", gerbang, "    }", "", "    private void tampilkanUtama() {", badan, "    }", "}", "");
+            return gabung("\n", kepala, TeksUI.t("// Proyek ini memakai LISENSI (versi berbayar): layar lisensi tampil"), TeksUI.t("// saat pertama dibuka; kelas Lisensi.java ada di paket yang sama."), "public class MainActivity extends Activity {", "    @Override", "    protected void onCreate(Bundle savedInstanceState) {", "        super.onCreate(savedInstanceState);", gerbang, "    }", "", "    private void tampilkanUtama() {", badan, "    }", "", penolong, "}", "");
         }
-        return gabung("\n", kepala, "public class MainActivity extends Activity {", "    @Override", "    protected void onCreate(Bundle savedInstanceState) {", "        super.onCreate(savedInstanceState);", badan, "    }", "}", "");
+        return gabung("\n", kepala, "public class MainActivity extends Activity {", "    @Override", "    protected void onCreate(Bundle savedInstanceState) {", "        super.onCreate(savedInstanceState);", badan, "    }", "", penolong, "}", "");
     }
 
     /** Kode Python contoh: app/src/main/python/main.py. */

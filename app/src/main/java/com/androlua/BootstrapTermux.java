@@ -163,6 +163,17 @@ public class BootstrapTermux {
     private static void pasangInternal(final Context ctx, final Kemajuan cb,
                                        final String urlUnduh, final boolean denganAlat) {
         if (sudahTerpasang(ctx)) {
+            File prefixAda = prefixAplikasi(ctx);
+            String status = statusTahapKedua(prefixAda);
+            if (status.startsWith("gagal")) {
+                cb.onKemajuan(TeksUI.t("Mengulang penyiapan paket (tahap kedua)…"), -1);
+                String hasil = jalankanTahapKedua(ctx, prefixAda);
+                tulisStatusTahapKedua(prefixAda, hasil);
+                cb.onSelesai(!hasil.startsWith("gagal"),
+                        TeksUI.t("Lingkungan Termux sudah terpasang. Tahap kedua: ")
+                                + hasil + ".");
+                return;
+            }
             cb.onSelesai(true, TeksUI.t("Lingkungan Termux sudah terpasang."));
             return;
         }
@@ -200,14 +211,18 @@ public class BootstrapTermux {
             cb.onKemajuan(TeksUI.t("Menyiapkan apt dan dpkg…"), -1);
             tulisAptConf(prefix);
             tulisWrapperDpkg(prefix);
-            // 7. Tandai selesai, lalu jalankan tahap kedua (postinst).
-            tulisPenanda(prefix);
+            // 7. Jalankan tahap kedua (postinst) DULU, catat hasilnya,
+            //    baru tandai selesai. Kegagalan tahap kedua tercatat di
+            //    berkas status dan dilaporkan, tidak ditelan diam-diam.
             cb.onKemajuan(TeksUI.t("Menjalankan penyiapan paket (tahap kedua)…"), -1);
-            jalankanTahapKedua(ctx, prefix);
+            String statusTahap = jalankanTahapKedua(ctx, prefix);
+            tulisStatusTahapKedua(prefix, statusTahap);
+            tulisPenanda(prefix);
             // 8. Bersihkan zip unduhan.
             zip.delete();
             String pesan = TeksUI.t("Lingkungan Termux ") + VERSI_BOOTSTRAP
-                    + TeksUI.t(" berhasil dipasang. Ketik \"pkg update\" untuk mencoba.");
+                    + TeksUI.t(" berhasil dipasang. Tahap kedua: ") + statusTahap
+                    + TeksUI.t(". Ketik \"pkg update\" untuk mencoba.");
             if (denganAlat) {
                 int n = pasangAlatTambahan(ctx, prefix, cb);
                 pesan += " " + n + TeksUI.t(" alat tambahan dipasang dari repositori.");
@@ -362,7 +377,7 @@ public class BootstrapTermux {
                                         String[] perintah) {
         Process proses = null;
         try {
-            ProcessBuilder pb = new ProcessBuilder(perintah);
+            ProcessBuilder pb = new ProcessBuilder(Env.bungkusPerintah(ctx, perintah));
             java.util.Map<String, String> env = pb.environment();
             env.putAll(Env.petaVars(ctx));
             env.put("TERMUX_PREFIX", prefix.getPath());
@@ -399,6 +414,10 @@ public class BootstrapTermux {
             try { proses.destroy(); } catch (Throwable ignored) {}
             return -1;
         } catch (Throwable t) {
+            try {
+                cb.onKemajuan(TeksUI.t("Perintah gagal dijalankan: ")
+                        + perintah[0] + " (" + t.getMessage() + ")", -1);
+            } catch (Throwable ignored) {}
             return -1;
         } finally {
             if (proses != null) {
@@ -824,14 +843,15 @@ public class BootstrapTermux {
      * Tidak fatal bila gagal — skrip fallback di etc/profile.d akan
      * mencoba lagi saat shell pertama dibuka.
      */
-    private static void jalankanTahapKedua(Context ctx, File prefix) {
+    private static String jalankanTahapKedua(Context ctx, File prefix) {
         try {
             File skrip = new File(prefix,
                     "etc/termux/termux-bootstrap/second-stage/termux-bootstrap-second-stage.sh");
-            if (!skrip.isFile()) return;
+            if (!skrip.isFile()) return "tidak ada skrip tahap kedua";
             tambahIzinEksekusi(skrip);
-            ProcessBuilder pb = new ProcessBuilder(
-                    new File(prefix, "bin/bash").getPath(), skrip.getPath());
+            ProcessBuilder pb = new ProcessBuilder(Env.bungkusPerintah(ctx,
+                    new String[]{new File(prefix, "bin/bash").getPath(),
+                            skrip.getPath()}));
             java.util.Map<String, String> env = pb.environment();
             env.putAll(Env.petaVars(ctx));
             env.put("TERMUX_PREFIX", prefix.getPath());
@@ -862,12 +882,46 @@ public class BootstrapTermux {
                     try { Thread.sleep(500); } catch (InterruptedException ie) { break; }
                 }
             }
+            try { buang.close(); } catch (Throwable ignored) {}
             if (!selesai) {
                 try { proses.destroy(); } catch (Throwable ignored) {}
+                return "gagal: tahap kedua melewati batas 5 menit";
             }
-            try { buang.close(); } catch (Throwable ignored) {}
+            int kode = proses.exitValue();
+            return kode == 0 ? "berhasil" : "gagal: kode keluar " + kode;
+        } catch (Throwable t) {
+            return "gagal: " + t.getMessage();
+        }
+    }
+
+    /** Catat hasil tahap kedua terpisah dari penanda selesai. */
+    private static void tulisStatusTahapKedua(File prefix, String status) {
+        try {
+            OutputStream out = new BufferedOutputStream(new FileOutputStream(
+                    new File(prefix, ".kautsar-tahap-kedua.txt")));
+            try {
+                out.write((status + "\n").getBytes("UTF-8"));
+                out.flush();
+            } finally {
+                out.close();
+            }
         } catch (Throwable ignored) {
-            // Tidak fatal; fallback di profile.d akan mencoba lagi.
+        }
+    }
+
+    private static String statusTahapKedua(File prefix) {
+        try {
+            java.io.BufferedReader br = new java.io.BufferedReader(
+                    new java.io.InputStreamReader(new java.io.FileInputStream(
+                            new File(prefix, ".kautsar-tahap-kedua.txt")), "UTF-8"));
+            try {
+                String baris = br.readLine();
+                return baris == null ? "" : baris.trim();
+            } finally {
+                br.close();
+            }
+        } catch (Throwable t) {
+            return "";
         }
     }
 }

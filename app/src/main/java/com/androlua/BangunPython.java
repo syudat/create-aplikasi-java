@@ -170,12 +170,81 @@ public class BangunPython {
         }
         zipFolder(dirPython, new File(dirChaquopy, "app.imy"));
 
+        // 3b) requirements-*.imy kosong yang sah, menyamai tata letak
+        //     APK Chaquopy resmi (tanpa pip requirements isinya kosong).
+        tulisZipKosong(new File(dirChaquopy, "requirements-common.imy"));
+        for (String abi : ABI) {
+            tulisZipKosong(new File(dirChaquopy, "requirements-" + abi + ".imy"));
+        }
+
         // 4) build.json — TERAKHIR, setelah semua aset lain ditulis, karena
         //    isinya hash SHA-1 semua berkas di bawah chaquopy/ (kecuali
         //    build.json sendiri). Persis BuildAssetsTask plugin Chaquopy.
         tulisBuildJson(dirChaquopy);
 
+        // 5) Verifikasi kelengkapan runtime: entri wajib yang hilang
+        //    menggagalkan build dengan pesan jelas di sini, bukan
+        //    aplikasi hasil crash senyap saat dibuka.
+        verifikasiRuntime(dirChaquopy, dirLib);
+
         return kerja;
+    }
+
+    private static void tulisZipKosong(File tujuan) throws Exception {
+        ZipOutputStream zos = new ZipOutputStream(new FileOutputStream(tujuan));
+        zos.close();
+    }
+
+    private static void verifikasiRuntime(File dirChaquopy, File dirLib) throws Exception {
+        String[] wajib = {"build.json", "bootstrap.imy", "stdlib-common.imy",
+                "app.imy", "cacert.pem", "requirements-common.imy"};
+        for (String nama : wajib) {
+            File f = new File(dirChaquopy, nama);
+            if (!f.isFile() || f.length() == 0) {
+                throw new IOException(TeksUI.t("Runtime Python tidak lengkap: assets/chaquopy/")
+                        + nama + TeksUI.t(" hilang atau kosong."));
+            }
+        }
+        for (String abi : ABI) {
+            String[] wajibAbi = {"stdlib-" + abi + ".imy",
+                    "requirements-" + abi + ".imy",
+                    "bootstrap-native/" + abi + "/java/chaquopy.so"};
+            for (String nama : wajibAbi) {
+                File f = new File(dirChaquopy, nama);
+                if (!f.isFile() || f.length() == 0) {
+                    throw new IOException(TeksUI.t("Runtime Python tidak lengkap: assets/chaquopy/")
+                            + nama + TeksUI.t(" hilang atau kosong."));
+                }
+            }
+            File dirBootstrap = new File(dirChaquopy, "bootstrap-native/" + abi);
+            int modul = 0;
+            File[] isi = dirBootstrap.listFiles();
+            if (isi != null) {
+                for (File f : isi) if (f.isFile() && f.getName().endsWith(".so")) modul++;
+            }
+            if (modul < BOOTSTRAP_NATIVE_STDLIB.length) {
+                throw new IOException(TeksUI.t("Modul bootstrap Python untuk ")
+                        + abi + TeksUI.t(" tidak lengkap: ") + modul
+                        + TeksUI.t(" dari ") + BOOTSTRAP_NATIVE_STDLIB.length + ".");
+            }
+            File jembatan = new File(dirLib, abi + "/libchaquopy_java.so");
+            if (!jembatan.isFile() || jembatan.length() == 0) {
+                throw new IOException(TeksUI.t("Runtime Python tidak lengkap: lib/")
+                        + abi + "/libchaquopy_java.so"
+                        + TeksUI.t(" hilang atau kosong."));
+            }
+            boolean adaLibpython = false;
+            File[] libs = new File(dirLib, abi).listFiles();
+            if (libs != null) {
+                for (File f : libs) {
+                    if (f.getName().startsWith("libpython")) adaLibpython = true;
+                }
+            }
+            if (!adaLibpython) {
+                throw new IOException(TeksUI.t("Runtime Python tidak lengkap: libpython untuk ")
+                        + abi + TeksUI.t(" tidak ditemukan."));
+            }
+        }
     }
 
     /** Satu ABI: baca target-<abi>.zip, pisah lib-dynload menjadi

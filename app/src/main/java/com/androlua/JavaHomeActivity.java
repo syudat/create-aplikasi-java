@@ -97,6 +97,7 @@ public class JavaHomeActivity extends Activity {
     private LinearLayout halamanBeranda;
     private LinearLayout daftarProyekBeranda;
     private final Button[] tombolTab = new Button[NAMA_TAB.length];
+    private android.widget.TabWidget barisTab;
     private int tabAktif = 0;
     // Gestur geser horizontal untuk pindah tab (permintaan Master
     // 2026-12-26: geser dua jari di Lite tidak pindah halaman; Plus
@@ -183,7 +184,7 @@ public class JavaHomeActivity extends Activity {
         // Tab bawah sungguhan: wadah TabWidget + semantik koleksi tab
         // untuk TalkBack (role tab, posisi, status terpilih), bukan
         // deretan tombol biasa. Ikon + label pendek, target 64dp.
-        android.widget.TabWidget barisTab = new android.widget.TabWidget(this);
+        barisTab = new android.widget.TabWidget(this);
         barisTab.setOrientation(LinearLayout.HORIZONTAL);
         barisTab.setAccessibilityDelegate(new View.AccessibilityDelegate() {
             @Override public void onInitializeAccessibilityNodeInfo(View host,
@@ -216,18 +217,31 @@ public class JavaHomeActivity extends Activity {
                 @Override public void onInitializeAccessibilityNodeInfo(View host,
                         AccessibilityNodeInfo info) {
                     super.onInitializeAccessibilityNodeInfo(host, info);
-                    info.setClassName("android.widget.TabWidget");
+                    // Tab sungguhan, BUKAN kotak centang: kelas dasar
+                    // tetap Button (yang bisa diklik), peran dibaca
+                    // "Tab", status hanya selected. checkable/checked
+                    // WAJIB false supaya TalkBack tidak pernah berkata
+                    // checkbox/tercentang pada tab ini.
+                    info.setClassName(Button.class.getName());
                     info.setCollectionItemInfo(
                             AccessibilityNodeInfo.CollectionItemInfo.obtain(
                                     0, 1, posisiTab, 1, false, host.isSelected()));
                     info.setSelected(host.isSelected());
-                    info.setCheckable(true);
-                    info.setChecked(host.isSelected());
+                    info.setCheckable(false);
+                    info.setChecked(false);
+                    try {
+                        info.getExtras().putCharSequence(
+                                "AccessibilityNodeInfo.roleDescription", t("Tab"));
+                    } catch (Throwable ignored) {
+                    }
                 }
             });
             b.setMinHeight(dp(64));
             b.setMinWidth(dp(48));
             GayaStudio.tombol(b);
+            // Padding tombol umum terlalu besar untuk ikon+label tab;
+            // kecilkan sesudah gaya umum supaya label dua baris muat.
+            b.setPadding(dp(4), dp(4), dp(4), dp(4));
             b.setTextSize(14f);
             b.setMaxLines(2);
             b.setOnClickListener(new View.OnClickListener() {
@@ -237,7 +251,7 @@ public class JavaHomeActivity extends Activity {
                 }
             });
             LinearLayout.LayoutParams lpTab = new LinearLayout.LayoutParams(
-                    0, dp(64), 1f);
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
             if (i > 0) lpTab.leftMargin = dp(4);
             if (i < NAMA_TAB.length - 1) lpTab.rightMargin = dp(4);
             barisTab.addView(b, lpTab);
@@ -720,17 +734,35 @@ public class JavaHomeActivity extends Activity {
         } else {
             isiTab.addView(bangunHalamanTemaAplikasi());
         }
+        if (barisTab != null) {
+            try {
+                barisTab.setCurrentTab(tab);
+            } catch (Throwable ignored) {
+            }
+        }
         for (int i = 0; i < tombolTab.length; i++) {
             if (tombolTab[i] == null) continue;
             boolean aktif = i == tab;
             tombolTab[i].setSelected(aktif);
             tombolTab[i].setTypeface(null, aktif ? Typeface.BOLD : Typeface.NORMAL);
-            tombolTab[i].setAlpha(aktif ? 1f : 0.65f);
-            tombolTab[i].setContentDescription(t("Tab") + " " + namaTab(i)
-                    + (aktif ? TeksUI.t(", ") + t("sedang dipilih") : ""));
+            tombolTab[i].setAlpha(aktif ? 1f : 0.85f);
+            // Status terpilih disampaikan lewat node selected + peran
+            // Tab, bukan teks ", sedang dipilih" dan bukan checked.
+            tombolTab[i].setContentDescription(namaTab(i));
         }
         setTitle(APP_NAME + " - " + namaTab(tab));
         announce(t("Tab") + " " + namaTab(tab));
+    }
+
+    /** Pindahkan fokus masukan dan fokus aksesibilitas ke tab tujuan. */
+    private void fokusTab(int tab) {
+        if (tab < 0 || tab >= tombolTab.length || tombolTab[tab] == null) return;
+        tombolTab[tab].requestFocus();
+        try {
+            tombolTab[tab].performAccessibilityAction(
+                    AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null);
+        } catch (Throwable ignored) {
+        }
     }
 
     /** Jalan pintas TalkBack: dialog tiga pilihan tab (menu Opsi). */
@@ -1083,9 +1115,7 @@ public class JavaHomeActivity extends Activity {
                 int tujuan = tabAktif + (dx < 0 ? 1 : -1);
                 if (tujuan >= 0 && tujuan < NAMA_TAB.length) {
                     tampilkanTab(tujuan);
-                    if (tombolTab[tujuan] != null) {
-                        tombolTab[tujuan].requestFocus();
-                    }
+                    fokusTab(tujuan);
                     return true;
                 }
             }
@@ -1114,7 +1144,7 @@ public class JavaHomeActivity extends Activity {
         // Dari Pengaturan/Tema kembali ke Beranda; dari Beranda keluar.
         if (tabAktif != 0) {
             tampilkanTab(0);
-            if (tombolTab[0] != null) tombolTab[0].requestFocus();
+            fokusTab(0);
             return;
         }
         finishAffinity();

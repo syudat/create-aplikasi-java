@@ -65,6 +65,7 @@ public class TerminalActivity extends Activity implements TerminalService.Penden
     private TextView outputView;
     private ScrollView outputScroll;
     private EditText inputView;
+    private TextView promptView;
     private final Handler uiHandler = new Handler(Looper.getMainLooper());
     private TerminalService.Sesi sesi;
     private String cwd;
@@ -80,7 +81,7 @@ public class TerminalActivity extends Activity implements TerminalService.Penden
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setTitle(TeksUI.t("Terminal"));
+        setTitle(TeksUI.t("Terminal Kausar"));
 
         Intent it = getIntent();
         String folderExtra = it != null ? it.getStringExtra(EXTRA_FOLDER) : null;
@@ -122,6 +123,21 @@ public class TerminalActivity extends Activity implements TerminalService.Penden
         inputRow.setOrientation(LinearLayout.HORIZONTAL);
         inputRow.setLayoutParams(new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        // Prompt persis di kiri kotak edit, seperti terminal sungguhan.
+        // Prompt BUKAN bagian teks edit: tidak ikut terkirim sebagai
+        // perintah dan tidak dibaca sebagai teks yang diketik.
+        promptView = new TextView(this);
+        promptView.setTypeface(android.graphics.Typeface.MONOSPACE);
+        GayaStudio.terminal(promptView);
+        promptView.setTextSize(14);
+        promptView.setText("$ ");
+        promptView.setContentDescription(TeksUI.t("Prompt terminal: $"));
+        promptView.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        promptView.setPadding(12, 0, 4, 0);
+        inputRow.addView(promptView, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
 
         inputView = new EditText(this);
 
@@ -294,7 +310,7 @@ public class TerminalActivity extends Activity implements TerminalService.Penden
         sesi = TerminalService.ambilAtauBuat(this, cwd);
         if (sesi.isiLayar().isEmpty()) {
             StringBuilder sambutan = new StringBuilder();
-            sambutan.append(TeksUI.t("Terminal Kautsar siap. Folder kerja: ")).append(cwd).append("\r\n");
+            sambutan.append(TeksUI.t("Terminal Kausar siap. Folder kerja: ")).append(cwd).append("\r\n");
             sambutan.append(TeksUI.t("Exec biner: "));
             try {
                 sambutan.append(sesi.adaKautsarExec(this)
@@ -422,6 +438,7 @@ public class TerminalActivity extends Activity implements TerminalService.Penden
                     sb.append(baris.get(i));
                 }
                 outputView.setText(sb.toString());
+                perbaruiPrompt();
                 outputScroll.post(new Runnable() {
                     @Override
                     public void run() {
@@ -430,6 +447,40 @@ public class TerminalActivity extends Activity implements TerminalService.Penden
                 });
             }
         });
+    }
+
+    /**
+     * Prompt di kiri kotak edit mengikuti baris kursor shell bila
+     * baris itu berakhiran "$" atau "#"; bila tidak, pakai nama
+     * folder kerja sesi + " $". Prompt hanya tampilan.
+     */
+    private void perbaruiPrompt() {
+        if (promptView == null || sesi == null) return;
+        String prompt = null;
+        try {
+            String baris = sesi.barisKursor();
+            if (baris != null) {
+                String t = baris.trim();
+                if (t.endsWith("$") || t.endsWith("#")) {
+                    prompt = t + " ";
+                    if (prompt.length() > 40) {
+                        prompt = prompt.substring(prompt.length() - 40);
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        if (prompt == null) {
+            String folder = sesi.cwd;
+            int miring = folder == null ? -1 : folder.lastIndexOf('/');
+            String nama = (folder == null || miring < 0)
+                    ? "~" : folder.substring(miring + 1);
+            if (nama.isEmpty()) nama = "/";
+            prompt = nama + " $ ";
+        }
+        promptView.setText(prompt);
+        promptView.setContentDescription(
+                TeksUI.t("Prompt terminal: ") + prompt.trim());
     }
 
     private void submitCommand() {

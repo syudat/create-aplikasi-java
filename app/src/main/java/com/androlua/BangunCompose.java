@@ -212,6 +212,15 @@ public class BangunCompose {
         if (runtimeJar.length() < 10L * 1024 * 1024)
             throw new IOException(TeksUI.t("Runtime Compose rusak (alat/compose/compose-runtime.jar hanya ")
                     + runtimeJar.length() + TeksUI.t(" bita, seharusnya sekitar 16 MB). Coba pasang ulang aplikasi Kautsar Builder."));
+        // androidx.annotation (annotation-jvm 1.7.1 resmi Google Maven):
+        // compose-runtime.jar tidak membawanya, padahal kelas Compose/
+        // activity/core mereferensikan @NonNull, @RequiresApi, @DoNotInline
+        // dan kawan-kawannya. Tanpa jar ini R8 8.1.56 gagal dengan
+        // "Missing class androidx.annotation.*" (log HP 2026-12-31).
+        // Anotasi ini compile-time, jadi jar dipakai sebagai library R8
+        // (--lib, tidak ikut dex) dan classpath ECJ/kotlinc.
+        File annotationJar = ekstrakAset("alat/compose/androidx-annotation-jvm-1.7.1.jar",
+                new File(cache, "androidx-annotation-jvm-1.7.1.jar"));
         File stdlibJar = ekstrakAset("alat/kotlin-stdlib-1.9.24.jar", new File(cache, "kotlin-stdlib-1.9.24.jar"));
         File scriptJar = ekstrakAset("alat/kotlin-script-runtime-1.9.24.jar", new File(cache, "kotlin-script-runtime-1.9.24.jar"));
         File ecjJar = ekstrakAset("alat/ecj-dex.jar", new File(cache, "ecj-dex.jar"));
@@ -277,13 +286,13 @@ public class BangunCompose {
         if (!javaFiles.isEmpty()) {
             if (tokenBatal != null) tokenBatal.periksa();
             kirim(PROGRESS, TeksUI.t("Mengompilasi ") + javaFiles.size() + TeksUI.t(" berkas .java (ECJ)..."));
-            kompilasiECJ(eclCl, javaFiles, androidJar, javaOut);
+            kompilasiECJ(eclCl, javaFiles, androidJar, annotationJar, runtimeJar, javaOut);
         }
 
         // 3) kotlinc + plugin Compose untuk .kt -> kotlinOut
         if (tokenBatal != null) tokenBatal.periksa();
         kirim(PROGRESS, TeksUI.t("Mengompilasi ") + ktFiles.size() + TeksUI.t(" berkas .kt (kotlinc + plugin Compose)..."));
-        kompilasiKotlin(kotlinCl, ktFiles, androidJar, stdlibJar, runtimeJar, pluginDexJar, javaOut, kotlinHome, kotlinOut);
+        kompilasiKotlin(kotlinCl, ktFiles, androidJar, stdlibJar, runtimeJar, annotationJar, pluginDexJar, javaOut, kotlinHome, kotlinOut);
 
         // 4) dex hasil kompilasi (ECJ + kotlinc + runtime Compose + stdlib) dengan D8.
         // Runtime Compose besar (16 MB jar) sehingga D8 memecah ke beberapa
@@ -315,6 +324,7 @@ public class BangunCompose {
         opsi.classFiles = classFiles;
         opsi.programJars.add(runtimeJar);
         opsi.programJars.add(stdlibJar);
+        opsi.libraryJars.add(annotationJar);
         opsi.minApi = minApi;
         opsi.paketProyek = paketProyek;
         opsi.aturanAapt = aturanAapt;
@@ -333,7 +343,7 @@ public class BangunCompose {
     // ------------------------------------------------------------------ ECJ (.java)
 
     /** Kompilasi .java dengan ECJ (pola yang sama seperti BangunKotlin). */
-    private void kompilasiECJ(Object eclCl, List<File> javaFiles, File androidJar, File outDir) throws Exception {
+    private void kompilasiECJ(Object eclCl, List<File> javaFiles, File androidJar, File annotationJar, File runtimeJar, File outDir) throws Exception {
         List<String> args = new ArrayList<String>();
         args.add("-nowarn");
         args.add("-proc:none");
@@ -342,7 +352,8 @@ public class BangunCompose {
         args.add("-target");
         args.add("1.8");
         args.add("-cp");
-        args.add(androidJar.getPath());
+        args.add(androidJar.getPath() + File.pathSeparator + annotationJar.getPath()
+                + File.pathSeparator + runtimeJar.getPath());
         args.add("-d");
         args.add(outDir.getPath());
         for (File f : javaFiles) args.add(f.getPath());
@@ -390,7 +401,7 @@ public class BangunCompose {
      * diganti ke DexClassLoader compiler, lalu dikembalikan.
      */
     private void kompilasiKotlin(Object kotlinCl, List<File> ktFiles, File androidJar,
-            File stdlibJar, File runtimeJar, File pluginDexJar, File javaOut,
+            File stdlibJar, File runtimeJar, File annotationJar, File pluginDexJar, File javaOut,
             File kotlinHome, File outDir) throws Exception {
         Class<?> cCompiler;
         try {
@@ -410,7 +421,8 @@ public class BangunCompose {
         args.add("-Xplugin=" + pluginDexJar.getPath());
         args.add("-cp");
         args.add(androidJar.getPath() + File.pathSeparator + stdlibJar.getPath()
-                + File.pathSeparator + runtimeJar.getPath() + File.pathSeparator + javaOut.getPath());
+                + File.pathSeparator + runtimeJar.getPath() + File.pathSeparator + annotationJar.getPath()
+                + File.pathSeparator + javaOut.getPath());
         args.add("-d");
         args.add(outDir.getPath());
         args.add("-jvm-target");

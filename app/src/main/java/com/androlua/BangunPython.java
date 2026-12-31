@@ -205,6 +205,28 @@ public class BangunPython {
                         + nama + TeksUI.t(" hilang atau kosong."));
             }
         }
+        // build.json wajib memuat hash tiap aset requirements: runtime
+        // membaca assets_json[asset_name] untuk tiap zip yang berhasil
+        // dibuka, jadi hash yang hilang membuat Python gagal dimulai.
+        String buildJson = new String(bacaBerkas(new File(dirChaquopy, "build.json")), "UTF-8");
+        String[] hashWajib = {"requirements-common.imy",
+                "requirements-arm64-v8a.imy", "requirements-armeabi-v7a.imy",
+                "app.imy", "bootstrap.imy", "stdlib-common.imy"};
+        for (String nama : hashWajib) {
+            if (!buildJson.contains("\"" + nama + "\"")) {
+                throw new IOException(TeksUI.t("Runtime Python tidak lengkap: build.json tidak memuat ")
+                        + nama + ".");
+            }
+        }
+        // Tiap .imy wajib zip yang sah dan bisa dibuka (AssetFinder
+        // membukanya sebagai ZipFile lewat AssetFile).
+        for (String nama : new String[]{"app.imy", "bootstrap.imy", "stdlib-common.imy",
+                "requirements-common.imy", "requirements-arm64-v8a.imy",
+                "requirements-armeabi-v7a.imy", "stdlib-arm64-v8a.imy",
+                "stdlib-armeabi-v7a.imy"}) {
+            java.util.zip.ZipFile zf = new java.util.zip.ZipFile(new File(dirChaquopy, nama));
+            zf.close();
+        }
         for (String abi : ABI) {
             String[] wajibAbi = {"stdlib-" + abi + ".imy",
                     "requirements-" + abi + ".imy",
@@ -441,6 +463,15 @@ public class BangunPython {
             o.write(d);
         } finally {
             o.close();
+        }
+    }
+
+    private static byte[] bacaBerkas(File f) throws IOException {
+        InputStream in = new FileInputStream(f);
+        try {
+            return bacaStream(in);
+        } finally {
+            in.close();
         }
     }
 

@@ -135,7 +135,7 @@ public class PabrikAAB {
                 + "      ]\n"
                 + "    }\n"
                 + "  },\n"
-                + "  \"compression\": {\"uncompressedGlob\": [\"**/*.so\"]}\n"
+                + "  \"compression\": {\"uncompressedGlob\": [\"**/*.so\", \"**/*.imy\"]}\n"
                 + "}\n";
     }
 
@@ -157,7 +157,8 @@ public class PabrikAAB {
                 pbPesan(3, pbVarint(1, 0)));
         byte[] splits = pbPesan(1, dimAbi, dimBahasa);
         byte[] optimasi = pbPesan(2, splits);
-        byte[] kompresi = pbPesan(3, pbLen(1, "**/*.so".getBytes()));
+        byte[] kompresi = pbPesan(3, pbLen(1, "**/*.so".getBytes()),
+                pbLen(1, "**/*.imy".getBytes()));
         return gabung(optimasi, kompresi);
     }
 
@@ -365,7 +366,7 @@ public class PabrikAAB {
                     tujuan = "base/" + n;
                 }
                 if (tujuan == null) continue;
-                salinEntri(zip, zf, e, tujuan, n.endsWith(".so"));
+                salinEntri(zip, zf, e, tujuan, n.endsWith(".so") || n.endsWith(".imy"));
             }
             zip.close();
             zip = null;
@@ -396,7 +397,7 @@ public class PabrikAAB {
                 tambahFolder(zip, f, awalan + f.getName() + "/");
             } else {
                 String nama = awalan + f.getName();
-                if (nama.endsWith(".so")) {
+                if (nama.endsWith(".so") || nama.endsWith(".imy")) {
                     tulisEntriStored(zip, nama, f);
                 } else {
                     FileInputStream in = new FileInputStream(f);
@@ -612,7 +613,7 @@ public class PabrikAAB {
                 ZipEntry e = en.nextElement();
                 String n = e.getName();
                 if (e.isDirectory()) continue;
-                if (n.endsWith(".so") && e.getMethod() != ZipEntry.STORED) {
+                if ((n.endsWith(".so") || n.endsWith(".imy")) && e.getMethod() != ZipEntry.STORED) {
                     hasil.add(new Temuan("Tinggi",
                             "Pustaka asli terkompresi: " + n + TeksUI.t(" (harus tanpa kompresi).")));
                 }
@@ -805,7 +806,7 @@ public class PabrikAAB {
                     String j = jalan.get(i);
                     ZipEntry asal = zf.getEntry(j);
                     if (asal == null) continue;
-                    salinEntri(zip, zf, asal, jalanApkDariBundel(j), j.endsWith(".so"));
+                    salinEntri(zip, zf, asal, jalanApkDariBundel(j), j.endsWith(".so") || j.endsWith(".imy"));
                 }
             } finally {
                 zip.close();

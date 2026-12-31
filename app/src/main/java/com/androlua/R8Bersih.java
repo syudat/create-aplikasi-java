@@ -38,6 +38,10 @@ public class R8Bersih {
         public File androidJar;
         public List<File> classFiles;
         public List<File> programJars = new ArrayList<File>();
+        /** Jar library R8 (--lib): kelasnya dipakai untuk resolusi
+         *  referensi (mis. anotasi compile-time androidx.annotation)
+         *  tetapi tidak ikut ke dex hasil. */
+        public List<File> libraryJars = new ArrayList<File>();
         public int minApi = 21;
         public String paketProyek;
         public File aturanAapt;
@@ -100,6 +104,12 @@ public class R8Bersih {
         args.add(String.valueOf(o.minApi));
         args.add("--lib");
         args.add(o.androidJar.getPath());
+        for (File jar : o.libraryJars) {
+            if (jar != null && jar.isFile()) {
+                args.add("--lib");
+                args.add(jar.getPath());
+            }
+        }
         if (o.aturanAapt != null && o.aturanAapt.isFile() && o.aturanAapt.length() > 0) {
             args.add("--pg-conf");
             args.add(o.aturanAapt.getPath());

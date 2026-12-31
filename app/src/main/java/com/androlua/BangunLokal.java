@@ -1003,33 +1003,52 @@ public class BangunLokal {
                 } else {
                     name = "assets/" + kunciRel;
                 }
+                // Namespace assets/chaquopy/ milik runtime Python: aset
+                // proyek di sana (mis. sisa salinan manual) tidak boleh
+                // menimpa runtime yang ditulis sesudahnya lewat dedup,
+                // apalagi terkompres DEFLATED sampai AssetFinder gagal
+                // membukanya (galat requirements 2026-12-31).
+                if (dirPython != null && name.startsWith("assets/chaquopy/")) {
+                    log.append(TeksUI.t("Aset proyek dilewati (namespace runtime Python): "))
+                            .append(name).append('\n');
+                    continue;
+                }
                 if (!ditulis.add(name)) continue;
                 byte[] data = baca(e.getValue());
                 boolean audio = name.endsWith(".mp3") || name.endsWith(".ogg") || name.endsWith(".wav")
                         || name.endsWith(".flac") || name.endsWith(".m4a") || name.endsWith(".aac")
-                        || name.endsWith(".mid") || name.endsWith(".amr") || name.endsWith(".opus");
+                        || name.endsWith(".mid") || name.endsWith(".amr") || name.endsWith(".opus")
+                        || name.endsWith(".imy");
                 tambah(zos, cnt, name, data, !audio);
             }
 
             // Runtime Chaquopy Python: aset .imy STORED, .so/.pem kompres.
             if (dirPython != null) {
                 File dirChaquopy = new File(dirPython, "chaquopy");
+                int asetChaquopy = 0;
                 for (String rel : BangunPython.daftarBerkas(dirChaquopy, "")) {
                     String name = "assets/chaquopy/" + rel;
-                    if (!ditulis.add(name)) continue;
+                    if (!ditulis.add(name)) {
+                        log.append(TeksUI.t("Aset runtime Python terlewat (nama sudah ada): "))
+                                .append(name).append('\n');
+                        continue;
+                    }
                     tambah(zos, cnt, name, baca(new File(dirChaquopy, rel)),
                             rel.endsWith(".so") || rel.endsWith(".pem"));
+                    asetChaquopy++;
                 }
                 File dirLibPy = new File(dirPython, "lib");
+                int libChaquopy = 0;
                 for (String rel : BangunPython.daftarBerkas(dirLibPy, "")) {
                     String name = "lib/" + rel;
                     if (!ditulis.add(name)) continue;
                     tambah(zos, cnt, name, baca(new File(dirLibPy, rel)), true);
+                    libChaquopy++;
                 }
                 log.append(TeksUI.t("Runtime Python disalin ke APK: "))
-                        .append(BangunPython.daftarBerkas(dirChaquopy, "").size())
+                        .append(asetChaquopy)
                         .append(TeksUI.t(" aset chaquopy + "))
-                        .append(BangunPython.daftarBerkas(dirLibPy, "").size())
+                        .append(libChaquopy)
                         .append(TeksUI.t(" pustaka native") + "\n");
             }
             for (Map.Entry<String, File> e : jniLibsProyek.entrySet()) {

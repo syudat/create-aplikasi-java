@@ -586,12 +586,14 @@ public class Penandatangan {
         boolean adaManifest = false;
         boolean adaDex = false;
         boolean adaArsc = false;
+        java.util.Map<String, ZipEntry> entri = new java.util.LinkedHashMap<String, ZipEntry>();
         ZipFile zf = new ZipFile(apk);
         try {
             Enumeration<? extends ZipEntry> en = zf.entries();
             while (en.hasMoreElements()) {
                 ZipEntry e = en.nextElement();
                 String n = e.getName();
+                entri.put(n, e);
                 if (n.equals("AndroidManifest.xml")) adaManifest = true;
                 if (n.equals("classes.dex")) adaDex = true;
                 if (n.equals("resources.arsc")) adaArsc = true;
@@ -603,7 +605,46 @@ public class Penandatangan {
             throw new IOException(TeksUI.t("APK hasil tidak lengkap: manifest=")
                     + adaManifest + ", classes.dex=" + adaDex
                     + ", resources.arsc=" + adaArsc);
+        // APK Python: runtime Chaquopy wajib lengkap di APK FINAL,
+        // bukan hanya di folder kerja. AssetFinder membuka
+        // requirements-common.imy + requirements-<abi>.imy; bila
+        // hilang atau terkompres, aplikasi gagal dimulai dengan
+        // FileNotFoundError .../AssetFinder/requirements di HP.
+        if (entri.containsKey("assets/chaquopy/build.json")) {
+            String[] wajib = {"assets/chaquopy/app.imy",
+                    "assets/chaquopy/bootstrap.imy",
+                    "assets/chaquopy/stdlib-common.imy",
+                    "assets/chaquopy/requirements-common.imy",
+                    "assets/chaquopy/cacert.pem"};
+            for (String nama : wajib) periksaAsetChaquopy(entri, nama);
+            java.util.Set<String> abiLib = new java.util.TreeSet<String>();
+            for (String n : entri.keySet()) {
+                if (n.startsWith("lib/")) {
+                    int garis = n.indexOf('/', 4);
+                    if (garis > 4) abiLib.add(n.substring(4, garis));
+                }
+            }
+            for (String abi : abiLib) {
+                periksaAsetChaquopy(entri,
+                        "assets/chaquopy/requirements-" + abi + ".imy");
+                periksaAsetChaquopy(entri,
+                        "assets/chaquopy/stdlib-" + abi + ".imy");
+            }
+        }
         periksaAlignment(apk);
+    }
+
+    /** Satu aset Chaquopy wajib ada, tidak kosong, dan .imy wajib
+     *  STORED supaya AssetFinder bisa seek acak di dalamnya. */
+    private static void periksaAsetChaquopy(java.util.Map<String, ZipEntry> entri,
+                                            String nama) throws IOException {
+        ZipEntry e = entri.get(nama);
+        if (e == null || e.getSize() == 0)
+            throw new IOException(TeksUI.t("Runtime Python tidak lengkap di APK hasil: ")
+                    + nama + TeksUI.t(" hilang atau kosong."));
+        if (nama.endsWith(".imy") && e.getMethod() != ZipEntry.STORED)
+            throw new IOException(TeksUI.t("Runtime Python rusak di APK hasil: ")
+                    + nama + TeksUI.t(" terkompres, harus STORED."));
     }
 
     /** Entri STORED harus mulai pada offset kelipatan 4 (zipalign).

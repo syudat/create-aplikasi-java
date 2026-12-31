@@ -10,7 +10,9 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Environment;
+import android.text.Editable;
 import android.text.InputType;
+import android.text.TextWatcher;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
@@ -73,6 +75,12 @@ public class PengaturanActivity extends Activity {
     public static final String KUNCI_TEMA = "tema_aplikasi";
     /** Anti tamper aplikasi hasil build (bawaan: mati). Diatur di kategori Tanda Tangan. */
     public static final String KUNCI_ANTI_TAMPER = "anti_tamper";
+    /** Acak folder res saat kompilasi aplikasi (bawaan: mati). Diatur di Pengaturan Bangun APK Perangkat. */
+    public static final String KUNCI_ACAK_RES = "acak_res";
+    /** Nama acak pengganti folder res; kosong sama dengan nama bawaan. */
+    public static final String KUNCI_ACAK_RES_NAMA = "acak_res_nama";
+    /** Nama bawaan pengganti folder res bila kotak edit kosong. */
+    public static final String NAMA_ACAK_RES_BAWAAN = "Jepot";
 
     /** Keamanan GitHub aktif? (bawaan true = skrip hasil build dienkripsi). */
     public static boolean keamananGithub(Context ctx) {
@@ -129,6 +137,29 @@ public class PengaturanActivity extends Activity {
             return baca(ctx).getBoolean(KUNCI_ANTI_TAMPER, false);
         } catch (Throwable ignored) {
             return false;
+        }
+    }
+
+    /** Acak folder res saat kompilasi aplikasi aktif? (bawaan false). */
+    public static boolean acakRes(Context ctx) {
+        try {
+            return baca(ctx).getBoolean(KUNCI_ACAK_RES, false);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    /**
+     * Nama acak pengganti folder res. Kosong (atau belum pernah
+     * disimpan) sama dengan nama bawaan "Jepot".
+     */
+    public static String namaAcakRes(Context ctx) {
+        try {
+            String v = baca(ctx).getString(KUNCI_ACAK_RES_NAMA, NAMA_ACAK_RES_BAWAAN);
+            if (v == null || v.trim().isEmpty()) return NAMA_ACAK_RES_BAWAAN;
+            return v.trim();
+        } catch (Throwable ignored) {
+            return NAMA_ACAK_RES_BAWAAN;
         }
     }
 
@@ -800,6 +831,78 @@ public class PengaturanActivity extends Activity {
             @Override
             public void onClick(View v) {
                 tampilkanHistory(RiwayatBuild.JENIS_PERANGKAT);
+            }
+        });
+
+        // Acak folder res saat kompilasi aplikasi (perintah Master
+        // 2026-12-31): kotak centang + kotak edit nama acak di
+        // sebelahnya. Kotak edit HANYA muncul bila dicentang.
+        LinearLayout barisAcakRes = new LinearLayout(this);
+        barisAcakRes.setOrientation(LinearLayout.HORIZONTAL);
+        barisAcakRes.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        final CheckBox cbAcakRes = new CheckBox(this);
+        cbAcakRes.setText(t("Acak folder res saat kompilasi aplikasi"));
+        cbAcakRes.setMinHeight(dp(48));
+        boolean acakResAwal = false;
+        try {
+            acakResAwal = pref.getBoolean(KUNCI_ACAK_RES, false);
+        } catch (Throwable ignored) {
+        }
+        cbAcakRes.setChecked(acakResAwal);
+        barisAcakRes.addView(cbAcakRes, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        final EditText eNamaAcakRes = new EditText(this);
+        GayaStudio.edit(eNamaAcakRes);
+        eNamaAcakRes.setHint(t("Masukkan nama acak di sini. Kosong sama dengan nama bawaan"));
+        eNamaAcakRes.setContentDescription(
+                t("Masukkan nama acak di sini. Kosong sama dengan nama bawaan"));
+        eNamaAcakRes.setSingleLine(true);
+        eNamaAcakRes.setMinHeight(dp(48));
+        String namaAcakAwal = NAMA_ACAK_RES_BAWAAN;
+        try {
+            String tersimpan = pref.getString(KUNCI_ACAK_RES_NAMA, null);
+            if (tersimpan != null) namaAcakAwal = tersimpan;
+        } catch (Throwable ignored) {
+        }
+        eNamaAcakRes.setText(namaAcakAwal);
+        eNamaAcakRes.setVisibility(acakResAwal ? View.VISIBLE : View.GONE);
+        LinearLayout.LayoutParams lpNamaAcak = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        lpNamaAcak.leftMargin = dp(8);
+        barisAcakRes.addView(eNamaAcakRes, lpNamaAcak);
+        LinearLayout.LayoutParams lpBarisAcak = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpBarisAcak.topMargin = dp(8);
+        root.addView(barisAcakRes, lpBarisAcak);
+        labelKecil(t("Dicentang: folder res aplikasi hasil kompilasi diganti namanya menjadi nama acak di kotak edit di sebelahnya. Kosong sama dengan nama bawaan Jepot."));
+        cbAcakRes.setOnCheckedChangeListener(
+                new android.widget.CompoundButton.OnCheckedChangeListener() {
+                    @Override
+                    public void onCheckedChanged(
+                            android.widget.CompoundButton buttonView, boolean isChecked) {
+                        simpan(KUNCI_ACAK_RES, isChecked);
+                        eNamaAcakRes.setVisibility(
+                                isChecked ? View.VISIBLE : View.GONE);
+                        if (isChecked) {
+                            simpan(KUNCI_ACAK_RES_NAMA,
+                                    eNamaAcakRes.getText().toString().trim());
+                            announce(t("Masukkan nama acak di sini. Kosong sama dengan nama bawaan"));
+                        }
+                    }
+                });
+        eNamaAcakRes.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                simpan(KUNCI_ACAK_RES_NAMA, s.toString().trim());
             }
         });
     }

@@ -398,6 +398,14 @@ public class Penandatangan {
                                 PisahAbi.ABI_32);
                         if (masalah32.length() > 0) throw new IOException(masalah32);
                     }
+                    // Acak folder res (setelan pengguna): mati =
+                    // pipeline persis seperti sebelumnya.
+                    android.content.SharedPreferences prefAcak =
+                            ctx.getSharedPreferences("pengaturan",
+                                    Context.MODE_PRIVATE);
+                    boolean acakRes = prefAcak.getBoolean(AcakRes.KUNCI_AKTIF, false);
+                    String awalanAcak = AcakRes.awalanBersih(
+                            prefAcak.getString(AcakRes.KUNCI_NAMA, ""));
                     List<String> hasil = new ArrayList<String>();
                     if (pisah) {
                         // Pemetaan ABI terpusat di PisahAbi (perbaikan 5.8):
@@ -407,13 +415,13 @@ public class Penandatangan {
                         String berkas32 = PisahAbi.namaBerkas(slug, PisahAbi.ABI_32);
                         if (tokenBatal != null) tokenBatal.periksa();
                         p.kirim(BangunLokal.PROGRESS, "Menyusun APK 64 bit...");
-                        hasil.add(p.satu(in, new File(out, berkas64), PisahAbi.abiYangDibuang(berkas64), key, cert, minSdk, antiTamper));
+                        hasil.add(p.satu(in, new File(out, berkas64), PisahAbi.abiYangDibuang(berkas64), key, cert, minSdk, antiTamper, acakRes, awalanAcak));
                         if (tokenBatal != null) tokenBatal.periksa();
                         p.kirim(BangunLokal.PROGRESS, "Menyusun APK 32 bit...");
-                        hasil.add(p.satu(in, new File(out, berkas32), PisahAbi.abiYangDibuang(berkas32), key, cert, minSdk, antiTamper));
+                        hasil.add(p.satu(in, new File(out, berkas32), PisahAbi.abiYangDibuang(berkas32), key, cert, minSdk, antiTamper, acakRes, awalanAcak));
                     } else {
                         p.kirim(BangunLokal.PROGRESS, "Menandatangani APK...");
-                        hasil.add(p.satu(in, new File(out, slug + ".apk"), null, key, cert, minSdk, antiTamper));
+                        hasil.add(p.satu(in, new File(out, slug + ".apk"), null, key, cert, minSdk, antiTamper, acakRes, awalanAcak));
                     }
                     if (tokenBatal != null) tokenBatal.periksa();
                     in.delete();
@@ -433,7 +441,7 @@ public class Penandatangan {
 
     /** Salin APK tanpa tanda tangan lama dan tanpa pustaka ABI yang dibuang, lalu tandatangani. */
     private String satu(File in, File out, String buangAbi, PrivateKey key, X509Certificate cert, int minSdk,
-                        boolean antiTamper)
+                        boolean antiTamper, boolean acakRes, String awalanAcak)
             throws Exception {
         File tmp = new File(out.getPath() + ".tmp");
         ZipFile zf = new ZipFile(in);
@@ -470,7 +478,7 @@ public class Penandatangan {
                 BangunLokal.tambah(zos, cnt, n, data, e.getMethod() != ZipEntry.STORED);
                 entriHasil.add(n);
             }
-            if (antiTamper) {
+            if (antiTamper && !acakRes) {
                 // Catatan perisai: hash sertifikat penandatangan + CRC dex.
                 // Ditulis SEBELUM penandatanganan; sertifikat tidak berubah
                 // oleh penandatanganan, jadi catatan tetap sah sesudahnya.
@@ -500,6 +508,31 @@ public class Penandatangan {
             tmp.delete();
             throw new IOException(masalahPisah);
         }
+        // Acak folder res: sesudah APK rakitan, sebelum tanda
+        // tangan final. Catatan perisai ditulis SESUDAH pengacakan
+        // dari dex final, jadi urutan anti-tamper tetap benar.
+        File siapTanda = tmp;
+        File tmpAcak = null;
+        File tmpPerisai = null;
+        if (acakRes) {
+            kirim(BangunLokal.PROGRESS, TeksUI.t("Mengacak nama folder res (awalan ")
+                    + awalanAcak + TeksUI.t(")..."));
+            tmpAcak = new File(out.getPath() + ".acak.tmp");
+            tmpPerisai = new File(out.getPath() + ".acak-perisai.tmp");
+            try {
+                AcakRes.proses(tmp, tmpAcak, awalanAcak, minSdk);
+                salinDenganPerisai(tmpAcak, tmpPerisai, antiTamper, cert);
+            } catch (Throwable e) {
+                tmp.delete();
+                if (tmpAcak.exists()) tmpAcak.delete();
+                if (tmpPerisai.exists()) tmpPerisai.delete();
+                if (e instanceof Exception) throw (Exception) e;
+                throw new IOException(String.valueOf(e));
+            }
+            siapTanda = tmpPerisai;
+            kirim(BangunLokal.PROGRESS, TeksUI.t("Nama folder res selesai diacak: ")
+                    + out.getName());
+        }
         if (out.exists()) out.delete();
         // Tandatangani ke berkas sementara dulu; nama final hanya
         // muncul sesudah verifikasi lulus, jadi kegagalan di tengah
@@ -512,7 +545,7 @@ public class Penandatangan {
                 Collections.singletonList(cert)).build();
         try {
             new ApkSigner.Builder(Collections.singletonList(sc))
-                    .setInputApk(tmp)
+                    .setInputApk(siapTanda)
                     .setOutputApk(keluarTmp)
                     .setMinSdkVersion(minSdk)
                     .setV1SigningEnabled(true)
@@ -537,10 +570,58 @@ public class Penandatangan {
             throw new IOException(String.valueOf(e));
         } finally {
             tmp.delete();
+            if (tmpAcak != null && tmpAcak.exists()) tmpAcak.delete();
+            if (tmpPerisai != null && tmpPerisai.exists()) tmpPerisai.delete();
         }
         kirim(BangunLokal.PROGRESS, TeksUI.t("Tanda tangan APK terverifikasi (v1 dan v2): ")
                 + out.getName() + " (" + out.length() + TeksUI.t(" bita)"));
         return out.getPath();
+    }
+
+    /**
+     * Salin APK hasil acak res ke berkas siap tanda tangan:
+     * buang tanda tangan lama/catatan perisai lama, pertahankan
+     * metode STORED/DEFLATED tiap entri (termasuk .imy Chaquopy
+     * STORED dan resources.arsc), sejajarkan entri STORED, lalu
+     * tulis catatan perisai dari CRC dex final bila anti-tamper.
+     */
+    private void salinDenganPerisai(File masuk, File keluar, boolean antiTamper,
+                                    X509Certificate cert) throws Exception {
+        Map<String, Long> crcDex = antiTamper
+                ? new LinkedHashMap<String, Long>() : null;
+        ZipFile zf = new ZipFile(masuk);
+        BangunLokal.Count cnt = new BangunLokal.Count(
+                new java.io.BufferedOutputStream(new FileOutputStream(keluar), 65536));
+        ZipOutputStream zos = new ZipOutputStream(cnt);
+        try {
+            Enumeration<? extends ZipEntry> en = zf.entries();
+            while (en.hasMoreElements()) {
+                ZipEntry e = en.nextElement();
+                String n = e.getName();
+                if (e.isDirectory()) continue;
+                if (isTandaTangan(n)) continue;
+                if (n.equals(Perisai.NAMA_ASET)) continue;
+                InputStream is = zf.getInputStream(e);
+                byte[] data = BangunLokal.bacaStream(is);
+                is.close();
+                if (crcDex != null && Perisai.namaDex(n)) {
+                    CRC32 c = new CRC32();
+                    c.update(data);
+                    crcDex.put(n, c.getValue());
+                }
+                BangunLokal.tambah(zos, cnt, n, data,
+                        e.getMethod() != ZipEntry.STORED);
+            }
+            if (antiTamper) {
+                String dataPerisai = Perisai.buatData(
+                        Perisai.sha256Hex(cert.getEncoded()), crcDex);
+                BangunLokal.tambah(zos, cnt, Perisai.NAMA_ASET,
+                        dataPerisai.getBytes("UTF-8"), true);
+            }
+        } finally {
+            zos.close();
+            zf.close();
+        }
     }
 
     /** Cari teks dalam manifest biner (UTF-8 maupun UTF-16LE). */

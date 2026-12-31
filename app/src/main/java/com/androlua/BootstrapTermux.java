@@ -42,9 +42,9 @@ import novan.terminal.Env;
  * dpkg gagal karena tidak bisa membaca direktori konfigurasi milik
  * Termux itu (izin ditolak). Untuk itu dipasang pembungkus dpkg yang
  * menolong pemeriksaan versi pada tahap kedua, dan apt diarahkan
- * lewat APT_CONFIG ke konfigurasi di prefix sendiri. Bila dpkg
- * tetap gagal saat Termux asli terpasang, pengguna bisa memakai
- * Termux asli lewat intent (tombol "Buka di Termux").
+ * lewat APT_CONFIG ke konfigurasi di prefix sendiri. Terminal ini
+ * berdiri sendiri di dalam Plus (HOME=files/home, PREFIX=files/usr);
+ * tidak ada tombol membuka aplikasi Termux asli.
  */
 public class BootstrapTermux {
     /** Versi bootstrap Termux yang dipakai (dipin, sama untuk semua ABI). */
@@ -231,6 +231,7 @@ public class BootstrapTermux {
                         ? TeksUI.t(" Paket Linux dasar dan alat bangun APK terpasang.")
                         : TeksUI.t(" Pemasangan paket belum tuntas; tekan Pasang Alat Terminal lagi untuk melanjutkan.");
             }
+            AlatBangunTerminal.pasangSkrip(ctx);
             cb.onSelesai(true, pesan);
         } catch (Throwable t) {
             try { hapusRekursif(staging); } catch (Throwable ignored) {}
@@ -288,8 +289,13 @@ public class BootstrapTermux {
      * make adalah alat bangun asli (keluarga NDK) di Termux. Semua nama
      * terverifikasi ada di repositori resmi Termux.
      */
+    // Catatan: paket "gradle" Termux SENGAJA tidak dipasang; bangun
+    // di terminal memakai Gradle 8.7 tetap di ~/.gradle-dist
+    // (AlatBangunTerminal) supaya versinya terkendali dan Termux
+    // tidak mengunduh Gradle lain. aapt2 ARM Termux wajib ada
+    // karena aapt2 SDK Google adalah biner x86_64.
     public static final String[] PAKET_BANGUN_APK = {
-            "openjdk-21", "kotlin", "gradle", "ecj", "aapt2", "d8",
+            "openjdk-17", "kotlin", "ecj", "aapt2", "d8",
             "apksigner", "clang", "cmake", "ninja", "make",
     };
 

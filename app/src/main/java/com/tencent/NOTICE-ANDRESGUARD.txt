@@ -1,0 +1,16 @@
+AndResGuard-core 1.2.23 (fork Leon406 dari AndResGuard
+WeChat/Tencent, shwenzhang), lisensi Apache-2.0.
+Sumber: https://repo1.maven.org/maven2/io/github/leon406/AndResGuard-core/1.2.23/
+
+Kode di com.tencent.mm dan com.mindprod.ledatastream dimasukkan
+sebagai sumber terpatch untuk fitur acak folder res Kausar APK
+Builder Plus, bukan jar utuh:
+- System.exit diganti lempar galat (tidak membunuh proses Plus).
+- Program luar (7zip/zipalign/jarsigner/apksigner alat ini)
+  dimatikan; tanda tangan dilakukan Penandatangan.
+- commons-io dipangkas (CountingInputStream dan FileUtils
+  diganti kode sendiri), jadi tidak ada jar tambahan.
+- java.nio.file diganti (Plus mendukung Android API 21).
+- Nama acak berawalan custom + kode acak, whitelist font/
+  id/attr/style/styleable dan nama literal dex (getIdentifier).
+Pengacakan nama bukan enkripsi isi.

@@ -20,21 +20,87 @@ public class Env {
     static int target;
     static File tmp;
 
+    /**
+     * Jalur data Terminal Kausar (menyatu di Plus, terpisah dari data
+     * Plus lain): HOME = files/home, PREFIX = files/usr, TMPDIR =
+     * files/usr/tmp. Di HP Master itu berarti
+     * HOME=/data/data/com.pembuataplikasi/files/home dan
+     * PREFIX=/data/data/com.pembuataplikasi/files/usr
+     * (getFilesDir() bisa berbentuk /data/user/0/... yang menunjuk
+     * folder yang sama).
+     */
     public static void init(Context context) {
         File filesDir = context.getFilesDir();
         prefix = new File(filesDir, "usr");
         home = new File(filesDir, "home");
         tmp = new File(prefix, "tmp");
-        File[] fileArr = {prefix, new File(prefix, "bin"), new File(prefix, "lib"), new File(prefix, "etc"), new File(prefix, "share"), home, tmp};
-        for (int i = 0; i < 7; i++) {
+        File[] fileArr = {prefix, new File(prefix, "bin"), new File(prefix, "lib"), new File(prefix, "etc"), new File(prefix, "share"), home, tmp, new File(home, ".local/bin")};
+        for (int i = 0; i < fileArr.length; i++) {
             fileArr[i].mkdirs();
         }
+        migrasiDataLama(filesDir);
         target = context.getApplicationInfo().targetSdkVersion;
         nativeDir = context.getApplicationInfo().nativeLibraryDir;
     }
 
+    /**
+     * Migrasi aman data Terminal dari lokasi lama yang mungkin ada
+     * (files/terminal/home, files/terminal/usr, files/termux/home,
+     * files/termux/usr): berkas disalin HANYA bila tujuan belum ada,
+     * sumber TIDAK pernah dihapus, data Master tidak ditimpa.
+     * Lokasi sekarang (files/home + files/usr) sudah dipakai sejak
+     * awal, jadi biasanya tidak ada yang perlu dimigrasi.
+     */
+    private static void migrasiDataLama(File filesDir) {
+        try {
+            String[][] pasangan = {
+                    {"terminal/home", "home"},
+                    {"terminal/usr", "usr"},
+                    {"termux/home", "home"},
+                    {"termux/usr", "usr"},
+            };
+            for (String[] p : pasangan) {
+                File lama = new File(filesDir, p[0]);
+                File baru = new File(filesDir, p[1]);
+                if (lama.isDirectory()) salinBilaBelumAda(lama, baru);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void salinBilaBelumAda(File sumber, File tujuan) {
+        try {
+            File[] isi = sumber.listFiles();
+            if (isi == null) return;
+            tujuan.mkdirs();
+            for (File f : isi) {
+                File t = new File(tujuan, f.getName());
+                if (f.isDirectory()) {
+                    salinBilaBelumAda(f, t);
+                } else if (f.isFile() && !t.exists()) {
+                    FileInputStream in = new FileInputStream(f);
+                    try {
+                        FileOutputStream out = new FileOutputStream(t);
+                        try {
+                            byte[] buf = new byte[8192];
+                            int n;
+                            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                        } finally {
+                            out.close();
+                        }
+                    } finally {
+                        in.close();
+                    }
+                    if (f.canExecute()) t.setExecutable(true, false);
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
     static String path() {
-        return prefix.getPath() + "/bin:/system/bin:/system/xbin:/vendor/bin";
+        return prefix.getPath() + "/bin:" + home.getPath() + "/.local/bin"
+                + ":/system/bin:/system/xbin:/vendor/bin";
     }
 
     /* Dipulihkan dari smali (Env.smali, metode apply) — jadx hanya memberi stub. */
@@ -53,6 +119,21 @@ public class Env {
         if (sdk.isDirectory()) {
             r4.put("ANDROID_HOME", sdk.getPath());
             r4.put("ANDROID_SDK_ROOT", sdk.getPath());
+        }
+        java.io.File ndk = new java.io.File(home, "android-ndk");
+        if (new java.io.File(ndk, "source.properties").isFile()) {
+            r4.put("ANDROID_NDK_HOME", ndk.getPath());
+            r4.put("NDK_HOME", ndk.getPath());
+        }
+        // JAVA_HOME bila JDK Termux terpasang (17 diutamakan, lalu 21),
+        // supaya gradle/java konsisten di setiap sesi shell.
+        String[] namaJdk = {"java-17-openjdk", "java-21-openjdk"};
+        for (String nama : namaJdk) {
+            java.io.File jdk = new java.io.File(prefix, "lib/jvm/" + nama);
+            if (new java.io.File(jdk, "bin/java").isFile()) {
+                r4.put("JAVA_HOME", jdk.getPath());
+                break;
+            }
         }
         String preload;
         if (target >= 29 && nativeDir != null) {

@@ -3,7 +3,6 @@ package com.androlua;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
-import android.content.FileProvider;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
@@ -19,7 +18,6 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ListView;
-import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -34,15 +32,12 @@ import java.util.List;
  * Mereplikasi persis showProjects(): daftar proyek dari
  * Download/project (folder yang berisi init.lua), tiap baris "nama" +
  * "packagename  ·  v<appver>  ·  <Tipe>". Ketuk proyek -> EditorActivity
- * (Java murni, Tahap 2C). Tahan lama -> menu proyek (Buka / Jalankan /
- * Bangun proyek / Ekspor ZIP / Ganti Ikon (Tahap 3A) / Cadangkan /
- * Bagikan / Pratinjau ke HP Teman (Tahap 3D) / Uji Otomatis (Tahap 3E) / Hapus
- * / Bangun di Terminal / Ubah Arsitektur / Analisis dengan AI), sama seperti
- * showProjectMenu().
+ * (Java murni, Tahap 2C). Tahan lama -> menu proyek yang HANYA berisi
+ * Ekspor / Cadangkan / Ubah arsitektur proyek / Bangun di terminal
+ * (perintah Master 2026-12-31; menu lama yang panjang dihapus).
  *
- * Daftar proyek dibaca lewat InfoProyek.daftar. Jalankan / Bangun
- * didelegasikan ke JalankanProyek / BangunProyek; Ekspor ZIP memanggil
- * EksporProyekJava. Hapus dikerjakan murni di Java (hapus rekursif).
+ * Daftar proyek dibaca lewat InfoProyek.daftar. Ekspor memanggil
+ * EksporProyekJava; Cadangkan membuat ZIP cadangan lewat ArsipProyek.
  *
  * Tahap 3C:
  * - Pencarian &amp; Filter: kotak pencarian (nama, tanpa memperhatikan huruf
@@ -52,8 +47,7 @@ import java.util.List;
  *   Ekspor ZIP) ke Download/backup/&lt;Nama&gt;-&lt;tanggal&gt;.zip;
  *   Pulihkan memilih cadangan lalu mengekstraknya kembali ke
  *   Download/project (memverifikasi init.lua di dalam ZIP).
- * - Bagikan &amp; Impor: Bagikan mengirim ZIP proyek lewat Intent berbagi
- *   (ACTION_SEND, application/zip, FileProvider); Impor memilih berkas ZIP
+ * - Impor: memilih berkas ZIP
  *   proyek lalu mengekstraknya (menolak ZIP tanpa init.lua dengan pesan
  *   jelas). Bila nama proyek sudah ada, ditanya: Timpa / Nama baru / Batal.
  *
@@ -74,9 +68,7 @@ public class ProjectsActivity extends Activity {
     // berdasarkan INDEKS, bukan membandingkan teks, supaya menu tetap
     // berfungsi di semua bahasa.
     private static final String[] MENU_PROYEK = {
-        "Buka", "Jalankan", TeksUI.t("Bangun proyek"), "Ekspor ZIP", "Ganti Ikon",
-        "Cadangkan", "Bagikan", "Pratinjau ke HP Teman", "Uji Otomatis", "Hapus",
-        "Bangun di Terminal", "Ubah Arsitektur", TeksUI.t("Analisis dengan AI")
+        "Ekspor", "Cadangkan", "Ubah arsitektur proyek", "Bangun di terminal"
     };
     private static final String[] FILTER_LABELS = {
         "Semua", "HTML", "Situs Web", "Java", "Kotlin", "Compose", "Python"
@@ -187,7 +179,7 @@ public class ProjectsActivity extends Activity {
         });
         root.addView(lv, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-        label(root, TeksUI.t("Ketuk project untuk membuka. Tahan lama untuk Jalankan, Bangun, Ekspor ZIP, Ganti Ikon, Cadangkan, Bagikan, Pratinjau ke HP Teman, Uji Otomatis, Hapus, atau Analisis dengan AI."), true);
+        label(root, TeksUI.t("Ketuk project untuk membuka. Tahan lama untuk Ekspor, Cadangkan, Ubah arsitektur proyek, atau Bangun di terminal."), true);
 
         button(root, TeksUI.t("Kembali ke menu sebelumnya"), new View.OnClickListener() {
             @Override
@@ -469,7 +461,7 @@ public class ProjectsActivity extends Activity {
 
     private void tampilkanMenuProyek(final String name) {
         announce(TeksUI.t("Menu proyek ") + name
-                + TeksUI.t(". Pilihan: Buka, Jalankan, Bangun proyek, Ekspor ZIP, Ganti Ikon, Cadangkan, Bagikan, Pratinjau ke HP Teman, Uji Otomatis, Hapus, Bangun di Terminal, Ubah Arsitektur, Analisis dengan AI."));
+                + TeksUI.t(". Pilihan: Ekspor, Cadangkan, Ubah arsitektur proyek, Bangun di terminal."));
         new AlertDialog.Builder(this)
                 .setTitle(name)
                 .setItems(menuProyekTampil(), new DialogInterface.OnClickListener() {
@@ -481,48 +473,18 @@ public class ProjectsActivity extends Activity {
                         // (urutan sama dengan menuProyekTampil), bukan teks,
                         // supaya berfungsi di semua bahasa.
                         if (which == 0) {
-                            bukaEditor(name);
-                        } else if (which == 1) {
-                            jalankanProyek(dir);
-                        } else if (which == 2) {
-                            bangunProyek(dir);
-                        } else if (which == 3) {
                             eksporProyek(dir);
-                        } else if (which == 4) {
-                            gantiIkon(dir);
-                        } else if (which == 5) {
+                        } else if (which == 1) {
                             cadangkanProyek(name);
-                        } else if (which == 6) {
-                            bagikanProyek(name);
-                        } else if (which == 7) {
-                            pratinjauProyek(name);
-                        } else if (which == 8) {
-                            ujiOtomatis(name);
-                        } else if (which == 9) {
-                            konfirmasiHapus(name);
-                        } else if (which == 10) {
-                            bangunDiTerminal(dir);
-                        } else if (which == 11) {
+                        } else if (which == 2) {
                             ubahArsitektur(name);
-                        } else if (which == 12) {
-                            analisisDenganAi(dir, name);
+                        } else if (which == 3) {
+                            bangunDiTerminal(dir);
                         }
                     }
                 })
                 .setNegativeButton(TeksUI.t("Batal"), null)
                 .show();
-    }
-
-    // Tahap 3A: buka Pembuat Ikon untuk proyek ini (tanpa finish, kembali
-    // ke daftar proyek bila pengguna menekan Kembali di sana).
-    private void gantiIkon(String dir) {
-        try {
-            Intent it = new Intent(this, IconMakerActivity.class);
-            it.putExtra(IconMakerActivity.EXTRA_DIR, dir);
-            startActivity(it);
-        } catch (Throwable t) {
-            toast("Gagal membuka Pembuat Ikon: " + t.getMessage());
-        }
     }
 
     // Penyelesaian 5.8 (butir 16, W10): buka layar Ubah Arsitektur
@@ -534,11 +496,11 @@ public class ProjectsActivity extends Activity {
             it.putExtra(ArsitekturProyekActivity.EXTRA_PROYEK, name);
             startActivity(it);
         } catch (Throwable t) {
-            toast("Gagal membuka Ubah Arsitektur: " + t.getMessage());
+            toast(TeksUI.t("Gagal membuka Ubah Arsitektur: ") + t.getMessage());
         }
     }
 
-    // Tahap 3H: "Bangun di Terminal" — buka Terminal di folder proyek
+    // "Bangun di terminal" — buka Terminal di folder proyek
     // dengan perintah bangun yang sudah diisi (PerintahBangun: gradlew
     // bila ada, gradle bila settings.gradle ada; bila tidak ada
     // keduanya, hanya cd + petunjuk jujur, tidak dijalankan otomatis).
@@ -552,128 +514,22 @@ public class ProjectsActivity extends Activity {
             startActivity(it);
             if (!hb.adaGradle) toast(hb.petunjuk);
         } catch (Throwable t) {
-            toast("Gagal membuka Terminal: " + t.getMessage());
+            toast(TeksUI.t("Gagal membuka Terminal: ") + t.getMessage());
         }
-    }
-
-    // Jalankan / Bangun / Ekspor kini Java murni (Tahap 3I). Jalankan
-    // membuka HtmlActivity / toast langsung; Bangun/Ekspor menampilkan
-    // dialog di Activity ini sendiri, jadi Main TIDAK dibawa ke depan
-    // dan Activity ini TIDAK ditutup sesudah Bangun/Ekspor (dialognya
-    // harus tetap hidup supaya pengguna bisa memilih). Jalankan tetap
-    // menutup Activity ini sesudahnya.
-    private void jalankanProyek(String dir) {
-        try {
-            JalankanProyek.jalankan(this, new File(dir));
-        } catch (Throwable t) {
-            toast("Gagal menjalankan: " + t.getMessage());
-            return;
-        }
-        // Tahap 3F (Perekam Aksi): catat jalankan proyek (untuk putar ulang).
-        PerekamAksi.catat(new File(getFilesDir(), PerekamAksi.NAMA_BERKAS),
-                "jalankan", new File(dir).getName(), "");
-        finish();
-    }
-
-    private void bangunProyek(String dir) {
-        try {
-            BangunProyek.bangun(this, new File(dir));
-        } catch (Throwable t) {
-            toast("Gagal membangun: " + t.getMessage());
-            return;
-        }
-        // Tahap 3F (Perekam Aksi): catat bangun proyek (untuk putar ulang).
-        PerekamAksi.catat(new File(getFilesDir(), PerekamAksi.NAMA_BERKAS),
-                "bangun", new File(dir).getName(), "");
-        // Dialog bangun tampil di Activity ini — jangan tampilkanMain,
-        // jangan finish (dialog harus tetap hidup).
     }
 
     private void eksporProyek(String dir) {
         try {
             EksporProyekJava.ekspor(this, new File(dir));
         } catch (Throwable t) {
-            toast("Gagal mengekspor: " + t.getMessage());
+            toast(TeksUI.t("Gagal mengekspor: ") + t.getMessage());
             return;
         }
         // Tahap 3F (Perekam Aksi): catat ekspor proyek (untuk putar ulang).
         PerekamAksi.catat(new File(getFilesDir(), PerekamAksi.NAMA_BERKAS),
                 "ekspor", new File(dir).getName(), "");
-        // Dialog hasil tampil di Activity ini — jangan tampilkanMain,
-        // jangan finish (dialog harus tetap hidup).
-    }
-
-    // Analisis dengan AI: ekspor ZIP proyek (sama seperti Bagikan),
-    // lalu buka AnalisisAiActivity yang membaca ZIP, meminta analisis
-    // ke AI, dan menampilkan laporan + berkas perbaikan. ZIP asli
-    // tidak diubah; ZIP perbaikan dibuat terpisah oleh layar itu.
-    private void analisisDenganAi(String dir, String name) {
-        String jalurZip = EksporProyek.ekspor(dir);
-        if (jalurZip == null || jalurZip.isEmpty()) {
-            toast(TeksUI.t("Gagal membuat ZIP proyek. Periksa izin penyimpanan."));
-            return;
-        }
-        try {
-            Intent it = new Intent(this, AnalisisAiActivity.class);
-            it.putExtra(AnalisisAiActivity.EXTRA_NAMA, name);
-            it.putExtra(AnalisisAiActivity.EXTRA_ZIP, jalurZip);
-            startActivity(it);
-        } catch (Throwable t) {
-            toast("Gagal membuka Analisis AI: " + t.getMessage());
-            return;
-        }
-        // Tahap 3F (Perekam Aksi): catat analisis proyek (untuk putar ulang).
-        PerekamAksi.catat(new File(getFilesDir(), PerekamAksi.NAMA_BERKAS),
-                "analisis-ai", name, "");
-    }
-
-    // Tahap 3D (Pratinjau ke HP Teman): paket pratinjau kecil (berkas utama
-    // + BACA-SAYA.txt + info.txt) lalu kirim lewat Intent berbagi
-    // (ACTION_SEND, application/zip, FileProvider) — bisa ke WA/Telegram.
-    private void pratinjauProyek(String name) {
-        File paket = Pratinjau.buatPaket(new File(root() + "/" + name),
-                new File(root()));
-        if (paket == null) {
-            toast(TeksUI.t("Gagal membuat paket pratinjau. Periksa isi proyek."));
-            return;
-        }
-        try {
-            Uri uri = FileProvider.getUriForFile(this, getPackageName(), paket);
-            Intent it = new Intent(Intent.ACTION_SEND);
-            it.setType("application/zip");
-            it.putExtra(Intent.EXTRA_STREAM, uri);
-            it.putExtra(Intent.EXTRA_SUBJECT, TeksUI.t("Pratinjau proyek ") + name);
-            it.putExtra(Intent.EXTRA_TEXT, TeksUI.t("Pratinjau proyek \"") + name
-                    + TeksUI.t("\" dari Kautsar Builder. Buka BACA-SAYA.txt di dalam ZIP ")
-                    + TeksUI.t("untuk petunjuk membukanya."));
-            it.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            startActivity(Intent.createChooser(it, TeksUI.t("Pratinjau ") + name + TeksUI.t(" ke HP teman")));
-            announce(TeksUI.t("Paket pratinjau proyek ") + name + TeksUI.t(" siap dibagikan ke HP teman."));
-        } catch (Throwable t) {
-            toast("Gagal membagikan pratinjau: " + t.getMessage());
-        }
-    }
-
-    // Tahap 3E (Uji Aplikasi Otomatis): 10 pemeriksaan tanpa membangun
-    // APK — hasil per item LULUS/GAGAL ditampilkan di dialog yang bisa
-    // di-scroll dan diumumkan ke Jieshuo.
-    private void ujiOtomatis(String name) {
-        java.util.List<UjiOtomatis.Hasil> hasil =
-                UjiOtomatis.uji(new File(root() + "/" + name));
-        String lap = UjiOtomatis.laporan(hasil);
-        TextView tv = new TextView(this);
-        tv.setText(lap);
-        tv.setTextSize(14);
-        tv.setTextIsSelectable(true);
-        tv.setPadding(32, 16, 32, 16);
-        ScrollView sv = new ScrollView(this);
-        sv.addView(tv);
-        new AlertDialog.Builder(this)
-                .setTitle(TeksUI.t("Uji Otomatis — ") + name)
-                .setView(sv)
-                .setPositiveButton(TeksUI.t("Tutup"), null)
-                .show();
-        announce(TeksUI.t("Uji otomatis proyek ") + name + ": " + UjiOtomatis.ringkasan(hasil) + ".");
+        // Dialog hasil tampil di Activity ini — jangan finish
+        // (dialog harus tetap hidup).
     }
 
     // ------------------------------------------- Tahap 3C: arsip proyek
@@ -684,7 +540,7 @@ public class ProjectsActivity extends Activity {
         File hasil = ArsipProyek.buatCadangan(new File(root() + "/" + name),
                 new File(DIR_BACKUP));
         if (hasil != null) {
-            toast("Cadangan tersimpan: " + hasil.getAbsolutePath());
+            toast(TeksUI.t("Cadangan tersimpan: ") + hasil.getAbsolutePath());
             announce(TeksUI.t("Cadangan proyek ") + name + TeksUI.t(" tersimpan di ")
                     + hasil.getAbsolutePath());
             // Tahap 3F (Perekam Aksi): catat cadangkan proyek (untuk putar ulang).
@@ -692,27 +548,6 @@ public class ProjectsActivity extends Activity {
                     "cadangkan", name, "");
         } else {
             toast(TeksUI.t("Gagal membuat cadangan. Periksa izin penyimpanan."));
-        }
-    }
-
-    // Bagikan: ZIP proyek (Ekspor ZIP) lalu kirim lewat Intent berbagi
-    // (ACTION_SEND, application/zip, FileProvider) — bisa ke WA/Telegram/dll.
-    private void bagikanProyek(String name) {
-        String jalurZip = EksporProyek.ekspor(root() + "/" + name);
-        if (jalurZip == null || jalurZip.isEmpty()) {
-            toast(TeksUI.t("Gagal membuat ZIP proyek. Periksa izin penyimpanan."));
-            return;
-        }
-        try {
-            File zip = new File(jalurZip);
-            Uri uri = FileProvider.getUriForFile(this, getPackageName(), zip);
-            Intent it = new Intent(Intent.ACTION_SEND);
-            it.setType("application/zip");
-            it.putExtra(Intent.EXTRA_STREAM, uri);
-            it.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            startActivity(Intent.createChooser(it, TeksUI.t("Bagikan ") + name + ".zip"));
-        } catch (Throwable t) {
-            toast("Gagal membagikan: " + t.getMessage());
         }
     }
 
@@ -925,38 +760,5 @@ public class ProjectsActivity extends Activity {
         toast("Proyek \"" + tujuan.getName() + TeksUI.t("\" berhasil ") + kataKerja);
         announce(TeksUI.t("Proyek ") + tujuan.getName() + TeksUI.t(" berhasil ") + kataKerja + ".");
         muatDaftar();
-    }
-
-    private void konfirmasiHapus(final String name) {
-        new AlertDialog.Builder(this)
-                .setTitle(TeksUI.t("Hapus proyek"))
-                .setMessage(TeksUI.t("Hapus proyek \"") + name
-                        + TeksUI.t("\" beserta semua filenya? Tindakan ini tidak bisa dibatalkan."))
-                .setPositiveButton(TeksUI.t("Hapus"), new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        hapusRekursif(new File(root() + "/" + name));
-                        toast("Proyek dihapus");
-                        muatDaftar();
-                    }
-                })
-                .setNegativeButton(TeksUI.t("Batal"), null)
-                .show();
-        announce(TeksUI.t("Hapus proyek ") + name
-                + TeksUI.t(". Hapus proyek beserta semua filenya? Tindakan ini tidak bisa dibatalkan."));
-    }
-
-    private boolean hapusRekursif(File f) {
-        boolean ok = true;
-        if (f.isDirectory()) {
-            File[] anak = f.listFiles();
-            if (anak != null) {
-                for (File a : anak) {
-                    if (!hapusRekursif(a)) ok = false;
-                }
-            }
-        }
-        if (!f.delete()) ok = false;
-        return ok;
     }
 }

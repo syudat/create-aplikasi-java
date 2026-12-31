@@ -52,3 +52,11 @@
 -keepclassmembers class **.R$* {
     public static <fields>;
 }
+
+# Acak folder res (AndResGuard 1.2.23 terpatch, perintah Master
+# 2026-12-31): kelas pengacak tidak boleh di-shrink/obfuscate,
+# sama seperti Penandatangan/apksig, supaya tahap sebelum tanda
+# tangan final tidak rusak oleh R8.
+-keep class com.androlua.AcakRes { *; }
+-keep class com.tencent.mm.** { *; }
+-keep class com.mindprod.** { *; }

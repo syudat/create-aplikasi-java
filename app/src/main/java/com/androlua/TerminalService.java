@@ -49,8 +49,8 @@ public class TerminalService extends Service {
     public static class Sesi {
         /** Layar grid VT (24 baris x 80 kolom). */
         public final Screen layar;
-        /** Folder kerja shell ini. */
-        public final String cwd;
+        /** Folder kerja shell ini (berubah bila pindahFolder dipanggil). */
+        public volatile String cwd;
         private Pty pty;
         private Thread pembaca;
         private volatile boolean jalan = false;
@@ -121,6 +121,23 @@ public class TerminalService extends Service {
             });
             pembaca.start();
             return true;
+        }
+
+        /**
+         * Pindah folder kerja sesi yang sudah hidup: kirim perintah cd
+         * ke shell. Dipanggil saat Terminal dibuka lagi dengan folder
+         * proyek tertentu padahal sesi lama masih jalan. Catatan:
+         * bila ada program interaktif yang sedang jalan di shell,
+         * teks cd masuk ke program itu; pemanggil hanya memakai ini
+         * untuk permintaan folder eksplisit dari menu proyek.
+         */
+        public void pindahFolder(String folder) {
+            if (folder == null || folder.isEmpty()) return;
+            if (folder.equals(cwd)) return;
+            cwd = folder;
+            if (masihJalan()) {
+                kirim("cd " + PerintahBangun.kutipShell(folder) + "\n");
+            }
         }
 
         /** true bila shell masih hidup. */
@@ -279,7 +296,7 @@ public class TerminalService extends Service {
             NotificationChannel ch = new NotificationChannel(
                     CHANNEL_ID, TeksUI.t("Terminal tetap hidup"),
                     NotificationManager.IMPORTANCE_LOW);
-            ch.setDescription(TeksUI.t("Menampilkan bahwa shell Terminal Kautsar Builder masih berjalan."));
+            ch.setDescription(TeksUI.t("Menampilkan bahwa shell Terminal Kausar masih berjalan."));
             nm.createNotificationChannel(ch);
         } catch (Throwable ignored) {
         }
@@ -296,7 +313,7 @@ public class TerminalService extends Service {
         } else {
             b = new Notification.Builder(this);
         }
-        return b.setContentTitle(TeksUI.t("Terminal Kautsar Builder"))
+        return b.setContentTitle(TeksUI.t("Terminal Kausar"))
                 .setContentText(TeksUI.t("Shell tetap berjalan. Ketuk untuk kembali ke Terminal."))
                 .setSmallIcon(android.R.drawable.ic_menu_info_details)
                 .setContentIntent(pi)

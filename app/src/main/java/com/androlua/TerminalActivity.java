@@ -61,6 +61,30 @@ public class TerminalActivity extends Activity implements TerminalService.Penden
     public static final String EXTRA_PERINTAH = "perintah";
     /** true = jalankan EXTRA_PERINTAH otomatis setelah shell siap. */
     public static final String EXTRA_JALANKAN = "jalankan";
+    /**
+     * Folder proyek yang langsung dibangun di terminal (gradle
+     * assembleDebug lewat skrip kausar-bangun; alat yang belum ada
+     * diunduh dulu dari repository resmi). Dipakai menu proyek.
+     */
+    public static final String EXTRA_BANGUN_FOLDER = "bangun_folder";
+
+    /**
+     * Intent resmi untuk menu proyek: buka Terminal di folder proyek
+     * dan langsung bangun (assembleDebug, Gradle 8.7 tanpa wrapper).
+     */
+    public static Intent intentBangunProyek(android.content.Context ctx, String folderProyek) {
+        Intent it = new Intent(ctx, TerminalActivity.class);
+        it.putExtra(EXTRA_FOLDER, folderProyek);
+        it.putExtra(EXTRA_BANGUN_FOLDER, folderProyek);
+        return it;
+    }
+
+    /** Intent resmi: buka Terminal di folder tertentu (tanpa bangun). */
+    public static Intent intentBukaFolder(android.content.Context ctx, String folder) {
+        Intent it = new Intent(ctx, TerminalActivity.class);
+        it.putExtra(EXTRA_FOLDER, folder);
+        return it;
+    }
 
     private TextView outputView;
     private ScrollView outputScroll;
@@ -85,20 +109,40 @@ public class TerminalActivity extends Activity implements TerminalService.Penden
 
         Intent it = getIntent();
         String folderExtra = it != null ? it.getStringExtra(EXTRA_FOLDER) : null;
-        final String perintahExtra = it != null ? it.getStringExtra(EXTRA_PERINTAH) : null;
-        final boolean jalankanExtra = it != null && it.getBooleanExtra(EXTRA_JALANKAN, false);
-
-        cwd = folderExtra;
-        if (cwd == null || cwd.isEmpty()) {
-            cwd = FolderProyek.jalur(this);
-            if (!new File(cwd).isDirectory()) {
-                try {
-                    cwd = Env.home.getPath();
-                } catch (Throwable t) {
-                    cwd = getFilesDir().getAbsolutePath();
-                }
+        String bangunExtra = it != null ? it.getStringExtra(EXTRA_BANGUN_FOLDER) : null;
+        String perintahExtra = it != null ? it.getStringExtra(EXTRA_PERINTAH) : null;
+        boolean jalankanExtra = it != null && it.getBooleanExtra(EXTRA_JALANKAN, false);
+        if (bangunExtra != null && !bangunExtra.isEmpty()) {
+            // Menu proyek: bangun langsung di folder proyek.
+            folderExtra = bangunExtra;
+            PerintahBangun.Hasil hb = PerintahBangun.untuk(new File(bangunExtra));
+            perintahExtra = hb.perintah;
+            jalankanExtra = hb.adaGradle;
+            if (!hb.adaGradle && !hb.petunjuk.isEmpty()) {
+                Toast.makeText(this, hb.petunjuk, Toast.LENGTH_LONG).show();
             }
         }
+        final String perintahJalan = perintahExtra;
+        final boolean jalankanOtomatis = jalankanExtra;
+
+        // Tanpa folder eksplisit, terminal mulai di HOME
+        // (/data/data/com.pembuataplikasi/files/home) supaya
+        // pwd/cd/ls/echo berperilaku seperti terminal sungguhan.
+        try {
+            Env.init(this);
+        } catch (Throwable ignored) {
+        }
+        cwd = folderExtra;
+        if (cwd == null || cwd.isEmpty()) {
+            try {
+                cwd = Env.home.getPath();
+            } catch (Throwable t) {
+                cwd = new File(getFilesDir(), "home").getAbsolutePath();
+            }
+        }
+        // Skrip bangun selalu segar di $PREFIX/bin sebelum perintah
+        // bangun apa pun dijalankan.
+        AlatBangunTerminal.pasangSkrip(this);
 
         LinearLayout root = new LinearLayout(this);
         GayaStudio.latar(root);
@@ -132,9 +176,11 @@ public class TerminalActivity extends Activity implements TerminalService.Penden
         GayaStudio.terminal(promptView);
         promptView.setTextSize(14);
         promptView.setText("$ ");
+        promptView.setSingleLine(true);
         promptView.setContentDescription(TeksUI.t("Prompt terminal: $"));
         promptView.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        promptView.setPadding(12, 0, 4, 0);
+        // Nempel kotak edit: tanpa jarak kanan, satu baris yang sama.
+        promptView.setPadding(12, 0, 0, 0);
         inputRow.addView(promptView, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
@@ -145,7 +191,8 @@ public class TerminalActivity extends Activity implements TerminalService.Penden
         inputView.setHint(TeksUI.t("Ketik perintah, mis. ls"));
         inputView.setInputType(InputType.TYPE_CLASS_TEXT);
         inputView.setSingleLine(true);
-        inputView.setContentDescription(TeksUI.t("Kolom perintah terminal"));
+        inputView.setPadding(0, inputView.getPaddingTop(), inputView.getPaddingRight(), inputView.getPaddingBottom());
+        inputView.setContentDescription(TeksUI.t("Kolom perintah terminal, prompt di sebelah kiri kolom ini"));
         LinearLayout.LayoutParams inputParams = new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f);
         inputRow.addView(inputView, inputParams);
@@ -256,7 +303,6 @@ public class TerminalActivity extends Activity implements TerminalService.Penden
         root.addView(buatBarisTombol(new String[][]{
                 {TeksUI.t("Pasang Termux"), TeksUI.t("Pasang lingkungan Termux supaya pkg bisa dipakai")},
                 {TeksUI.t("Pasang Alat Terminal"), TeksUI.t("Uji coba: pasang Termux dan alat dari repositori al kautsar")},
-                {TeksUI.t("Buka di Termux"), TeksUI.t("Buka aplikasi Termux asli bila sudah terpasang")},
         }, new View.OnClickListener[]{
                 new View.OnClickListener() {
                     @Override
@@ -268,12 +314,6 @@ public class TerminalActivity extends Activity implements TerminalService.Penden
                     @Override
                     public void onClick(View v) {
                         tawaranPasangAlatTerminal();
-                    }
-                },
-                new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        bukaDiTermux();
                     }
                 },
         }));
@@ -307,10 +347,21 @@ public class TerminalActivity extends Activity implements TerminalService.Penden
         posRiwayat = riwayat.size();
         muatFavorit();
 
+        boolean sesiLamaJalan = TerminalService.sesiJalan();
         sesi = TerminalService.ambilAtauBuat(this, cwd);
+        if (sesiLamaJalan && folderExtra != null && !folderExtra.isEmpty()) {
+            // Sesi persisten tetap dipakai, foldernya dipindah.
+            sesi.pindahFolder(cwd);
+        }
         if (sesi.isiLayar().isEmpty()) {
             StringBuilder sambutan = new StringBuilder();
             sambutan.append(TeksUI.t("Terminal Kausar siap. Folder kerja: ")).append(cwd).append("\r\n");
+            try {
+                sambutan.append("HOME=").append(Env.home.getPath())
+                        .append(" PREFIX=").append(BootstrapTermux.prefixAplikasi(this).getPath())
+                        .append("\r\n");
+            } catch (Throwable ignored) {
+            }
             sambutan.append(TeksUI.t("Exec biner: "));
             try {
                 sambutan.append(sesi.adaKautsarExec(this)
@@ -337,10 +388,10 @@ public class TerminalActivity extends Activity implements TerminalService.Penden
             tawaranPasangTermux();
         }
 
-        if (perintahExtra != null && !perintahExtra.isEmpty()) {
-            inputView.setText(perintahExtra);
-            if (jalankanExtra) {
-                cobaJalankan(perintahExtra, 0);
+        if (perintahJalan != null && !perintahJalan.isEmpty()) {
+            inputView.setText(perintahJalan);
+            if (jalankanOtomatis) {
+                cobaJalankan(perintahJalan, 0);
             }
         }
         announce(TeksUI.t("Terminal dibuka. Ketik perintah lalu tekan Jalankan."));
@@ -884,7 +935,7 @@ public class TerminalActivity extends Activity implements TerminalService.Penden
         boolean sudah = BootstrapTermux.sudahTerpasang(this);
         String paket = TeksUI.t(" Sesudah itu aplikasi memasang otomatis paket Linux dasar ")
                 + TeksUI.t("(git, python, curl, wget, nano, openssh, zip, unzip) dan alat bangun ")
-                + TeksUI.t("APK beserta tanda tangan (openjdk-21, kotlin, gradle, ecj, aapt2, d8, ")
+                + TeksUI.t("APK beserta tanda tangan (openjdk-17, kotlin, ecj, aapt2, d8, ")
                 + TeksUI.t("apksigner, clang, cmake, ninja, make). Unduhan paket besar (ratusan MB) ")
                 + TeksUI.t("dan bisa lama. Selama pemasangan, kemajuan dan keluaran perintah tampil ")
                 + TeksUI.t("di layar utama Terminal, dan hasil akhir dibacakan.");
@@ -1003,23 +1054,6 @@ public class TerminalActivity extends Activity implements TerminalService.Penden
         }
         segarkanLayar();
         announce(TeksUI.t("Shell dimulai ulang dengan bash Termux."));
-    }
-
-    /** Buka aplikasi Termux asli bila sudah terpasang di HP ini. */
-    private void bukaDiTermux() {
-        try {
-            Intent it = getPackageManager().getLaunchIntentForPackage("com.termux");
-            if (it != null) {
-                it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                startActivity(it);
-                announce(TeksUI.t("Membuka Termux."));
-                return;
-            }
-        } catch (Throwable ignored) {
-        }
-        announce(TeksUI.t("Aplikasi Termux belum terpasang di HP ini. Tekan Pasang Termux untuk memakai pkg di Terminal ini."));
-        Toast.makeText(this, TeksUI.t("Aplikasi Termux belum terpasang di HP ini."),
-                Toast.LENGTH_LONG).show();
     }
 
     private void tutupShell() {

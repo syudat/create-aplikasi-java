@@ -70,11 +70,9 @@ import java.io.File;
  * tombol Kalkulator Ukuran APK membuka UkuranApkActivity (Java murni, Tahap 3I),
  * tombol Pembuat Video Demo membuka VideoDemoActivity (Java murni, Tahap 3I).
  *
- * Menu opsi (Tahap 2E, sama seperti onCreateOptionsMenu untuk
- * layar home/projects): Buat proyek, Muat ulang, Pengaturan GitHub, Izin
- * penyimpanan, Izin pasang APK, Tentang. Pengaturan GitHub memakai dialog
- * GithubSettings (Java murni, berkas token yang sama);
- * Izin pasang APK memakai PasangHelper (Java murni).
+ * Menu Opsi lainnya HANYA berisi Muat ulang (perintah Master
+ * 2026-12-31). Pengaturan tidak diulang di sini karena sudah ada
+ * tab Pengaturan di bawah.
  *
  * Izin penyimpanan diimplementasi murni di Java, mengikuti
  * hasAccess() / pesanIzinPenyimpanan() / requestAccess().
@@ -273,7 +271,7 @@ public class JavaHomeActivity extends Activity {
         });
 
         heading(r, TeksUI.t("Daftar Proyek"), 16);
-        label(r, TeksUI.t("Ketuk nama proyek untuk membuka editor. Tahan lama untuk membuka pengelolaan proyek."), true);
+        label(r, TeksUI.t("Ketuk nama proyek untuk membuka editor. Tahan lama untuk Ekspor, Cadangkan, Ubah arsitektur proyek, atau Bangun di terminal."), true);
         daftarProyekBeranda = new LinearLayout(this);
         daftarProyekBeranda.setOrientation(LinearLayout.VERTICAL);
         r.addView(daftarProyekBeranda, new LinearLayout.LayoutParams(
@@ -290,12 +288,6 @@ public class JavaHomeActivity extends Activity {
             @Override
             public void onClick(View v) {
                 bukaBuatProyek();
-            }
-        });
-        button(r, TeksUI.t("Kelola, Impor, Ekspor, dan Analisis Proyek"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaKelolaProyek();
             }
         });
         button(r, t("Buat Keystore"), new View.OnClickListener() {
@@ -765,25 +757,6 @@ public class JavaHomeActivity extends Activity {
         }
     }
 
-    /** Jalan pintas TalkBack: dialog tiga pilihan tab (menu Opsi). */
-    private void dialogPindahTab() {
-        final String[] opsi = new String[NAMA_TAB.length];
-        for (int i = 0; i < NAMA_TAB.length; i++) {
-            opsi[i] = namaTab(i) + (i == tabAktif ? TeksUI.t(", ") + t("sedang dipilih") : "");
-        }
-        new AlertDialog.Builder(this)
-                .setTitle(t("Pindah tab"))
-                .setItems(opsi, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        tampilkanTab(which);
-                    }
-                })
-                .setNegativeButton(t("Batal"), null)
-                .show();
-        announce(t("Pindah tab"));
-    }
-
     /** Isi tab Pengaturan: semua kategori dan layar pengaturan lama. */
     private LinearLayout bangunHalamanPengaturan() {
         LinearLayout r = newRoot();
@@ -1003,11 +976,15 @@ public class JavaHomeActivity extends Activity {
                     }
                 });
                 b.setContentDescription(TeksUI.t("Proyek ") + nama + TeksUI.t(", ") + labelTipeProyek(tipe)
-                        + TeksUI.t(", versi ") + versi + TeksUI.t(". Ketuk untuk membuka editor."));
+                        + TeksUI.t(", versi ") + versi + TeksUI.t(". Ketuk untuk membuka editor.")
+                        + TeksUI.t(". Tahan lama untuk menu proyek."));
+                // Ketuk tahan proyek di Beranda TIDAK masuk pengelola
+                // proyek lagi (perintah Master 2026-12-31): langsung
+                // menu empat pilihan di layar ini.
                 b.setOnLongClickListener(new View.OnLongClickListener() {
                     @Override
                     public boolean onLongClick(View v) {
-                        bukaKelolaProyek();
+                        tampilkanMenuProyekBeranda(nama);
                         return true;
                     }
                 });
@@ -1041,6 +1018,103 @@ public class JavaHomeActivity extends Activity {
         } catch (Throwable e) {
             Toast.makeText(this, TeksUI.t("Gagal membuka editor: ") + e.getMessage(),
                     Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    /**
+     * Menu ketuk tahan proyek di Beranda: HANYA Ekspor, Cadangkan,
+     * Ubah arsitektur proyek, Bangun di terminal (perintah Master
+     * 2026-12-31). Fungsi tiga pertama sama dengan yang sudah ada di
+     * ProjectsActivity; Bangun di terminal membuka TerminalActivity
+     * di folder proyek dengan perintah bangun yang sudah diisi.
+     */
+    private void tampilkanMenuProyekBeranda(final String nama) {
+        final String[] kunci = {
+                "Ekspor", "Cadangkan", "Ubah arsitektur proyek", "Bangun di terminal"
+        };
+        String[] tampil = new String[kunci.length];
+        for (int i = 0; i < kunci.length; i++) tampil[i] = TeksUI.t(kunci[i]);
+        announce(TeksUI.t("Menu proyek ") + nama
+                + TeksUI.t(". Pilihan: Ekspor, Cadangkan, Ubah arsitektur proyek, Bangun di terminal."));
+        new AlertDialog.Builder(this)
+                .setTitle(nama)
+                .setItems(tampil, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        String dir = rootProyek() + "/" + nama;
+                        // Berdasarkan indeks, bukan teks, supaya tetap
+                        // berfungsi di semua bahasa.
+                        if (which == 0) {
+                            eksporProyekBeranda(dir);
+                        } else if (which == 1) {
+                            cadangkanProyekBeranda(nama);
+                        } else if (which == 2) {
+                            ubahArsitekturProyekBeranda(nama);
+                        } else if (which == 3) {
+                            bangunDiTerminalBeranda(dir);
+                        }
+                    }
+                })
+                .setNegativeButton(TeksUI.t("Batal"), null)
+                .show();
+    }
+
+    private void eksporProyekBeranda(String dir) {
+        try {
+            EksporProyekJava.ekspor(this, new File(dir));
+        } catch (Throwable e) {
+            Toast.makeText(this, TeksUI.t("Gagal mengekspor: ") + e.getMessage(),
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+        PerekamAksi.catat(new File(getFilesDir(), PerekamAksi.NAMA_BERKAS),
+                "ekspor", new File(dir).getName(), "");
+    }
+
+    private void cadangkanProyekBeranda(String nama) {
+        File dirCadangan = new File(
+                Environment.getExternalStorageDirectory().getPath() + "/Download/backup");
+        File hasil = ArsipProyek.buatCadangan(
+                new File(rootProyek() + "/" + nama), dirCadangan);
+        if (hasil != null) {
+            Toast.makeText(this, TeksUI.t("Cadangan tersimpan: ")
+                    + hasil.getAbsolutePath(), Toast.LENGTH_SHORT).show();
+            announce(TeksUI.t("Cadangan proyek ") + nama + TeksUI.t(" tersimpan di ")
+                    + hasil.getAbsolutePath());
+            PerekamAksi.catat(new File(getFilesDir(), PerekamAksi.NAMA_BERKAS),
+                    "cadangkan", nama, "");
+        } else {
+            Toast.makeText(this,
+                    TeksUI.t("Gagal membuat cadangan. Periksa izin penyimpanan."),
+                    Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void ubahArsitekturProyekBeranda(String nama) {
+        try {
+            Intent it = new Intent(this, ArsitekturProyekActivity.class);
+            it.putExtra(ArsitekturProyekActivity.EXTRA_PROYEK, nama);
+            startActivity(it);
+        } catch (Throwable e) {
+            Toast.makeText(this, TeksUI.t("Gagal membuka Ubah Arsitektur: ")
+                    + e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void bangunDiTerminalBeranda(String dir) {
+        PerintahBangun.Hasil hb = PerintahBangun.untuk(new File(dir));
+        try {
+            Intent it = new Intent(this, TerminalActivity.class);
+            it.putExtra(TerminalActivity.EXTRA_FOLDER, dir);
+            it.putExtra(TerminalActivity.EXTRA_PERINTAH, hb.perintah);
+            it.putExtra(TerminalActivity.EXTRA_JALANKAN, hb.adaGradle);
+            startActivity(it);
+            if (!hb.adaGradle) {
+                Toast.makeText(this, hb.petunjuk, Toast.LENGTH_SHORT).show();
+            }
+        } catch (Throwable e) {
+            Toast.makeText(this, TeksUI.t("Gagal membuka Terminal: ")
+                    + e.getMessage(), Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -1152,29 +1226,19 @@ public class JavaHomeActivity extends Activity {
 
     @Override
     public boolean onCreateOptionsMenu(android.view.Menu menu) {
-        // Opsi Lainnya hanya berisi Muat ulang dan Pengaturan (reorganisasi
-        // pengaturan 2026-11-17). "Buat proyek" sudah ada sebagai tombol
-        // utama — ganda bila ada di sini. "Pengaturan GitHub" pindah ke
-        // Pengaturan > Pengaturan GitHub; "Tentang" ada di tombol
-        // "Tentang Alat" menu utama; izin penyimpanan/pasang APK diminta
-        // lewat alurnya masing-masing (tombol izin / saat pasang APK).
-        menu.add(t("Pindah tab"));
+        // Opsi lainnya HANYA berisi Muat ulang (perintah Master
+        // 2026-12-31). Pengaturan dihapus dari sini karena sudah ada
+        // tab Pengaturan di bawah; isi lain juga dihapus.
         menu.add(TeksUI.t("Muat ulang"));
-        menu.add(t("Pengaturan"));
         return super.onCreateOptionsMenu(menu);
     }
 
     @Override
     public boolean onOptionsItemSelected(android.view.MenuItem item) {
-        // Opsi Lainnya hanya Muat ulang + Pengaturan (reorganisasi 2026-11-17).
         String t = String.valueOf(item.getTitle());
-        if (t("Pindah tab").equals(t)) {
-            dialogPindahTab();
-        } else if (TeksUI.t("Muat ulang").equals(t)) {
+        if (TeksUI.t("Muat ulang").equals(t)) {
             perbaruiIzin();
             muatDaftarProyekBeranda();
-        } else if (TeksUI.teks(kodeBahasa, t("Pengaturan")).equals(t)) {
-            tampilkanTab(1);
         } else {
             return super.onOptionsItemSelected(item);
         }

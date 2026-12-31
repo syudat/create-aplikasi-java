@@ -4549,5 +4549,16 @@ class TeksBahasa_en {
             "Elapsed time: ",
             "Time in this stage: ",
             "Try again",
+            "Export",
+            "Change project architecture",
+            "Build in terminal",
+            ". Options: Export, Back up, Change project architecture, Build in terminal.",
+            "Tap a project name to open the editor. Long-press for Export, Back up, Change project architecture, or Build in terminal.",
+            ". Long-press for the project menu.",
+            "Tap a project to open it. Long-press for Export, Back up, Change project architecture, or Build in terminal.",
+            "Failed to open Change Architecture: ",
+            "Randomize the res folder when compiling the app",
+            "Enter the random name here. Empty means the default name",
+            "Checked: the res folder of the compiled app is renamed to the random name in the edit box beside it. Empty means the default name Jepot.",
     };
 }

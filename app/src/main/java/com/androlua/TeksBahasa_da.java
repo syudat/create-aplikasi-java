@@ -4549,5 +4549,16 @@ class TeksBahasa_da {
             "Waktu berjalan: ",
             "Waktu di tahap ini: ",
             "Coba lagi",
+            "Ekspor",
+            "Ubah arsitektur proyek",
+            "Bangun di terminal",
+            ". Pilihan: Ekspor, Cadangkan, Ubah arsitektur proyek, Bangun di terminal.",
+            "Ketuk nama proyek untuk membuka editor. Tahan lama untuk Ekspor, Cadangkan, Ubah arsitektur proyek, atau Bangun di terminal.",
+            ". Tahan lama untuk menu proyek.",
+            "Ketuk project untuk membuka. Tahan lama untuk Ekspor, Cadangkan, Ubah arsitektur proyek, atau Bangun di terminal.",
+            "Gagal membuka Ubah Arsitektur: ",
+            "Acak folder res saat kompilasi aplikasi",
+            "Masukkan nama acak di sini. Kosong sama dengan nama bawaan",
+            "Dicentang: folder res aplikasi hasil kompilasi diganti namanya menjadi nama acak di kotak edit di sebelahnya. Kosong sama dengan nama bawaan Jepot.",
     };
 }

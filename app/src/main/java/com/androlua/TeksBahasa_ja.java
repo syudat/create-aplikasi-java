@@ -4560,5 +4560,16 @@ class TeksBahasa_ja {
             "Acak folder res saat kompilasi aplikasi",
             "Masukkan nama acak di sini. Kosong sama dengan nama bawaan",
             "Dicentang: folder res aplikasi hasil kompilasi diganti namanya menjadi nama acak di kotak edit di sebelahnya. Kosong sama dengan nama bawaan Jepot.",
+            "Status lingkungan Linux terminal",
+            "Coba lagi mengunduh lingkungan Linux terminal",
+            "Lingkungan Linux siap. Ketik pkg update untuk mencoba.",
+            "belum dipasang, sedang diunduh otomatis dari repository asli Termux.",
+            "Mengunduh lingkungan Linux otomatis dari repository asli Termux (sekitar ",
+            "). Butuh internet.",
+            "Unduhan sebelumnya utuh, dipakai lagi.",
+            "Penyiapan paket tahap kedua gagal: ",
+            ". Tekan Coba lagi.",
+            "Memeriksa pkg benar-benar jalan…",
+            "pkg belum bisa dijalankan (kode ",
     };
 }

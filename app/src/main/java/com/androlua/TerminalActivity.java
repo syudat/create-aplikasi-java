@@ -42,13 +42,9 @@ import novan.terminal.Env;
  * program interaktif. "Bangun di Terminal" membuka layar ini dengan
  * perintah bangun proyek yang sudah diisi.
  *
- * Terminal Kautsar: bila lingkungan Termux belum dipasang, tombol
- * "Pasang Termux" mengunduh bootstrap Termux resmi (per ABI) dan
- * mengekstraknya ke prefix aplikasi, sehingga perintah "pkg update"
- * dan "pkg install" benar-benar jalan (BootstrapTermux). Tombol
- * "Pasang Alat Terminal" (uji coba) melakukan hal yang sama dari
- * cermin di repositori alat-termux milik pengembang, ditambah alat
- * skrip tambahan dari indeks repositori itu.
+ * Terminal Kausar: membuka Terminal mengunduh bootstrap Linux
+ * otomatis dari repository asli Termux bila belum ada; tidak ada
+ * tombol Pasang Termux. Sesudah terpasang pkg update bisa jalan.
  *
  * Aksesibilitas: keluaran adalah teks di TextView yang bisa dibaca
  * Jieshuo; tombol "Bacakan layar" membacakan baris kursor + baris
@@ -97,10 +93,12 @@ public class TerminalActivity extends Activity implements TerminalService.Penden
     private int posRiwayat = -1;
     private String teksDiketik = "";
     private List<PerintahFavorit.Favorit> favorit = new ArrayList<>();
-    /** Dialog kemajuan saat memasang lingkungan Termux. */
-    private AlertDialog dialogPasang;
+    /** Status unduhan bootstrap otomatis (di layar, bukan dialog). */
+    private TextView statusBootstrapView;
+    private Button cobaLagiBootstrapButton;
     /** true bila pemasangan Termux sedang berjalan. */
-    private boolean sedangPasang = false;
+    private static boolean sedangPasang = false;
+    private static final String KUNCI_INPUT = "terminal_input";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -177,6 +175,8 @@ public class TerminalActivity extends Activity implements TerminalService.Penden
         promptView.setTextSize(14);
         promptView.setText("$ ");
         promptView.setSingleLine(true);
+        promptView.setMaxWidth((int) (getResources().getDisplayMetrics().widthPixels * 0.4f));
+        promptView.setEllipsize(android.text.TextUtils.TruncateAt.START);
         promptView.setContentDescription(TeksUI.t("Prompt terminal: $"));
         promptView.setGravity(android.view.Gravity.CENTER_VERTICAL);
         // Nempel kotak edit: tanpa jarak kanan, satu baris yang sama.
@@ -191,6 +191,8 @@ public class TerminalActivity extends Activity implements TerminalService.Penden
         inputView.setHint(TeksUI.t("Ketik perintah, mis. ls"));
         inputView.setInputType(InputType.TYPE_CLASS_TEXT);
         inputView.setSingleLine(true);
+        inputView.setMinWidth(GayaStudio.dp(this, 96));
+        inputView.setMinHeight(GayaStudio.dp(this, 48));
         inputView.setPadding(0, inputView.getPaddingTop(), inputView.getPaddingRight(), inputView.getPaddingBottom());
         inputView.setContentDescription(TeksUI.t("Kolom perintah terminal, prompt di sebelah kiri kolom ini"));
         LinearLayout.LayoutParams inputParams = new LinearLayout.LayoutParams(
@@ -208,7 +210,6 @@ public class TerminalActivity extends Activity implements TerminalService.Penden
             }
         });
         inputRow.addView(runButton);
-        root.addView(inputRow);
 
         root.addView(buatBarisTombol(new String[][]{
                 {TeksUI.t("Berhenti"), TeksUI.t("Berhenti, kirim Ctrl+C")},
@@ -300,23 +301,25 @@ public class TerminalActivity extends Activity implements TerminalService.Penden
                 },
         }));
 
-        root.addView(buatBarisTombol(new String[][]{
-                {TeksUI.t("Pasang Termux"), TeksUI.t("Pasang lingkungan Termux supaya pkg bisa dipakai")},
-                {TeksUI.t("Pasang Alat Terminal"), TeksUI.t("Uji coba: pasang Termux dan alat dari repositori al kautsar")},
-        }, new View.OnClickListener[]{
-                new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        tawaranPasangTermux();
-                    }
-                },
-                new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        tawaranPasangAlatTerminal();
-                    }
-                },
-        }));
+        LinearLayout statusRow = new LinearLayout(this);
+        statusRow.setOrientation(LinearLayout.HORIZONTAL);
+        statusBootstrapView = new TextView(this);
+        GayaStudio.terminal(statusBootstrapView);
+        statusBootstrapView.setTextSize(13);
+        statusBootstrapView.setContentDescription(TeksUI.t("Status lingkungan Linux terminal"));
+        statusRow.addView(statusBootstrapView, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f));
+        cobaLagiBootstrapButton = new Button(this);
+        GayaStudio.tombol(cobaLagiBootstrapButton);
+        cobaLagiBootstrapButton.setText(TeksUI.t("Coba lagi"));
+        cobaLagiBootstrapButton.setContentDescription(TeksUI.t("Coba lagi mengunduh lingkungan Linux terminal"));
+        cobaLagiBootstrapButton.setVisibility(View.GONE);
+        cobaLagiBootstrapButton.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { mulaiUnduhBootstrapOtomatis(); }
+        });
+        statusRow.addView(cobaLagiBootstrapButton);
+        root.addView(statusRow);
+        root.addView(inputRow);
 
         setContentView(root);
 
@@ -374,7 +377,7 @@ public class TerminalActivity extends Activity implements TerminalService.Penden
             try {
                 sambutan.append(BootstrapTermux.sudahTerpasang(this)
                         ? TeksUI.t("terpasang (") + BootstrapTermux.VERSI_BOOTSTRAP + TeksUI.t("). Ketik \"pkg update\" untuk mencoba.")
-                        : TeksUI.t("belum dipasang. Tekan \"Pasang Termux\" supaya perintah pkg bisa dipakai."));
+                        : TeksUI.t("belum dipasang, sedang diunduh otomatis dari repository asli Termux."));
             } catch (Throwable t) {
                 sambutan.append(TeksUI.t("tidak diketahui."));
             }
@@ -384,9 +387,19 @@ public class TerminalActivity extends Activity implements TerminalService.Penden
         }
         segarkanLayar();
 
-        if (!BootstrapTermux.sudahTerpasang(this)) {
-            tawaranPasangTermux();
+        if (savedInstanceState != null) {
+            String simpanan = savedInstanceState.getString(KUNCI_INPUT);
+            if (simpanan != null && (perintahJalan == null || perintahJalan.isEmpty())) {
+                inputView.setText(simpanan);
+                inputView.setSelection(inputView.getText().length());
+            }
         }
+        if (!BootstrapTermux.sudahTerpasang(this)) {
+            mulaiUnduhBootstrapOtomatis();
+        } else {
+            statusBootstrapView.setText(TeksUI.t("Lingkungan Linux siap. Ketik pkg update untuk mencoba."));
+        }
+        inputView.requestFocus();
 
         if (perintahJalan != null && !perintahJalan.isEmpty()) {
             inputView.setText(perintahJalan);
@@ -407,6 +420,7 @@ public class TerminalActivity extends Activity implements TerminalService.Penden
             GayaStudio.tombol(b);
             b.setText(label[i][0]);
             b.setContentDescription(label[i][1]);
+            b.setMinHeight(GayaStudio.dp(this, 48));
             b.setOnClickListener(aksi[i]);
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
                     0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f);
@@ -482,7 +496,9 @@ public class TerminalActivity extends Activity implements TerminalService.Penden
             @Override
             public void run() {
                 if (sesi == null) return;
-                ArrayList<String> baris = sesi.isiLayar();
+                ArrayList<String> baris = new ArrayList<>(sesi.riwayatGulir());
+                baris.addAll(sesi.isiLayar());
+                if (baris.size() > 500) baris = new ArrayList<>(baris.subList(baris.size() - 500, baris.size()));
                 StringBuilder sb = new StringBuilder();
                 for (int i = 0; i < baris.size(); i++) {
                     if (i > 0) sb.append("\n");
@@ -514,8 +530,8 @@ public class TerminalActivity extends Activity implements TerminalService.Penden
                 String t = baris.trim();
                 if (t.endsWith("$") || t.endsWith("#")) {
                     prompt = t + " ";
-                    if (prompt.length() > 40) {
-                        prompt = prompt.substring(prompt.length() - 40);
+                    if (prompt.length() > 18) {
+                        prompt = prompt.substring(prompt.length() - 18);
                     }
                 }
             }
@@ -835,83 +851,58 @@ public class TerminalActivity extends Activity implements TerminalService.Penden
     }
 
     /**
-     * Tawarkan pemasangan lingkungan Termux bila belum terpasang.
-     * Unduhan on-demand (~33 MB, butuh internet) dari rilis resmi
-     * Termux; setelah terpasang, "pkg update" dan "pkg install"
-     * bisa jalan di Terminal ini.
+     * Buka Terminal = Linux mengunduh sendiri dari repository asli
+     * Termux bila bootstrap belum ada. Tanpa tombol Pasang Termux,
+     * tanpa dialog: kemajuan tampil di baris status + layar terminal,
+     * diumumkan TalkBack saat tahap berubah, gagal menampilkan sebab
+     * dan tombol Coba lagi. Kotak edit tetap terlihat selama unduhan.
      */
-    private void tawaranPasangTermux() {
-        if (BootstrapTermux.sudahTerpasang(this)) {
-            announce(TeksUI.t("Lingkungan Termux sudah terpasang. Ketik pkg update untuk mencoba."));
-            Toast.makeText(this, TeksUI.t("Lingkungan Termux sudah terpasang."), Toast.LENGTH_SHORT).show();
-            return;
-        }
-        if (sedangPasang) {
-            announce(TeksUI.t("Pemasangan Termux sedang berjalan, tunggu sebentar."));
-            return;
-        }
-        final String arch = BootstrapTermux.arsitekturBootstrap();
-        new AlertDialog.Builder(this)
-                .setTitle(TeksUI.t("Pasang lingkungan Termux?"))
-                .setMessage(TeksUI.t("Terminal ini belum punya lingkungan Termux, jadi perintah ")
-                        + TeksUI.t("\"pkg update\" dan memasang paket belum bisa. Pasang sekarang? ")
-                        + TeksUI.t("Unduhan sekitar ") + BootstrapTermux.ukuranUnduhan(arch)
-                        + TeksUI.t(" dari rilis resmi Termux (") + BootstrapTermux.VERSI_BOOTSTRAP + "), "
-                        + TeksUI.t("butuh internet. Setelah terpasang, shell memakai bash dan perintah pkg bisa dipakai."))
-                .setPositiveButton(TeksUI.t("Pasang sekarang"), new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface d, int which) {
-                        mulaiPasangTermux();
-                    }
-                })
-                .setNegativeButton(TeksUI.t("Nanti saja"), null)
-                .show();
-    }
-
-    /** Pasang lingkungan Termux di utas latar dengan dialog kemajuan. */
-    private void mulaiPasangTermux() {
+    private void mulaiUnduhBootstrapOtomatis() {
         if (sedangPasang) return;
+        if (BootstrapTermux.sudahTerpasang(this)) {
+            statusBootstrapView.setText(TeksUI.t("Lingkungan Linux siap. Ketik pkg update untuk mencoba."));
+            cobaLagiBootstrapButton.setVisibility(View.GONE);
+            return;
+        }
         sedangPasang = true;
-        announce(TeksUI.t("Memasang lingkungan Termux, tunggu sebentar."));
-        dialogPasang = new AlertDialog.Builder(this)
-                .setTitle(TeksUI.t("Memasang Termux"))
-                .setMessage(TeksUI.t("Mengunduh lingkungan Termux…"))
-                .setCancelable(false)
-                .create();
-        dialogPasang.show();
+        cobaLagiBootstrapButton.setVisibility(View.GONE);
+        final String arch = BootstrapTermux.arsitekturBootstrap();
+        String awal = TeksUI.t("Mengunduh lingkungan Linux otomatis dari repository asli Termux (sekitar ")
+                + BootstrapTermux.ukuranUnduhan(arch) + TeksUI.t("). Butuh internet.");
+        statusBootstrapView.setText(awal);
+        announce(awal);
+        tulisKeLayar(awal);
+        final int[] persenTerakhir = {-1};
         new Thread(new Runnable() {
-            @Override
-            public void run() {
+            @Override public void run() {
                 BootstrapTermux.pasang(TerminalActivity.this, new BootstrapTermux.Kemajuan() {
-                    @Override
-                    public void onKemajuan(final String tahap, final int persen) {
+                    @Override public void onKemajuan(final String tahap, final int persen) {
                         uiHandler.post(new Runnable() {
-                            @Override
-                            public void run() {
-                                if (dialogPasang != null) {
-                                    String teks = tahap;
-                                    if (persen >= 0) teks += " (" + persen + "%)";
-                                    dialogPasang.setMessage(teks);
+                            @Override public void run() {
+                                String teks = persen >= 0 ? tahap + " (" + persen + "%)" : tahap;
+                                statusBootstrapView.setText(teks);
+                                if (persen < 0 || persen / 25 != persenTerakhir[0] / 25) {
+                                    persenTerakhir[0] = persen;
+                                    announce(teks);
+                                    tulisKeLayar(teks);
                                 }
                             }
                         });
                     }
-
-                    @Override
-                    public void onSelesai(final boolean ok, final String pesan) {
+                    @Override public void onSelesai(final boolean ok, final String pesan) {
                         uiHandler.post(new Runnable() {
-                            @Override
-                            public void run() {
+                            @Override public void run() {
                                 sedangPasang = false;
-                                if (dialogPasang != null) {
-                                    dialogPasang.dismiss();
-                                    dialogPasang = null;
-                                }
-                                Toast.makeText(TerminalActivity.this, pesan, Toast.LENGTH_LONG).show();
+                                statusBootstrapView.setText(pesan);
+                                tulisKeLayar(pesan);
                                 announce(pesan);
                                 if (ok) {
+                                    cobaLagiBootstrapButton.setVisibility(View.GONE);
                                     mulaiUlangShell();
+                                } else {
+                                    cobaLagiBootstrapButton.setVisibility(View.VISIBLE);
                                 }
+                                inputView.requestFocus();
                             }
                         });
                     }
@@ -920,49 +911,6 @@ public class TerminalActivity extends Activity implements TerminalService.Penden
         }).start();
     }
 
-    /**
-     * Pasang Alat Terminal (UJI COBA, perintah al kautsar 2026-11-23):
-     * memasang lingkungan Termux dari cermin di repositori alat-termux
-     * milik pengembang, lalu alat skrip tambahan dari indeks repositori.
-     * Bila lingkungan sudah terpasang, hanya alat tambahannya dipasang.
-     */
-    private void tawaranPasangAlatTerminal() {
-        if (sedangPasang) {
-            announce(TeksUI.t("Pemasangan sedang berjalan, tunggu sebentar."));
-            return;
-        }
-        final String arch = BootstrapTermux.arsitekturBootstrap();
-        boolean sudah = BootstrapTermux.sudahTerpasang(this);
-        String paket = TeksUI.t(" Sesudah itu aplikasi memasang otomatis paket Linux dasar ")
-                + TeksUI.t("(git, python, curl, wget, nano, openssh, zip, unzip) dan alat bangun ")
-                + TeksUI.t("APK beserta tanda tangan (openjdk-17, kotlin, ecj, aapt2, d8, ")
-                + TeksUI.t("apksigner, clang, cmake, ninja, make). Unduhan paket besar (ratusan MB) ")
-                + TeksUI.t("dan bisa lama. Selama pemasangan, kemajuan dan keluaran perintah tampil ")
-                + TeksUI.t("di layar utama Terminal, dan hasil akhir dibacakan.");
-        String isi = sudah
-                ? TeksUI.t("Fitur uji coba: memasang alat tambahan dari repositori alat-termux ")
-                  + TeksUI.t("milik pengembang ke terminal ini (info-terminal, bersih-terminal, ")
-                  + TeksUI.t("cadangkan-proyek). Lingkungan Termux sudah terpasang, jadi hanya ")
-                  + TeksUI.t("alatnya yang diunduh. Butuh internet.") + paket
-                : TeksUI.t("Fitur uji coba: memasang lingkungan Termux dari cermin di repositori ")
-                  + TeksUI.t("alat-termux milik pengembang (unduhan sekitar ")
-                  + BootstrapTermux.ukuranUnduhan(arch) + TeksUI.t("), lalu alat tambahan dari ")
-                  + TeksUI.t("repositori yang sama. Sesudah terpasang, perintah pkg bisa dipakai. ")
-                  + TeksUI.t("Butuh internet.") + paket;
-        new AlertDialog.Builder(this)
-                .setTitle(TeksUI.t("Pasang Alat Terminal (uji coba)?"))
-                .setMessage(isi)
-                .setPositiveButton(TeksUI.t("Pasang sekarang"), new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface d, int which) {
-                        mulaiPasangAlatTerminal();
-                    }
-                })
-                .setNegativeButton(TeksUI.t("Nanti saja"), null)
-                .show();
-    }
-
-    /** Tulis satu baris ke layar utama terminal (aman bila sesi belum ada). */
     private void tulisKeLayar(String teks) {
         try {
             if (sesi != null && sesi.layar != null) {
@@ -973,71 +921,10 @@ public class TerminalActivity extends Activity implements TerminalService.Penden
         }
     }
 
-    /** Jalankan Pasang Alat Terminal di utas latar dengan dialog kemajuan. */
-    private void mulaiPasangAlatTerminal() {
-        if (sedangPasang) return;
-        sedangPasang = true;
-        final boolean sudahAda = BootstrapTermux.sudahTerpasang(this);
-        announce(TeksUI.t("Memasang alat terminal dari repositori, tunggu sebentar."));
-        // Kemajuan juga tampil di layar utama terminal (perintah al
-        // kautsar 2026-11-23), bukan hanya di kotak dialog.
-        tulisKeLayar(TeksUI.t("=== Memasang Alat Terminal (uji coba) ==="));
-        final int[] persenLayar = {-1};
-        dialogPasang = new AlertDialog.Builder(this)
-                .setTitle(TeksUI.t("Memasang Alat Terminal (uji coba)"))
-                .setMessage(TeksUI.t("Mengunduh dari repositori…"))
-                .setCancelable(false)
-                .create();
-        dialogPasang.show();
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                BootstrapTermux.pasangDariRepo(TerminalActivity.this, new BootstrapTermux.Kemajuan() {
-                    @Override
-                    public void onKemajuan(final String tahap, final int persen) {
-                        uiHandler.post(new Runnable() {
-                            @Override
-                            public void run() {
-                                if (dialogPasang != null) {
-                                    String teks = tahap;
-                                    if (persen >= 0) teks += " (" + persen + "%)";
-                                    dialogPasang.setMessage(teks);
-                                }
-                                // Cerminkan ke layar utama: baris tahap
-                                // selalu; persen unduhan hanya tiap 25%
-                                // supaya layar tidak kebanjiran.
-                                if (persen < 0) {
-                                    tulisKeLayar(tahap);
-                                } else if (persen / 25 != persenLayar[0] / 25) {
-                                    persenLayar[0] = persen;
-                                    tulisKeLayar(tahap + " (" + persen + "%)");
-                                }
-                            }
-                        });
-                    }
-
-                    @Override
-                    public void onSelesai(final boolean ok, final String pesan) {
-                        uiHandler.post(new Runnable() {
-                            @Override
-                            public void run() {
-                                sedangPasang = false;
-                                if (dialogPasang != null) {
-                                    dialogPasang.dismiss();
-                                    dialogPasang = null;
-                                }
-                                tulisKeLayar((ok ? TeksUI.t("=== Selesai: ") : TeksUI.t("=== Gagal: ")) + pesan);
-                                Toast.makeText(TerminalActivity.this, pesan, Toast.LENGTH_LONG).show();
-                                announce(pesan);
-                                if (ok && !sudahAda) {
-                                    mulaiUlangShell();
-                                }
-                            }
-                        });
-                    }
-                });
-            }
-        }).start();
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (inputView != null) outState.putString(KUNCI_INPUT, inputView.getText().toString());
     }
 
     /** Matikan shell lama (sh sistem) lalu buka shell baru (bash Termux). */

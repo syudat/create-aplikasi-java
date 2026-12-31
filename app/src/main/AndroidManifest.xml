@@ -80,6 +80,7 @@
             android:exported="false" />
         <activity
             android:name="com.androlua.TerminalActivity"
+            android:windowSoftInputMode="adjustResize|stateVisible"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:label="@string/label_terminal"
             android:theme="@style/app_theme"
@@ -577,6 +578,7 @@
         </receiver>
         <service
             android:name="com.androlua.TerminalService"
+            android:foregroundServiceType="dataSync"
             android:enabled="true"
             android:exported="false" />
 

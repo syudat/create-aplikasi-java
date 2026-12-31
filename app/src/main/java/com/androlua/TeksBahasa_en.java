@@ -4560,5 +4560,16 @@ class TeksBahasa_en {
             "Randomize the res folder when compiling the app",
             "Enter the random name here. Empty means the default name",
             "Checked: the res folder of the compiled app is renamed to the random name in the edit box beside it. Empty means the default name Jepot.",
+            "Linux terminal environment status",
+            "Retry downloading the Linux terminal environment",
+            "Linux environment is ready. Type pkg update to try it.",
+            "not installed yet, downloading automatically from the official Termux repository.",
+            "Downloading the Linux environment automatically from the official Termux repository (about ",
+            "). Internet required.",
+            "Previous download is intact, reusing it.",
+            "Second-stage package setup failed: ",
+            ". Press Retry.",
+            "Checking that pkg really runs…",
+            "pkg cannot run yet (code ",
     };
 }

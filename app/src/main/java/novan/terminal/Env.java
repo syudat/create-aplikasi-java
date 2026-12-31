@@ -34,7 +34,7 @@ public class Env {
         prefix = new File(filesDir, "usr");
         home = new File(filesDir, "home");
         tmp = new File(prefix, "tmp");
-        File[] fileArr = {prefix, new File(prefix, "bin"), new File(prefix, "lib"), new File(prefix, "etc"), new File(prefix, "share"), home, tmp, new File(home, ".local/bin")};
+        File[] fileArr = {prefix, new File(prefix, "bin"), new File(prefix, "lib"), new File(prefix, "etc"), new File(prefix, "share"), home, tmp, new File(home, ".local/bin"), new File(prefix, "var/lib/dpkg"), new File(prefix, "share/dpkg")};
         for (int i = 0; i < fileArr.length; i++) {
             fileArr[i].mkdirs();
         }
@@ -173,7 +173,8 @@ public class Env {
 
     public static String shell() {
         File file = new File(prefix, "bin/bash");
-        return file.exists() ? file.getPath() : "/system/bin/sh";
+        boolean selesai = new File(prefix, ".kautsar-bootstrap-selesai").isFile();
+        return (selesai && file.isFile()) ? file.getPath() : "/system/bin/sh";
     }
 
     /**
@@ -185,7 +186,7 @@ public class Env {
      */
     public static String perintahShell() {
         File bash = new File(prefix, "bin/bash");
-        if (bash.isFile()) {
+        if (bash.isFile() && new File(prefix, ".kautsar-bootstrap-selesai").isFile()) {
             String linker = Process.is64Bit()
                     ? "/system/bin/linker64" : "/system/bin/linker";
             return linker + " " + kutip(bash.getPath());

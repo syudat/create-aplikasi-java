@@ -184,7 +184,14 @@ public class BootstrapTermux {
         try {
             // 1. Unduh bootstrap.
             cb.onKemajuan(TeksUI.t("Mengunduh lingkungan Termux (") + ukuranUnduhan(arch) + ")…", 0);
-            unduh(urlUnduh, zip, cb);
+            String harapAwal = sha256Bootstrap(arch);
+            boolean zipAda = zip.isFile() && !harapAwal.isEmpty()
+                    && harapAwal.equalsIgnoreCase(sha256(zip));
+            if (zipAda) {
+                cb.onKemajuan(TeksUI.t("Unduhan sebelumnya utuh, dipakai lagi."), 100);
+            } else {
+                unduh(urlUnduh, zip, cb);
+            }
             // 2. Verifikasi SHA-256.
             cb.onKemajuan(TeksUI.t("Memeriksa keutuhan unduhan…"), -1);
             String sha = sha256(zip);
@@ -217,7 +224,21 @@ public class BootstrapTermux {
             cb.onKemajuan(TeksUI.t("Menjalankan penyiapan paket (tahap kedua)…"), -1);
             String statusTahap = jalankanTahapKedua(ctx, prefix);
             tulisStatusTahapKedua(prefix, statusTahap);
+            if (statusTahap.startsWith("gagal")) {
+                cb.onSelesai(false, TeksUI.t("Penyiapan paket tahap kedua gagal: ")
+                        + statusTahap + TeksUI.t(". Tekan Coba lagi."));
+                return;
+            }
             tulisPenanda(prefix);
+            cb.onKemajuan(TeksUI.t("Memeriksa pkg benar-benar jalan…"), -1);
+            int kodePkg = jalankanMengalir(ctx, prefix, cb,
+                    new String[]{new File(prefix, "bin/pkg").getPath(), "--version"});
+            if (kodePkg != 0) {
+                new File(prefix, NAMA_PENANDA).delete();
+                cb.onSelesai(false, TeksUI.t("pkg belum bisa dijalankan (kode ")
+                        + kodePkg + TeksUI.t("). Tekan Coba lagi."));
+                return;
+            }
             // 8. Bersihkan zip unduhan.
             zip.delete();
             String pesan = TeksUI.t("Lingkungan Termux ") + VERSI_BOOTSTRAP
@@ -235,7 +256,7 @@ public class BootstrapTermux {
             cb.onSelesai(true, pesan);
         } catch (Throwable t) {
             try { hapusRekursif(staging); } catch (Throwable ignored) {}
-            try { zip.delete(); } catch (Throwable ignored) {}
+            // Zip TIDAK dihapus: Coba lagi memakai ulang bila utuh.
             cb.onSelesai(false, TeksUI.t("Gagal memasang lingkungan Termux: ") + t.getMessage()
                     + TeksUI.t(". Periksa koneksi internet lalu coba lagi."));
         }
@@ -779,7 +800,10 @@ public class BootstrapTermux {
                 + "Dir::Etc::preferencesparts \"preferences.d\";\n"
                 + "Dir::Etc::trusted \"trusted.gpg\";\n"
                 + "Dir::Etc::trustedparts \"trusted.gpg.d\";\n"
-                + "Dir::Bin::Methods \"" + p + "/lib/apt/methods\";\n";
+                + "Dir::Bin::Methods \"" + p + "/lib/apt/methods\";\n"
+                + "Acquire::http::Timeout \"30\";\n"
+                + "Acquire::https::Timeout \"30\";\n"
+                + "Acquire::Retries \"3\";\n";
         File conf = new File(aptDir, "apt.conf");
         OutputStream out = new BufferedOutputStream(new FileOutputStream(conf));
         try {

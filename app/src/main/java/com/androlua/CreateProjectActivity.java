@@ -800,8 +800,6 @@ public class CreateProjectActivity extends Activity {
                 // kembali ke home seperti dulu.
                 final String dir = s.substring("OK:".length());
                 // Tahap 3F (Perekam Aksi): catat pembuatan proyek (untuk putar ulang).
-                PerekamAksi.catat(new File(getFilesDir(), PerekamAksi.NAMA_BERKAS),
-                        "buat", name, tipe);
                 // Tahap 3C (Template siap pakai): timpa berkas utama proyek
                 // dengan kode awal template. Bila gagal, proyek tetap jadi
                 // (kode bawaan) — hanya diberitahu lewat toast.

@@ -1,7 +1,7 @@
 package com.androlua;
 
 /**
- * Teks antarmuka dalam 50 bahasa (perintah al kautsar 2026-11-23):
+ * Teks antarmuka dalam 3 bahasa (perintah al kautsar 2026-11-23):
  * pemetaan kunci Indonesia -> terjemahan per kode bahasa,
  * dibangkitkan dari berkas teks-<kode>.txt di folder
  * terjemahan-panduan (4469 kunci tahap A+B+C+1.1, urutan
@@ -4585,54 +4585,7 @@ public class TeksUI {
     private static final String[] KODE = {
             "id",
             "en",
-            "es",
             "ar",
-            "zh",
-            "hi",
-            "pt",
-            "ru",
-            "ja",
-            "de",
-            "fr",
-            "ko",
-            "it",
-            "tr",
-            "vi",
-            "th",
-            "pl",
-            "uk",
-            "nl",
-            "fa",
-            "ur",
-            "bn",
-            "ta",
-            "te",
-            "mr",
-            "jv",
-            "su",
-            "ms",
-            "fil",
-            "sv",
-            "no",
-            "da",
-            "fi",
-            "el",
-            "cs",
-            "ro",
-            "hu",
-            "he",
-            "sw",
-            "am",
-            "ha",
-            "kk",
-            "uz",
-            "az",
-            "my",
-            "km",
-            "lo",
-            "ne",
-            "si",
-            "mn",
     };
 
     /** Data terjemahan bahasa ke-i (kelas TeksBahasa-<kode>). */
@@ -4640,54 +4593,7 @@ public class TeksUI {
         switch (i) {
             case 0: return TeksBahasa_id.DATA;
             case 1: return TeksBahasa_en.DATA;
-            case 2: return TeksBahasa_es.DATA;
-            case 3: return TeksBahasa_ar.DATA;
-            case 4: return TeksBahasa_zh.DATA;
-            case 5: return TeksBahasa_hi.DATA;
-            case 6: return TeksBahasa_pt.DATA;
-            case 7: return TeksBahasa_ru.DATA;
-            case 8: return TeksBahasa_ja.DATA;
-            case 9: return TeksBahasa_de.DATA;
-            case 10: return TeksBahasa_fr.DATA;
-            case 11: return TeksBahasa_ko.DATA;
-            case 12: return TeksBahasa_it.DATA;
-            case 13: return TeksBahasa_tr.DATA;
-            case 14: return TeksBahasa_vi.DATA;
-            case 15: return TeksBahasa_th.DATA;
-            case 16: return TeksBahasa_pl.DATA;
-            case 17: return TeksBahasa_uk.DATA;
-            case 18: return TeksBahasa_nl.DATA;
-            case 19: return TeksBahasa_fa.DATA;
-            case 20: return TeksBahasa_ur.DATA;
-            case 21: return TeksBahasa_bn.DATA;
-            case 22: return TeksBahasa_ta.DATA;
-            case 23: return TeksBahasa_te.DATA;
-            case 24: return TeksBahasa_mr.DATA;
-            case 25: return TeksBahasa_jv.DATA;
-            case 26: return TeksBahasa_su.DATA;
-            case 27: return TeksBahasa_ms.DATA;
-            case 28: return TeksBahasa_fil.DATA;
-            case 29: return TeksBahasa_sv.DATA;
-            case 30: return TeksBahasa_no.DATA;
-            case 31: return TeksBahasa_da.DATA;
-            case 32: return TeksBahasa_fi.DATA;
-            case 33: return TeksBahasa_el.DATA;
-            case 34: return TeksBahasa_cs.DATA;
-            case 35: return TeksBahasa_ro.DATA;
-            case 36: return TeksBahasa_hu.DATA;
-            case 37: return TeksBahasa_he.DATA;
-            case 38: return TeksBahasa_sw.DATA;
-            case 39: return TeksBahasa_am.DATA;
-            case 40: return TeksBahasa_ha.DATA;
-            case 41: return TeksBahasa_kk.DATA;
-            case 42: return TeksBahasa_uz.DATA;
-            case 43: return TeksBahasa_az.DATA;
-            case 44: return TeksBahasa_my.DATA;
-            case 45: return TeksBahasa_km.DATA;
-            case 46: return TeksBahasa_lo.DATA;
-            case 47: return TeksBahasa_ne.DATA;
-            case 48: return TeksBahasa_si.DATA;
-            case 49: return TeksBahasa_mn.DATA;
+            case 2: return TeksBahasa_ar.DATA;
             default: return KUNCI;
         }
     }

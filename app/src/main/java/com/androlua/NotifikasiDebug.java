@@ -83,7 +83,7 @@ public class NotifikasiDebug {
     /** Bangun objek Notification status (dipakai juga startForeground). */
     public static Notification bangun(Context ctx, int status) {
         buatChannel(ctx);
-        Intent buka = new Intent(ctx, DebuggerLangkahActivity.class);
+        Intent buka = new Intent(ctx, JavaHomeActivity.class);
         buka.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         if (status == MENUNGGU_KODE) {
             buka.putExtra(EXTRA_BUKA_PAIRING, true);

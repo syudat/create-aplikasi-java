@@ -86,7 +86,7 @@ public class JavaHomeActivity extends Activity {
     }
     private static final int MINTA_IZIN = 1;
     private static final String[] NAMA_TAB = {
-            "Beranda", "Pengaturan", "Tema Aplikasi"
+            "Beranda", "Pengaturan"
     };
 
     private TextView noticeLabel;
@@ -203,8 +203,7 @@ public class JavaHomeActivity extends Activity {
             b.setText(namaTab(i));
             b.setContentDescription(t("Tab") + " " + namaTab(i));
             int[] ikonTab = {android.R.drawable.ic_menu_myplaces,
-                    android.R.drawable.ic_menu_preferences,
-                    android.R.drawable.ic_menu_gallery};
+                    android.R.drawable.ic_menu_preferences};
             Drawable ikon = getResources().getDrawable(ikonTab[i]);
             int ukuranIkon = dp(24);
             ikon.setBounds(0, 0, ukuranIkon, ukuranIkon);
@@ -304,52 +303,10 @@ public class JavaHomeActivity extends Activity {
                 bukaPembuatIkon();
             }
         });
-        button(r, t("Bangun dengan Suara"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaSuara();
-            }
-        });
-        button(r, t("AI Pembuat Aplikasi"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaAi();
-            }
-        });
-        button(r, t("Pasar Proyek"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaPasar();
-            }
-        });
-        button(r, t("Kolaborasi"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaKolaborasi();
-            }
-        });
-        button(r, t("Penerjemah Aplikasi"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaPenerjemah();
-            }
-        });
-        button(r, t("Pembuat Game"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaGame();
-            }
-        });
         button(r, t("Periksa Kode"), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 bukaPeriksaKode();
-            }
-        });
-        button(r, t("Belajar"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaBelajar();
             }
         });
         // Tahap 3J: kelompok visual menu utama (urutan tombol tidak berubah).
@@ -360,132 +317,12 @@ public class JavaHomeActivity extends Activity {
                 bukaCloud();
             }
         });
-        button(r, t("Pembuat Backend"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaBackend();
-            }
-        });
-        button(r, t("Pembuat Animasi"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaAnimasi();
-            }
-        });
-        button(r, t("Perekam Aksi"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaPerekamAksi();
-            }
-        });
-        button(r, t("Keamanan Otomatis"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaKeamanan();
-            }
-        });
-        button(r, t("AI Offline"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaAiOffline();
-            }
-        });
-        button(r, t("Widget & Wallpaper"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaWidget();
-            }
-        });
-        button(r, t("Media Sosial"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaMediaSosial();
-            }
-        });
-        button(r, t("Aplikasi dari Gambar"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaDariGambar();
-            }
-        });
         // Tahap 3J: kelompok visual menu utama (urutan tombol tidak berubah).
         heading(r, t("Suara, Kode & Fitur Baru"), 16);
-        button(r, t("Mode Suara"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaModeSuara();
-            }
-        });
-        button(r, t("Penerjemah Kode"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaPenerjemahKode();
-            }
-        });
-        button(r, t("Git di Dalam Aplikasi"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaGit();
-            }
-        });
-        button(r, t("Pembuat Iklan"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaIklan();
-            }
-        });
-        button(r, t("Mode Anak"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaModeAnak();
-            }
-        });
-        button(r, t("Wear OS & TV"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaWearTv();
-            }
-        });
-        button(r, t("Peta Proyek"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaPeta();
-            }
-        });
         button(r, t("Kalkulator Ukuran APK"), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 bukaUkuranApk();
-            }
-        });
-        button(r, t("Penganalisis APK"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaAnalisisApk();
-            }
-        });
-        button(r, t("Pratinjau Ukuran Layar"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaPratinjauUkuran();
-            }
-        });
-        button(r, t("Pengelola Sumber Daya"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaSumberDaya();
-            }
-        });
-        button(r, t("Pemantau Kinerja Ringan"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaKinerja();
-            }
-        });
-        button(r, t("Pembuat Video Demo"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaVideoDemo();
             }
         });
         // Fitur baru Gemini (2026-11-24): audit, autopsi, transpiler,
@@ -502,134 +339,14 @@ public class JavaHomeActivity extends Activity {
                 bukaAutopsiCrash();
             }
         });
-        button(r, t("Transpiler Lintas-Paradigma"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaTranspiler();
-            }
-        });
-        button(r, t("Server Mikro Lokal"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaServerMikro();
-            }
-        });
-        button(r, t("Auditor Keamanan"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaAuditKeamanan();
-            }
-        });
-        button(r, t("Robot Penguji Antarmuka"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaRobotUji();
-            }
-        });
-        button(r, t("Perjalanan Waktu Kode"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaRiwayatKode();
-            }
-        });
-        button(r, t("Pabrik Modul"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaPabrikModul();
-            }
-        });
         // Fitur baru Gemini (2026-11-27, fase 1 dari 15): perisai
         // polimorfik, rantai kepercayaan, arsitek tata letak,
         // studio desain, refactoring semantik.
-        button(r, t("Perisai Polimorfik dan Brankas Aset"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaPerisaiPolimorfik();
-            }
-        });
-        button(r, t("Rantai Kepercayaan dan Penjaga Lingkungan"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaRantaiKepercayaan();
-            }
-        });
-        button(r, t("Arsitek Tata Letak Pohon Teks"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaArsitekTataLetak();
-            }
-        });
-        button(r, t("Studio Sistem Desain"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaStudioDesain();
-            }
-        });
-        button(r, t("Refactoring Semantik dan Navigasi AST"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaRefaktorSemantik();
-            }
-        });
         // Fitur baru Gemini (2026-11-27, fase 2 dari 15): debugger
         // langkah, manajer dependensi, inspektur basis data,
         // pabrik uji dan fuzzing, simulator kondisi ekstrem.
-        button(r, t("Debugger Langkah dan Inspektur Memori"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaDebuggerLangkah();
-            }
-        });
-        button(r, t("Manajer Dependensi Luring"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaManajerDependensi();
-            }
-        });
-        button(r, t("Inspektur Basis Data dan Penyimpanan"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaInspekturBasisData();
-            }
-        });
-        button(r, t("Pabrik Pengujian Unit dan Fuzzing"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaPabrikUji();
-            }
-        });
-        button(r, t("Simulator Kondisi Ekstrem dan Kebocoran Memori"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaSimulatorEkstrem();
-            }
-        });
         // Fitur baru Gemini (2026-11-27, fase 3 dari 15): arsitek cetak
         // biru, narator logika, pabrik AAB, mesin OTA, studio tinjauan.
-        button(r, t("Arsitek Cetak Biru Proyek"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaArsitekCetakBiru();
-            }
-        });
-        button(r, t("Narator Alur Logika Kode"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaNaratorLogika();
-            }
-        });
-        button(r, t("Pabrik App Bundle dan Kesiapan Play Store"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaPabrikAAB();
-            }
-        });
-        button(r, t("Mesin Pembaruan OTA dan Rilis Bertahap"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaMesinOTA();
-            }
-        });
         button(r, t("Studio Tinjauan Kode Tim"), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -659,12 +376,6 @@ public class JavaHomeActivity extends Activity {
             }
         });
         // Analitik + App Quality Insights.
-        button(r, t("Analitik & Kualitas"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaAnalitik();
-            }
-        });
 
         perbaruiIzin();
         muatDaftarProyekBeranda();
@@ -684,7 +395,6 @@ public class JavaHomeActivity extends Activity {
                     PenjadwalCadangan.pasang(JavaHomeActivity.this);
                 } catch (Throwable ignored) {
                 }
-                AnalitikActivity.catatLayar(JavaHomeActivity.this, t("Layar Utama"));
                 tampilkanLogCrashTerakhir();
                 try {
                     com.androlua.update.PembantuPembaruan.periksaDanTampilkan(
@@ -712,7 +422,7 @@ public class JavaHomeActivity extends Activity {
         outState.putInt("tab_aktif", tabAktif);
     }
 
-    /** Tampilkan satu dari tiga tab utama Plus: Beranda, Pengaturan, Tema Aplikasi. */
+    /** Tampilkan satu dari dua tab utama Plus: Beranda dan Pengaturan. Tema ada di Pengaturan. */
     private void tampilkanTab(int tab) {
         if (tab < 0 || tab >= NAMA_TAB.length) tab = 0;
         tabAktif = tab;
@@ -721,10 +431,8 @@ public class JavaHomeActivity extends Activity {
         if (tab == 0) {
             if (halamanBeranda != null) isiTab.addView(halamanBeranda);
             muatDaftarProyekBeranda();
-        } else if (tab == 1) {
-            isiTab.addView(bangunHalamanPengaturan());
         } else {
-            isiTab.addView(bangunHalamanTemaAplikasi());
+            isiTab.addView(bangunHalamanPengaturan());
         }
         if (barisTab != null) {
             try {
@@ -761,30 +469,12 @@ public class JavaHomeActivity extends Activity {
     private LinearLayout bangunHalamanPengaturan() {
         LinearLayout r = newRoot();
         heading(r, t("Pengaturan"), 20);
-        label(r, TeksUI.t("Pengaturan aplikasi, AI, kunci API, bahasa, dan pembaruan."), true);
+        label(r, TeksUI.t("Pengaturan aplikasi, bahasa, dan pembaruan."), true);
 
         button(r, TeksUI.t("Semua Pengaturan"), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 bukaPengaturan();
-            }
-        });
-        button(r, TeksUI.t("Pengaturan AI"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaPengaturanAi();
-            }
-        });
-        button(r, TeksUI.t("Kelola Kunci API"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaKelolaKunciApi();
-            }
-        });
-        button(r, TeksUI.t("Konektor"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaKonektor();
             }
         });
         tambahTombolKategoriPengaturan(r, TeksUI.t("Pengaturan GitHub"), "github");
@@ -809,6 +499,7 @@ public class JavaHomeActivity extends Activity {
                 bukaPembaruanAplikasi();
             }
         });
+        tambahTemaKePengaturan(r);
         return r;
     }
 
@@ -833,15 +524,6 @@ public class JavaHomeActivity extends Activity {
         }
     }
 
-    private void bukaKelolaKunciApi() {
-        try {
-            startActivity(new Intent(this, KelolaKunciActivity.class));
-            announce(TeksUI.t("Kelola Kunci API dibuka."));
-        } catch (Throwable e) {
-            Toast.makeText(this, TeksUI.t("Gagal membuka Kelola Kunci API: ") + e.getMessage(),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     private void bukaBahasaAplikasi() {
         try {
@@ -863,10 +545,9 @@ public class JavaHomeActivity extends Activity {
         }
     }
 
-    /** Isi tab Tema Aplikasi: aksen aplikasi lama plus desainer tema proyek. */
-    private LinearLayout bangunHalamanTemaAplikasi() {
-        LinearLayout r = newRoot();
-        heading(r, t("Tema Aplikasi"), 20);
+    /** Tema di dalam Pengaturan: aksen aplikasi plus desainer tema proyek. */
+    private void tambahTemaKePengaturan(LinearLayout r) {
+        heading(r, t("Tema Aplikasi"), 16);
         String temaKini = PengaturanActivity.temaAplikasi(this);
         label(r, TeksUI.t("Tema saat ini: ") + PaletStudio.namaTema(temaKini), false);
         label(r, TeksUI.t("Pilih warna aksen aplikasi. Pilihan langsung tersimpan dan dipakai."), true);
@@ -892,13 +573,6 @@ public class JavaHomeActivity extends Activity {
                 bukaTema();
             }
         });
-        button(r, TeksUI.t("Studio Sistem Desain"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                bukaStudioDesain();
-            }
-        });
-        return r;
     }
 
     private void pilihTemaAplikasi(String idTema) {
@@ -1012,8 +686,6 @@ public class JavaHomeActivity extends Activity {
             Intent it = new Intent(this, EditorActivity.class);
             it.putExtra(EditorActivity.EXTRA_DIR, rootProyek() + "/" + nama);
             startActivity(it);
-            PerekamAksi.catat(new File(getFilesDir(), PerekamAksi.NAMA_BERKAS),
-                    "buka", nama, "");
             announce(TeksUI.t("Editor proyek ") + nama + TeksUI.t(" dibuka."));
         } catch (Throwable e) {
             Toast.makeText(this, TeksUI.t("Gagal membuka editor: ") + e.getMessage(),
@@ -1067,8 +739,6 @@ public class JavaHomeActivity extends Activity {
                     Toast.LENGTH_SHORT).show();
             return;
         }
-        PerekamAksi.catat(new File(getFilesDir(), PerekamAksi.NAMA_BERKAS),
-                "ekspor", new File(dir).getName(), "");
     }
 
     private void cadangkanProyekBeranda(String nama) {
@@ -1081,8 +751,6 @@ public class JavaHomeActivity extends Activity {
                     + hasil.getAbsolutePath(), Toast.LENGTH_SHORT).show();
             announce(TeksUI.t("Cadangan proyek ") + nama + TeksUI.t(" tersimpan di ")
                     + hasil.getAbsolutePath());
-            PerekamAksi.catat(new File(getFilesDir(), PerekamAksi.NAMA_BERKAS),
-                    "cadangkan", nama, "");
         } else {
             Toast.makeText(this,
                     TeksUI.t("Gagal membuat cadangan. Periksa izin penyimpanan."),
@@ -1449,86 +1117,23 @@ public class JavaHomeActivity extends Activity {
     }
 
     // Tahap 3H: Mode Suara Penuh — IDE dikendalikan suara terus-menerus.
-    private void bukaModeSuara() {
-        try {
-            startActivity(new Intent(this, ModeSuaraActivity.class));
-            announce(TeksUI.t("Mode Suara dibuka."));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal membuka Mode Suara: ") + t.getMessage(),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Tahap 3H: Penerjemah Kode — terjemahkan kode antar bahasa (lokal).
-    private void bukaPenerjemahKode() {
-        try {
-            startActivity(new Intent(this, PenerjemahKodeActivity.class));
-            announce(t("Penerjemah Kode dibuka."));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal membuka Penerjemah Kode: ") + t.getMessage(),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Tahap 3I: Git di Dalam Aplikasi sudah Java murni (GitActivity).
     // Tidak finish() supaya tombol Back dari sana kembali ke home ini.
-    private void bukaGit() {
-        try {
-            startActivity(new Intent(this, GitActivity.class));
-            announce(t("Git di Dalam Aplikasi dibuka."));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal membuka Git: ") + t.getMessage(),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Tahap 3I: Pembuat Iklan sudah Java murni (IklanActivity).
     // Tidak finish() supaya tombol Back dari sana kembali ke home ini.
-    private void bukaIklan() {
-        try {
-            startActivity(new Intent(this, IklanActivity.class));
-            announce(TeksUI.t("Pembuat Iklan dibuka."));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal membuka Pembuat Iklan: ") + t.getMessage(),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Tahap 3I: Mode Anak sudah Java murni (ModeAnakActivity).
     // Tidak finish() supaya tombol Back dari sana kembali ke home ini.
-    private void bukaModeAnak() {
-        try {
-            startActivity(new Intent(this, ModeAnakActivity.class));
-            announce(TeksUI.t("Mode Anak dibuka."));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal membuka Mode Anak: ") + t.getMessage(),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Tahap 3I: Wear OS & TV sudah Java murni (WearTvActivity).
     // Tidak finish() supaya tombol Back dari sana kembali ke home ini.
-    private void bukaWearTv() {
-        try {
-            startActivity(new Intent(this, WearTvActivity.class));
-            announce(t("Wear OS dan TV dibuka."));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal membuka Wear OS dan TV: ") + t.getMessage(),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Tahap 3I: Peta Proyek sudah Java murni (PetaActivity).
     // Tidak finish() supaya tombol Back dari sana kembali ke home ini.
-    private void bukaPeta() {
-        try {
-            startActivity(new Intent(this, PetaActivity.class));
-            announce(t("Peta Proyek dibuka."));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal membuka Peta Proyek: ") + t.getMessage(),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Tahap 3I: Kalkulator Ukuran APK sudah Java murni (UkuranApkActivity).
     // Tidak finish() supaya tombol Back dari sana kembali ke home ini.
@@ -1543,37 +1148,10 @@ public class JavaHomeActivity extends Activity {
     }
 
     // 5.7: Penganalisis APK (isi APK hasil build, ala APK Analyzer).
-    private void bukaAnalisisApk() {
-        try {
-            startActivity(new Intent(this, AnalisisApkActivity.class));
-            announce(TeksUI.t("Penganalisis APK dibuka."));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal membuka Penganalisis APK: ") + t.getMessage(),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Pengaturan AI + Konektor (2026-11-24): analisis dan kirim APK.
-    private void bukaKonektor() {
-        try {
-            startActivity(new Intent(this, KonektorActivity.class));
-            announce(t("Konektor"));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal membuka Konektor: ") + t.getMessage(),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Pengaturan AI dari menu utama (koreksi 2026-11-24: di samping Konektor).
-    private void bukaPengaturanAi() {
-        try {
-            startActivity(new Intent(this, PengaturanAiActivity.class));
-            announce(t("Pengaturan AI"));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal membuka Pengaturan AI: ") + t.getMessage(),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Fitur baru Gemini (2026-11-24): Audit Aksesibilitas.
     private void bukaAuditAkses() {
@@ -1598,224 +1176,44 @@ public class JavaHomeActivity extends Activity {
     }
 
     // Fitur baru Gemini (2026-11-24): Transpiler Lintas-Paradigma.
-    private void bukaTranspiler() {
-        try {
-            startActivity(new Intent(this, TranspilerActivity.class));
-            announce(t("Transpiler Lintas-Paradigma"));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal: ") + t("Transpiler Lintas-Paradigma"),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Fitur baru Gemini (2026-11-24): Server Mikro Lokal.
-    private void bukaServerMikro() {
-        try {
-            startActivity(new Intent(this, ServerMikroActivity.class));
-            announce(t("Server Mikro Lokal"));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal: ") + t("Server Mikro Lokal"),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Fitur baru Gemini (2026-11-24): Auditor Keamanan.
-    private void bukaAuditKeamanan() {
-        try {
-            startActivity(new Intent(this, AuditKeamananActivity.class));
-            announce(t("Auditor Keamanan"));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal: ") + t("Auditor Keamanan"),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Fitur baru Gemini (2026-11-24): Robot Penguji Antarmuka.
-    private void bukaRobotUji() {
-        try {
-            startActivity(new Intent(this, RobotUjiActivity.class));
-            announce(t("Robot Penguji Antarmuka"));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal: ") + t("Robot Penguji Antarmuka"),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Fitur baru Gemini (2026-11-24): Perjalanan Waktu Kode.
-    private void bukaRiwayatKode() {
-        try {
-            startActivity(new Intent(this, RiwayatKodeActivity.class));
-            announce(t("Perjalanan Waktu Kode"));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal: ") + t("Perjalanan Waktu Kode"),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Fitur baru Gemini (2026-11-24): Pabrik Modul.
-    private void bukaPabrikModul() {
-        try {
-            startActivity(new Intent(this, PabrikModulActivity.class));
-            announce(t("Pabrik Modul"));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal: ") + t("Pabrik Modul"),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Fitur baru Gemini (2026-11-27, fase 1 dari 15): Perisai Polimorfik.
-    private void bukaPerisaiPolimorfik() {
-        try {
-            startActivity(new Intent(this, PerisaiPolimorfikActivity.class));
-            announce(t("Perisai Polimorfik dan Brankas Aset"));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal: ") + t("Perisai Polimorfik dan Brankas Aset"),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Fitur baru Gemini (2026-11-27, fase 1 dari 15): Rantai Kepercayaan.
-    private void bukaRantaiKepercayaan() {
-        try {
-            startActivity(new Intent(this, RantaiKepercayaanActivity.class));
-            announce(t("Rantai Kepercayaan dan Penjaga Lingkungan"));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal: ") + t("Rantai Kepercayaan dan Penjaga Lingkungan"),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Fitur baru Gemini (2026-11-27, fase 1 dari 15): Arsitek Tata Letak.
-    private void bukaArsitekTataLetak() {
-        try {
-            startActivity(new Intent(this, ArsitekTataLetakActivity.class));
-            announce(t("Arsitek Tata Letak Pohon Teks"));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal: ") + t("Arsitek Tata Letak Pohon Teks"),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Fitur baru Gemini (2026-11-27, fase 1 dari 15): Studio Sistem Desain.
-    private void bukaStudioDesain() {
-        try {
-            startActivity(new Intent(this, StudioDesainActivity.class));
-            announce(t("Studio Sistem Desain"));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal: ") + t("Studio Sistem Desain"),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Fitur baru Gemini (2026-11-27, fase 1 dari 15): Refactoring Semantik.
-    private void bukaRefaktorSemantik() {
-        try {
-            startActivity(new Intent(this, RefaktorSemantikActivity.class));
-            announce(t("Refactoring Semantik dan Navigasi AST"));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal: ") + t("Refactoring Semantik dan Navigasi AST"),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Fitur baru Gemini (2026-11-27, fase 2 dari 15): Debugger Langkah.
-    private void bukaDebuggerLangkah() {
-        try {
-            startActivity(new Intent(this, DebuggerLangkahActivity.class));
-            announce(t("Debugger Langkah dan Inspektur Memori"));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal: ") + t("Debugger Langkah dan Inspektur Memori"),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Fitur baru Gemini (2026-11-27, fase 2 dari 15): Manajer Dependensi.
-    private void bukaManajerDependensi() {
-        try {
-            startActivity(new Intent(this, ManajerDependensiActivity.class));
-            announce(t("Manajer Dependensi Luring"));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal: ") + t("Manajer Dependensi Luring"),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Fitur baru Gemini (2026-11-27, fase 2 dari 15): Inspektur Basis Data.
-    private void bukaInspekturBasisData() {
-        try {
-            startActivity(new Intent(this, InspekturBasisDataActivity.class));
-            announce(t("Inspektur Basis Data dan Penyimpanan"));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal: ") + t("Inspektur Basis Data dan Penyimpanan"),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Fitur baru Gemini (2026-11-27, fase 2 dari 15): Pabrik Uji dan Fuzzing.
-    private void bukaPabrikUji() {
-        try {
-            startActivity(new Intent(this, PabrikUjiActivity.class));
-            announce(t("Pabrik Pengujian Unit dan Fuzzing"));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal: ") + t("Pabrik Pengujian Unit dan Fuzzing"),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Fitur baru Gemini (2026-11-27, fase 2 dari 15): Simulator Ekstrem.
-    private void bukaSimulatorEkstrem() {
-        try {
-            startActivity(new Intent(this, SimulatorEkstremActivity.class));
-            announce(t("Simulator Kondisi Ekstrem dan Kebocoran Memori"));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal: ") + t("Simulator Kondisi Ekstrem dan Kebocoran Memori"),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Fitur baru Gemini (2026-11-27, fase 3 dari 15): Arsitek Cetak Biru.
-    private void bukaArsitekCetakBiru() {
-        try {
-            startActivity(new Intent(this, ArsitekCetakBiruActivity.class));
-            announce(t("Arsitek Cetak Biru Proyek"));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal: ") + t("Arsitek Cetak Biru Proyek"),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Fitur baru Gemini (2026-11-27, fase 3 dari 15): Narator Logika.
-    private void bukaNaratorLogika() {
-        try {
-            startActivity(new Intent(this, NaratorLogikaActivity.class));
-            announce(t("Narator Alur Logika Kode"));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal: ") + t("Narator Alur Logika Kode"),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Fitur baru Gemini (2026-11-27, fase 3 dari 15): Pabrik AAB.
-    private void bukaPabrikAAB() {
-        try {
-            startActivity(new Intent(this, PabrikAABActivity.class));
-            announce(t("Pabrik App Bundle dan Kesiapan Play Store"));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal: ") + t("Pabrik App Bundle dan Kesiapan Play Store"),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Fitur baru Gemini (2026-11-27, fase 3 dari 15): Mesin OTA.
-    private void bukaMesinOTA() {
-        try {
-            startActivity(new Intent(this, MesinOTAActivity.class));
-            announce(t("Mesin Pembaruan OTA dan Rilis Bertahap"));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal: ") + t("Mesin Pembaruan OTA dan Rilis Bertahap"),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Fitur baru Gemini (2026-11-27, fase 3 dari 15): Studio Tinjauan.
     private void bukaStudioTinjauan() {
@@ -1840,49 +1238,13 @@ public class JavaHomeActivity extends Activity {
     }
 
     // 5.7: Pratinjau Ukuran Layar (periksa layout di banyak ukuran layar).
-    private void bukaPratinjauUkuran() {
-        try {
-            startActivity(new Intent(this, PratinjauUkuranActivity.class));
-            announce(t("Pratinjau Ukuran Layar dibuka."));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal membuka Pratinjau Ukuran Layar: ") + t.getMessage(),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Pengelola Sumber Daya (pilihan al kautsar dari daftar Android Studio).
-    private void bukaSumberDaya() {
-        try {
-            startActivity(new Intent(this, SumberDayaActivity.class));
-            announce(TeksUI.t("Pengelola Sumber Daya dibuka."));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal membuka Pengelola Sumber Daya: ") + t.getMessage(),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Pemantau Kinerja Ringan (pilihan al kautsar dari daftar Android Studio).
-    private void bukaKinerja() {
-        try {
-            startActivity(new Intent(this, KinerjaActivity.class));
-            announce(TeksUI.t("Pemantau Kinerja Ringan dibuka."));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal membuka Pemantau Kinerja Ringan: ") + t.getMessage(),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Tahap 3I: Pembuat Video Demo sudah Java murni (VideoDemoActivity).
     // Tidak finish() supaya tombol Back dari sana kembali ke home ini.
-    private void bukaVideoDemo() {
-        try {
-            startActivity(new Intent(this, VideoDemoActivity.class));
-            announce(TeksUI.t("Pembuat Video Demo dibuka."));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal membuka Pembuat Video Demo: ") + t.getMessage(),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Tahap 2B: layar Buat Proyek sudah Java murni (CreateProjectActivity).
     // Tidak finish() supaya tombol Back dari sana kembali ke home ini,
@@ -1943,14 +1305,6 @@ public class JavaHomeActivity extends Activity {
     }
 
     // Analitik + App Quality Insights: layar ringkasan analitik lokal.
-    private void bukaAnalitik() {
-        try {
-            startActivity(new Intent(this, AnalitikActivity.class));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal membuka Analitik: ") + t.getMessage(),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Tahap 3A: Pembuat Ikon Otomatis sudah Java murni (IconMakerActivity).
     // Tidak finish() supaya tombol Back dari sana kembali ke home ini.
@@ -1965,69 +1319,21 @@ public class JavaHomeActivity extends Activity {
 
     // Tahap 3D: Bangun dengan Suara sudah Java murni (VoiceActivity).
     // Tidak finish() supaya tombol Back dari sana kembali ke home ini.
-    private void bukaSuara() {
-        try {
-            startActivity(new Intent(this, VoiceActivity.class));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal membuka Bangun dengan Suara: ") + t.getMessage(),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Tahap 3D: AI Pembuat Aplikasi sudah Java murni (AiActivity).
     // Tidak finish() supaya tombol Back dari sana kembali ke home ini.
-    private void bukaAi() {
-        try {
-            startActivity(new Intent(this, AiActivity.class));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal membuka AI Pembuat Aplikasi: ") + t.getMessage(),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Tahap 3D: Pasar Proyek sudah Java murni (MarketActivity).
     // Tidak finish() supaya tombol Back dari sana kembali ke home ini.
-    private void bukaPasar() {
-        try {
-            startActivity(new Intent(this, MarketActivity.class));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal membuka Pasar Proyek: ") + t.getMessage(),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Tahap 3D: Kolaborasi sudah Java murni (KolaborasiActivity).
     // Tidak finish() supaya tombol Back dari sana kembali ke home ini.
-    private void bukaKolaborasi() {
-        try {
-            startActivity(new Intent(this, KolaborasiActivity.class));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal membuka Kolaborasi: ") + t.getMessage(),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Tahap 3E: Penerjemah Aplikasi sudah Java murni (TerjemahActivity).
     // Tidak finish() supaya tombol Back dari sana kembali ke home ini.
-    private void bukaPenerjemah() {
-        try {
-            startActivity(new Intent(this, TerjemahActivity.class));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal membuka Penerjemah Aplikasi: ") + t.getMessage(),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Tahap 3E: Pembuat Game sudah Java murni (GameActivity).
     // Tidak finish() supaya tombol Back dari sana kembali ke home ini.
-    private void bukaGame() {
-        try {
-            startActivity(new Intent(this, GameActivity.class));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal membuka Pembuat Game: ") + t.getMessage(),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Tahap 3E: Periksa Kode sudah Java murni (PeriksaActivity).
     // Tidak finish() supaya tombol Back dari sana kembali ke home ini.
@@ -2042,14 +1348,6 @@ public class JavaHomeActivity extends Activity {
 
     // Tahap 3E: Belajar sudah Java murni (BelajarActivity).
     // Tidak finish() supaya tombol Back dari sana kembali ke home ini.
-    private void bukaBelajar() {
-        try {
-            startActivity(new Intent(this, BelajarActivity.class));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal membuka Belajar: ") + t.getMessage(),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Tahap 3F: Sinkronisasi Cloud sudah Java murni (CloudActivity).
     // Tidak finish() supaya tombol Back dari sana kembali ke home ini.
@@ -2064,14 +1362,6 @@ public class JavaHomeActivity extends Activity {
 
     // Tahap 3F: Pembuat Backend sudah Java murni (BackendActivity).
     // Tidak finish() supaya tombol Back dari sana kembali ke home ini.
-    private void bukaBackend() {
-        try {
-            startActivity(new Intent(this, BackendActivity.class));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal membuka Pembuat Backend: ") + t.getMessage(),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Tahap 3F: Desainer Tema sudah Java murni (TemaActivity).
     // Tidak finish() supaya tombol Back dari sana kembali ke home ini.
@@ -2086,80 +1376,24 @@ public class JavaHomeActivity extends Activity {
 
     // Tahap 3F: Pembuat Animasi sudah Java murni (AnimasiActivity).
     // Tidak finish() supaya tombol Back dari sana kembali ke home ini.
-    private void bukaAnimasi() {
-        try {
-            startActivity(new Intent(this, AnimasiActivity.class));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal membuka Pembuat Animasi: ") + t.getMessage(),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Tahap 3F: Perekam Aksi sudah Java murni (PerekamAksiActivity).
     // Tidak finish() supaya tombol Back dari sana kembali ke home ini.
-    private void bukaPerekamAksi() {
-        try {
-            startActivity(new Intent(this, PerekamAksiActivity.class));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal membuka Perekam Aksi: ") + t.getMessage(),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Tahap 3G: Keamanan Otomatis sudah Java murni (KeamananActivity).
     // Tidak finish() supaya tombol Back dari sana kembali ke home ini.
-    private void bukaKeamanan() {
-        try {
-            startActivity(new Intent(this, KeamananActivity.class));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal membuka Keamanan Otomatis: ") + t.getMessage(),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Tahap 3G: AI Offline sudah Java murni (AiOfflineActivity).
     // Tidak finish() supaya tombol Back dari sana kembali ke home ini.
-    private void bukaAiOffline() {
-        try {
-            startActivity(new Intent(this, AiOfflineActivity.class));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal membuka AI Offline: ") + t.getMessage(),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Tahap 3G: Widget & Wallpaper sudah Java murni (WidgetActivity).
     // Tidak finish() supaya tombol Back dari sana kembali ke home ini.
-    private void bukaWidget() {
-        try {
-            startActivity(new Intent(this, WidgetActivity.class));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal membuka Widget & Wallpaper: ") + t.getMessage(),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Tahap 3G: Media Sosial sudah Java murni (MediaSosialActivity).
     // Tidak finish() supaya tombol Back dari sana kembali ke home ini.
-    private void bukaMediaSosial() {
-        try {
-            startActivity(new Intent(this, MediaSosialActivity.class));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal membuka Media Sosial: ") + t.getMessage(),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Tahap 3G: Aplikasi dari Gambar sudah Java murni (DariGambarActivity).
     // Tidak finish() supaya tombol Back dari sana kembali ke home ini.
-    private void bukaDariGambar() {
-        try {
-            startActivity(new Intent(this, DariGambarActivity.class));
-        } catch (Throwable t) {
-            Toast.makeText(this, t("Gagal membuka Aplikasi dari Gambar: ") + t.getMessage(),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
 
     // Metode tampilkanLayar() dihapus — tombol home membuka Activity Java murni.
     private void announce(String text) {

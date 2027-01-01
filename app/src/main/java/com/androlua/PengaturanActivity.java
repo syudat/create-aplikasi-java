@@ -321,10 +321,6 @@ public class PengaturanActivity extends Activity {
                 + t("\"Kembali ke Sebelumnya\" untuk kembali ke menu ini."));
         tombolKategori(t("Pengaturan GitHub"), "github",
                 t("Keamanan, tanda tangan pribadi, history, dan token GitHub."));
-        // Pengaturan AI di SAMPING Pengaturan GitHub (perintah al kautsar
-        // 2026-11-24): provider AI, model cadangan, dan kunci API.
-        tombolKategori(t("Pengaturan AI"), "ai",
-                t("Penyedia AI untuk pembuatan aplikasi (online menyusul; saat ini masih AI lokal)"));
         tombolKategori(t("Pengaturan Bangun APK Perangkat"), "bangun",
                 t("Simpan kata sandi keystore dan history build di perangkat."));
         tombolKategori(t("Tanda Tangan"), "tandatangan",
@@ -332,7 +328,7 @@ public class PengaturanActivity extends Activity {
         tombolKategori(t("Folder Proyek"), "folder",
                 t("Lokasi folder proyek."));
         tombolKategori(t("Bahasa dan Suara"), "bahasa",
-                t("Bahasa antarmuka dan kecepatan suara Mode Suara."));
+                t("Bahasa antarmuka aplikasi."));
         tombolKategori(t("Ukuran Teks dan Tampilan"), "font",
                 t("Ukuran font editor kode."));
         tombolKategori(t("Build"), "build",
@@ -351,7 +347,7 @@ public class PengaturanActivity extends Activity {
                 pref.getString(KUNCI_BAHASA, Bahasa.SISTEM),
                 java.util.Locale.getDefault().getLanguage()));
         labelKecil(t("Bawaan mengikuti sistem Android. Bahasa terpilih dipakai ")
-                + t("di Tentang Alat dan menjadi bahasa aplikasi. Tersedia 50 ")
+                + t("di Tentang Alat dan menjadi bahasa aplikasi. Tersedia 3 ")
                 + t("bahasa dengan pencarian."));
         button(t("Pilih Bahasa Aplikasi"), new View.OnClickListener() {
             @Override
@@ -386,17 +382,6 @@ public class PengaturanActivity extends Activity {
 
     /** Buka satu kategori (isinya + tombol Kembali ke Sebelumnya). */
     private void tampilkanKategori(String id) {
-        // Pengaturan AI adalah layar sendiri, bukan bagian di sini:
-        // buka aktivitasnya dan biarkan menu kategori tetap seperti semula.
-        if ("ai".equals(id)) {
-            try {
-                startActivity(new Intent(this, PengaturanAiActivity.class));
-            } catch (Throwable e) {
-                Toast.makeText(this, t("Gagal membuka Pengaturan AI: ") + e.getMessage(),
-                        Toast.LENGTH_SHORT).show();
-            }
-            return;
-        }
         kategoriAktif = id;
         resetFieldTampilan();
         ScrollView sv = new ScrollView(this);
@@ -436,7 +421,6 @@ public class PengaturanActivity extends Activity {
     }
 
     private String judulKategori(String id) {
-        if ("ai".equals(id)) return t("Pengaturan AI");
         if ("github".equals(id)) return t("Pengaturan GitHub");
         if ("bangun".equals(id)) return t("Pengaturan Bangun APK Perangkat");
         if ("tema".equals(id)) return t("Tema");
@@ -1047,7 +1031,7 @@ public class PengaturanActivity extends Activity {
         nilaiBahasa = label(t("Bahasa saat ini:") + " " + labelBahasa(
                 pref.getString(KUNCI_BAHASA, Bahasa.SISTEM)));
         labelKecil(t("Bahasa aplikasi kini dipilih dari pemilih bahasa berisi ")
-                + t("50 bahasa dengan pencarian (juga ada di paling bawah menu ")
+                + t("3 bahasa: Indonesia, Inggris, dan Arab (juga ada di paling bawah menu ")
                 + t("Pengaturan). Bawaan mengikuti sistem Android. Bahasa ")
                 + t("terpilih dipakai di Tentang Alat dan menjadi bahasa ")
                 + TeksUI.t("aplikasi; pilihan berlaku penuh setelah aplikasi dibuka ")
@@ -1348,8 +1332,8 @@ public class PengaturanActivity extends Activity {
             // Data privat lain (audit 1.1): kunci API, analitik,
             // pembaruan, Mode Anak, favorit Terminal, Mode Suara.
             String[] namaPref = {"mode_suara", "kunci_api",
-                    AnalitikAplikasi.PREFS, "update_otomatis",
-                    ModeAnak.NAMA_PREF, PerintahFavorit.PREFS};
+                    "analitik", "update_otomatis",
+                    "mode_anak", PerintahFavorit.PREFS};
             for (int i = 0; i < namaPref.length; i++) {
                 try {
                     getSharedPreferences(namaPref[i], MODE_PRIVATE)
@@ -1365,7 +1349,7 @@ public class PengaturanActivity extends Activity {
             hapusBerkas(new File(getFilesDir(), "adb"));
             hapusBerkas(new File(getFilesDir(), RiwayatTerminal.NAMA_RIWAYAT));
             hapusBerkas(new File(getFilesDir(), RiwayatTerminal.NAMA_FAVORIT));
-            hapusBerkas(new File(getFilesDir(), PerekamAksi.NAMA_BERKAS));
+            hapusBerkas(new File(getFilesDir(), "perekam-aksi.txt"));
             hapusBerkas(new File(getFilesDir(), "crash"));
             hapusBerkas(new File(getFilesDir(), RiwayatBuild.NAMA_GITHUB));
             hapusBerkas(new File(getFilesDir(), RiwayatBuild.NAMA_PERANGKAT));

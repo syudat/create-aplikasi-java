@@ -99,9 +99,6 @@ public class Aplikasi extends Application {
         CrashHandler crashHandler = CrashHandler.getInstance();
         // Daftarkan crashHandler
         crashHandler.init(getApplicationContext());
-        // Analitik + App Quality Insights: catat satu pembukaan aplikasi
-        // (lokal di HP, tidak dikirim ke mana pun).
-        AnalitikActivity.catatBuka(getApplicationContext());
     }
 
     /**

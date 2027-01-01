@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Katalog 50 bahasa aplikasi (perintah al kautsar 2026-11-23) — logika
+ * Katalog 3 bahasa aplikasi (perintah al kautsar 2026-11-23) — logika
  * murni tanpa Android, bisa diuji di JVM.
  *
  * Pilihan bahasa disimpan di Pengaturan (kunci "bahasa"); nilai khusus
@@ -68,54 +68,7 @@ public class Bahasa {
     private static final String[][] DATA = {
             {"id", "Indonesia", "Bahasa Indonesia"},
             {"en", "Inggris", "English"},
-            {"es", "Spanyol", "Español"},
             {"ar", "Arab", "العربية"},
-            {"zh", "Mandarin", "中文"},
-            {"hi", "Hindi", "हिन्दी"},
-            {"pt", "Portugis", "Português"},
-            {"ru", "Rusia", "Русский"},
-            {"ja", "Jepang", "日本語"},
-            {"de", "Jerman", "Deutsch"},
-            {"fr", "Prancis", "Français"},
-            {"ko", "Korea", "한국어"},
-            {"it", "Italia", "Italiano"},
-            {"tr", "Turki", "Türkçe"},
-            {"vi", "Vietnam", "Tiếng Việt"},
-            {"th", "Thailand", "ไทย"},
-            {"pl", "Polandia", "Polski"},
-            {"uk", "Ukraina", "Українська"},
-            {"nl", "Belanda", "Nederlands"},
-            {"fa", "Persia", "فارسی"},
-            {"ur", "Urdu", "اردو"},
-            {"bn", "Bengali", "বাংলা"},
-            {"ta", "Tamil", "தமிழ்"},
-            {"te", "Telugu", "తెలుగు"},
-            {"mr", "Marathi", "मराठी"},
-            {"jv", "Jawa", "Basa Jawa"},
-            {"su", "Sunda", "Basa Sunda"},
-            {"ms", "Melayu", "Bahasa Melayu"},
-            {"fil", "Filipina", "Filipino"},
-            {"sv", "Swedia", "Svenska"},
-            {"no", "Norwegia", "Norsk"},
-            {"da", "Denmark", "Dansk"},
-            {"fi", "Finlandia", "Suomi"},
-            {"el", "Yunani", "Ελληνικά"},
-            {"cs", "Ceko", "Čeština"},
-            {"ro", "Rumania", "Română"},
-            {"hu", "Hungaria", "Magyar"},
-            {"he", "Ibrani", "עברית"},
-            {"sw", "Swahili", "Kiswahili"},
-            {"am", "Amhara", "አማርኛ"},
-            {"ha", "Hausa", "Hausa"},
-            {"kk", "Kazakh", "Қазақша"},
-            {"uz", "Uzbek", "O'zbek"},
-            {"az", "Azerbaijan", "Azərbaycan"},
-            {"my", "Myanmar", "မြန်မာ"},
-            {"km", "Khmer", "ខ្មែរ"},
-            {"lo", "Laos", "ລາວ"},
-            {"ne", "Nepal", "नेपाली"},
-            {"si", "Sinhala", "සිංහල"},
-            {"mn", "Mongolia", "Монгол"},
     };
 
     private static final List<Entri> SEMUA = new ArrayList<Entri>();
@@ -123,7 +76,7 @@ public class Bahasa {
         for (String[] d : DATA) SEMUA.add(new Entri(d[0], d[1], d[2]));
     }
 
-    /** Semua 50 bahasa, urutan tetap. */
+    /** Semua 3 bahasa, urutan tetap. */
     public static List<Entri> semua() {
         return Collections.unmodifiableList(SEMUA);
     }

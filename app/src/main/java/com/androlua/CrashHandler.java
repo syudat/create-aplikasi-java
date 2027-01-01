@@ -191,30 +191,6 @@ public class CrashHandler implements UncaughtExceptionHandler
 		collectDeviceInfo(mContext);
 		//Simpan file log 
 		saveCrashInfo2File(ex);
-		// Analitik + App Quality Insights: catat crash ke data lokal
-		// (tidak dikirim ke mana pun); gagal mencatat tidak boleh
-		// menutupi penanganan crash asli.
-		try {
-			String jejak = "";
-			try {
-				Writer w = new StringWriter();
-				PrintWriter pw = new PrintWriter(w);
-				ex.printStackTrace(pw);
-				pw.close();
-				jejak = w.toString();
-			} catch (Throwable ignored) {
-			}
-			String tanggal = "";
-			try {
-				tanggal = new SimpleDateFormat("yyyy-MM-dd HH:mm").format(new Date());
-			} catch (Throwable ignored) {
-			}
-			if (mContext != null) {
-				String layar = AnalitikActivity.layarTerakhir(mContext);
-				AnalitikActivity.catatCrash(mContext, tanggal, layar, ex.toString(), jejak);
-			}
-		} catch (Throwable ignored) {
-		}
 		return true;
 	}
 

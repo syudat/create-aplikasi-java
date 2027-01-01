@@ -446,8 +446,6 @@ public class ProjectsActivity extends Activity {
             it.putExtra(EditorActivity.EXTRA_DIR, root() + "/" + name);
             startActivity(it);
             // Tahap 3F (Perekam Aksi): catat pembukaan proyek (untuk putar ulang).
-            PerekamAksi.catat(new File(getFilesDir(), PerekamAksi.NAMA_BERKAS),
-                    "buka", name, "");
         } catch (Throwable t) {
             toast("Gagal membuka editor: " + t.getMessage());
         }
@@ -526,8 +524,6 @@ public class ProjectsActivity extends Activity {
             return;
         }
         // Tahap 3F (Perekam Aksi): catat ekspor proyek (untuk putar ulang).
-        PerekamAksi.catat(new File(getFilesDir(), PerekamAksi.NAMA_BERKAS),
-                "ekspor", new File(dir).getName(), "");
         // Dialog hasil tampil di Activity ini — jangan finish
         // (dialog harus tetap hidup).
     }
@@ -544,8 +540,6 @@ public class ProjectsActivity extends Activity {
             announce(TeksUI.t("Cadangan proyek ") + name + TeksUI.t(" tersimpan di ")
                     + hasil.getAbsolutePath());
             // Tahap 3F (Perekam Aksi): catat cadangkan proyek (untuk putar ulang).
-            PerekamAksi.catat(new File(getFilesDir(), PerekamAksi.NAMA_BERKAS),
-                    "cadangkan", name, "");
         } else {
             toast(TeksUI.t("Gagal membuat cadangan. Periksa izin penyimpanan."));
         }
